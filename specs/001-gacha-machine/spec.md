@@ -8,6 +8,19 @@
 
 **Input**: The approved PRD, `docs/PRD.md` (approved by the customer on 2026-12-20). Every rule and number below comes from it unless it is listed under Assumptions as a decision we made for an open question in PRD section 9.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Technical points settled by the Lead Developer:
+
+- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: Proposed: the stuff slot is stone blocks (Stony, 500), and the fixed costs are 500 wood, 500 steel and 500 silver. Sent to the customer as question 13; FR-001 follows her answer.
+- Q: The "Silver" tier shares its name with the silver currency. → A: The tier keeps her name; bills and messages say "Silver tier" and give prices as "<n> silver", so the two never read the same.
+- Q: Does a second (buy-one-get-one) animal get its own message? → A: No; the lucky-drop letter names both animals.
+- Q: Customer's mod list for compatibility checks. → A: Already on file (from another idea); not asked again.
+
+Sent to the customer (questions 10-13 in questions.md, waiting): default tier ranges and prices, special-case animals left out by default, the machine look (smashed ruin or a cleaned-up working version), and the metal in the build cost.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Build the machine and draw an animal (Priority: P1)
@@ -202,6 +215,7 @@ Decisions for the open questions in PRD section 9. Those marked **(customer conf
 - **Empty tier:** it can't be ordered at the machine, with a note saying why, until an animal is added back (FR-024). Our decision, as the PRD proposed.
 - **Special-case animals (customer confirms).** Left out of the pool by default, with the reason shown in the options, and the player can tick them on: animals tied to something else that would die or behave oddly on their own (for example Ideology's dryads, bound to a gauranlen tree), and creatures that are only meant to appear in a story event. Ordinary insects (megascarab, spelopede, megaspider) are in the pool as the customer asked. Mechanoids and humans are not animals and are never in the pool. The plan lists every special case found with all DLCs loaded.
 - **Machine look (customer confirms).** The base game has a vending machine (the "ancient vending machine" in ruins), so no DLC is needed. In the game it is a smashed ruin. Unless the customer wants a different look, we use the same picture, and the artist may make a cleaned-up, working version of it in the same style.
+- **Build cost materials (customer confirms).** One choose-your-material slot only: stone blocks of any kind there; 500 wood, 500 steel and 500 silver fixed (question 13).
 - **No power needed:** the machine is magic. The PRD lists no power, so it works without electricity.
 - **Lucky drop fanfare:** a larger sparkle effect, a sound and a positive letter (FR-015). A normal draw gets a short message only.
 - **Both lucky drops can happen on the same draw**, and a token draw can roll them too.
