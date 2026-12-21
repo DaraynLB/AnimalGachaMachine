@@ -507,7 +507,26 @@ namespace AnimalGachaMachine.Steps
         [When("the gacha machine is destroyed")]
         public Task DestroyMachine(PickleContext ctx)
         {
-            return OnMain(() => Machine(ctx).Destroy(DestroyMode.KillFinalize));
+            return OnMain(() =>
+            {
+                Building_GachaMachine machine = Machine(ctx);
+                Map map = machine.Map;
+
+                // A destroyed building leaves a quarter of its build cost behind, silver included.
+                // That silver is new, not payment, so it is added to the noted total; it has to be
+                // exactly that much, so a payment lost here or later still shows.
+                int leavings = machine.def.costList.Where(c => c.thingDef == ThingDefOf.Silver).Sum(c => c.count) / 4;
+                int before = SilverOnMap(map);
+                machine.Destroy(DestroyMode.KillFinalize);
+                int dropped = SilverOnMap(map) - before;
+                ctx.Require(dropped == leavings, $"destroying the machine changed the silver on the map by {dropped}, expected {leavings} of leavings");
+
+                TestState state = TestState.For(ctx);
+                if (state.notedSilver.HasValue)
+                {
+                    state.notedSilver += dropped;
+                }
+            });
         }
 
         [Then("the machine has no room to deliver an animal")]
