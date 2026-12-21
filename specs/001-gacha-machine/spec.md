@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Scenarios approved by the customer on 2026-12-21; ready for planning
 
 **Input**: The approved PRD, `docs/PRD.md` (approved by the customer on 2026-12-20). Every rule and number below comes from it unless it is listed under Assumptions as a decision we made for an open question in PRD section 9.
 
@@ -14,7 +14,7 @@
 
 Technical points settled by the Lead Developer:
 
-- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: The customer wants both to be any kind (questions 13 and 14, below). Decision: the stuff slot is the metal (Metallic, 500), picked when placing like any stuffed building, so modded metals (for example Medieval Overhaul's iron) work. The stone is picked from a drop-down in the build menu: the mod makes one buildable variant of the machine per stone block type loaded (base game and modded stones), grouped under one Architect entry, each costing 500 of that block plus 500 wood and 500 silver. All variants look and work the same. The plan settles the details (how variants are generated, and whether a finished machine keeps its stone variant).
+- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: The customer wants both to be any kind (questions 13 and 14, below). Decision: the stuff slot is the metal (Metallic, 500), picked when placing like any stuffed building, so modded metals (for example Medieval Overhaul's iron) work. The stone is picked from a drop-down in the build menu: the mod makes one buildable variant of the machine per stone block type loaded (base game and modded stones), grouped under one Architect entry, each costing 500 of that block plus 500 wood and 500 silver. All variants look and work the same. The plan settles the details (how variants are generated, and whether a finished machine keeps its stone variant). **Owner checkpoint (2026-12-21): approved.** The owner is fine with one variant per stone type, since it's what the customer asked for and no technical issue was found (variants generated as implied defs before def resolution, grouped with the game's existing build-menu drop-down; the only known cost is the removed-stone-mod case in Assumptions).
 - Q: The "Silver" tier shares its name with the silver currency. → A: The tier keeps her name; bills and messages say "Silver tier" and give prices as "<n> silver", so the two never read the same.
 - Q: Does a second (buy-one-get-one) animal get its own message? → A: No; the lucky-drop letter names both animals.
 - Q: Customer's mod list for compatibility checks. → A: Already on file (from another idea); not asked again.
@@ -26,6 +26,11 @@ Answered by the customer (questions 10-14 in questions.md, answers.md 2026-12-21
 - Q12: Machine look: the game's smashed ruin, or a cleaned-up working vending machine? → A: The cleaned-up, working vending machine in the game's style, new art by our artist.
 - Q13: Build cost metal: steel? → A: No: 500 of any metal, because with Medieval Overhaul (and other mods that change metals) steel comes late and iron is the usual metal.
 - Q14: Then a fixed stone (granite blocks)? → A: No: any stone blocks too, since not every map has granite. Resolved by the stone drop-down above.
+
+Scenario review (the customer, 2026-12-21): **approved as written**, nothing missing and no scenario changed.
+
+- Q: Is the lucky-drop fanfare the right size? → A: Yes: bigger than normal sparkles, plus the letter announcing the lucky prize (FR-015 stands).
+- Q: A machine built from a removed mod's stone may vanish when the save is loaded. → A: She was told this in the scenario list and raised no objection. The assumption stands; the plan still looks for a cheap way to avoid it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -224,7 +229,7 @@ Decisions for the open questions in PRD section 9. Those the customer answered i
 - **Build cost materials (customer chose, Q13-14).** 500 of any metal (the stuff slot, picked when placing), 500 of any stone blocks (picked from the machine's drop-down in the build menu, one variant per stone block type), 500 wood, 500 silver.
 - **Stone variants and removed mods:** if a mod that added a stone is removed, a machine built with that stone may be lost on load (the game's usual behaviour for buildings from removed mods) unless the plan finds a cheap way to avoid it.
 - **No power needed:** the machine is magic. The PRD lists no power, so it works without electricity.
-- **Lucky drop fanfare:** a larger sparkle effect, a sound and a positive letter (FR-015). A normal draw gets a short message only.
+- **Lucky drop fanfare (confirmed by the customer in the scenario review):** a larger sparkle effect, a sound and a positive letter (FR-015). A normal draw gets a short message only.
 - **Both lucky drops can happen on the same draw**, and a token draw can roll them too.
 - **Equal chance per animal** within a tier: the tier decides the price band; inside it each included animal is equally likely.
 - **Tier ranges** are set as three boundaries (where Silver, Gold and Platinum start), so tiers can't overlap or leave gaps.
