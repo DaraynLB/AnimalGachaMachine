@@ -39,6 +39,15 @@
       <WoodLog>500</WoodLog>
       <Silver>500</Silver>
     </costList>
+    <inspectorTabs>
+      <li>AnimalGachaMachine.ITab_GachaDraws</li>
+    </inspectorTabs>
+    <recipes>
+      <li>AGM_Draw_Bronze</li>
+      <li>AGM_Draw_Silver</li>
+      <li>AGM_Draw_Gold</li>
+      <li>AGM_Draw_Platinum</li>
+    </recipes>
     <statBases>
       <MaxHitPoints>200</MaxHitPoints>
       <WorkToBuild>3000</WorkToBuild>

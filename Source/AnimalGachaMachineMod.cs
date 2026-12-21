@@ -24,6 +24,25 @@ namespace AnimalGachaMachine
             }
 
             AnimalPool.Rebuild(Settings);
+            SetPrices();
+        }
+
+        /// <summary>Writes each silver draw's price into its recipe's ingredient and label.</summary>
+        private static void SetPrices()
+        {
+            foreach (RecipeDef recipe in DefDatabase<RecipeDef>.AllDefsListForReading)
+            {
+                GachaDrawExtension draw = recipe.GetModExtension<GachaDrawExtension>();
+                if (draw == null || draw.usesToken)
+                {
+                    continue;
+                }
+
+                int price = Settings.PriceOf(draw.tier);
+                recipe.ingredients[0].SetBaseCount(price);
+                recipe.label = "AGM_Order_Silver".Translate(draw.tier.Label(), price);
+                recipe.ClearCachedData();
+            }
         }
     }
 }
