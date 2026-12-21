@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Scenarios approved by the customer on 2026-12-21; ready for planning
+**Status**: Scenarios approved by the customer on 2026-12-21; planned the same day (see plan.md)
 
 **Input**: The approved PRD, `docs/PRD.md` (approved by the customer on 2026-12-20). Every rule and number below comes from it unless it is listed under Assumptions as a decision we made for an open question in PRD section 9.
 
@@ -30,7 +30,15 @@ Answered by the customer (questions 10-14 in questions.md, answers.md 2026-12-21
 Scenario review (the customer, 2026-12-21): **approved as written**, nothing missing and no scenario changed.
 
 - Q: Is the lucky-drop fanfare the right size? → A: Yes: bigger than normal sparkles, plus the letter announcing the lucky prize (FR-015 stands).
-- Q: A machine built from a removed mod's stone may vanish when the save is loaded. → A: She was told this in the scenario list and raised no objection. The assumption stands; the plan still looks for a cheap way to avoid it.
+- Q: A machine built from a removed mod's stone may vanish when the save is loaded. → A: She was told this in the scenario list and raised no objection. The plan found a cheap way to avoid it (below).
+
+Settled in the plan (2026-12-21, details in research.md):
+
+- Q: How does the player pick both materials? → A: Click the machine in the build menu, pick the stone, then pick the metal in the game's usual menu. The game's own drop-down would skip the metal choice, so the mod uses a small one of its own (R2).
+- Q: What happens to a machine whose stone mod is removed? → A: It stays, with its orders, and becomes the granite kind (R3).
+- Q: Which animals are special cases? → A: Dryads, boss creatures (Odyssey's hive queen) and Odyssey's alpha thrumbo, which only appears in its own quest (R8).
+- Q: What is a golden token worth? → A: 750 silver, so spending it on a Platinum draw beats selling it (R11).
+- Q: Does the tier split hold with every DLC? → A: Bronze, Silver and Gold are well filled. Platinum has only the thrumbo unless a mod adds more. Sent to the customer as question 15; the approved numbers stand until she answers (R7).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -216,8 +224,8 @@ Decisions for the open questions in PRD section 9. Those the customer answered i
   | Tier | Market value range | Price per draw | Examples |
   |---|---|---|---|
   | Bronze | under 150 | 75 | squirrel, hare, chicken, cat |
-  | Silver | 150 to under 300 | 200 | pig, boar, sheep, emu, cougar |
-  | Gold | 300 to under 1,000 | 450 | cow, muffalo, bear, warg, megaspider |
+  | Silver | 150 to under 300 | 200 | pig, boar, sheep, emu, lynx |
+  | Gold | 300 to under 1,000 | 450 | cow, muffalo, cougar, bear, warg, megaspider |
   | Platinum | 1,000 and up | 1,500 | thrumbo, expensive modded creatures |
 
   Each price is a little below the average value of the tier's animals, as they arrive wild and must be tamed, with lucky drops as the sweetener. The plan checks the final split against every animal loaded with DLCs.
@@ -227,11 +235,11 @@ Decisions for the open questions in PRD section 9. Those the customer answered i
 - **Special-case animals (confirmed by the customer, Q11).** Left out of the pool by default, with the reason shown in the options, and the player can tick them on: animals tied to something else that would die or behave oddly on their own (for example Ideology's dryads, bound to a gauranlen tree), and creatures that are only meant to appear in a story event. Ordinary insects (megascarab, spelopede, megaspider) are in the pool as the customer asked. Mechanoids and humans are not animals and are never in the pool. The plan lists every special case found with all DLCs loaded.
 - **Machine look (customer chose, Q12).** A cleaned-up, working vending machine in the style of the base game's ruined "ancient vending machine", drawn new by our artist. No DLC needed. The customer reviews the art in rounds before the playtest.
 - **Build cost materials (customer chose, Q13-14).** 500 of any metal (the stuff slot, picked when placing), 500 of any stone blocks (picked from the machine's drop-down in the build menu, one variant per stone block type), 500 wood, 500 silver.
-- **Stone variants and removed mods:** if a mod that added a stone is removed, a machine built with that stone may be lost on load (the game's usual behaviour for buildings from removed mods) unless the plan finds a cheap way to avoid it.
+- **Stone variants and removed mods:** if a mod that added a stone is removed, a machine built with that stone stays and becomes the granite kind, keeping its orders (research.md R3).
 - **No power needed:** the machine is magic. The PRD lists no power, so it works without electricity.
 - **Lucky drop fanfare (confirmed by the customer in the scenario review):** a larger sparkle effect, a sound and a positive letter (FR-015). A normal draw gets a short message only.
 - **Both lucky drops can happen on the same draw**, and a token draw can roll them too.
 - **Equal chance per animal** within a tier: the tier decides the price band; inside it each included animal is equally likely.
 - **Tier ranges** are set as three boundaries (where Silver, Gold and Platinum start), so tiers can't overlap or leave gaps.
-- **The golden token** can be stored, carried and sold like an item; it is never sold by traders. Its exact market value is set in the plan.
+- **The golden token** can be stored, carried and sold like an item; it is never sold by traders. Its market value is 750 silver.
 - **Taming** is the game's normal process; the machine adds no special taming rules.
