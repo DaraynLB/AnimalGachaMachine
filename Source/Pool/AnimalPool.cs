@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace AnimalGachaMachine
+{
+    /// <summary>One animal race the machine knows about. Rebuilt, never saved.</summary>
+    public class PoolEntry
+    {
+        public ThingDef race;
+
+        /// <summary>The kind that gets generated.</summary>
+        public PawnKindDef kind;
+
+        public string sourceId;
+        public string sourceLabel;
+        public float marketValue;
+
+        /// <summary>The tier the market value gives.</summary>
+        public GachaTier autoTier;
+
+        /// <summary>The tier in use.</summary>
+        public GachaTier tier;
+
+        public bool movedByHand;
+
+        /// <summary>Keyed text saying why this animal is a special case, or null.</summary>
+        public string specialReasonKey;
+
+        public bool included;
+    }
+
+    /// <summary>Every animal loaded in the game, sorted into tiers.</summary>
+    public static class AnimalPool
+    {
+        private const string UnknownSourceId = "unknown";
+
+        // The one animal named in code: it only makes sense in its own quest.
+        private const string QuestOnlyAnimal = "AlphaThrumbo";
+
+        private static readonly List<PoolEntry> entries = new List<PoolEntry>();
+        private static readonly Dictionary<ThingDef, PoolEntry> byRace = new Dictionary<ThingDef, PoolEntry>();
+        private static readonly List<PoolEntry>[] includedByTier =
+        {
+            new List<PoolEntry>(), new List<PoolEntry>(), new List<PoolEntry>(), new List<PoolEntry>()
+        };
+
+        /// <summary>All entries: base game first, then DLCs, then mods by name; by label inside a source.</summary>
+        public static IReadOnlyList<PoolEntry> All => entries;
+
+        /// <summary>The animals a draw of this tier can give.</summary>
+        public static IReadOnlyList<PoolEntry> Included(GachaTier tier) => includedByTier[(int)tier];
+
+        /// <summary>The entry for a race, or null if the race isn't an animal in the pool.</summary>
+        public static PoolEntry EntryFor(ThingDef race) => race != null && byRace.TryGetValue(race, out PoolEntry entry) ? entry : null;
+
+        /// <summary>One included animal of the tier, all with the same chance. False if the tier is empty.</summary>
+        public static bool TryPick(GachaTier tier, out PoolEntry entry) => includedByTier[(int)tier].TryRandomElement(out entry);
+
+        public static void Rebuild(GachaSettings settings)
+        {
+            entries.Clear();
+            byRace.Clear();
+            foreach (List<PoolEntry> list in includedByTier)
+            {
+                list.Clear();
+            }
+
+            Dictionary<ThingDef, PawnKindDef> kinds = KindsByRace();
+            var found = new List<(int order, PoolEntry entry)>();
+            foreach (KeyValuePair<ThingDef, PawnKindDef> pair in kinds)
+            {
+                ModContentPack mod = pair.Key.modContentPack;
+                PoolEntry entry = MakeEntry(pair.Key, pair.Value, mod, settings);
+                int order = mod == null ? 3 : mod.IsCoreMod ? 0 : mod.IsOfficialMod ? 1 : 2;
+                found.Add((order, entry));
+            }
+
+            foreach ((int _, PoolEntry entry) in found
+                .OrderBy(f => f.order)
+                .ThenBy(f => f.entry.sourceLabel, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(f => f.entry.race.label, StringComparer.OrdinalIgnoreCase))
+            {
+                entries.Add(entry);
+                byRace[entry.race] = entry;
+                if (entry.included)
+                {
+                    includedByTier[(int)entry.tier].Add(entry);
+                }
+            }
+        }
+
+        /// <summary>Every animal race that has a kind: the kind named like the race, otherwise the first.</summary>
+        private static Dictionary<ThingDef, PawnKindDef> KindsByRace()
+        {
+            var kinds = new Dictionary<ThingDef, PawnKindDef>();
+            foreach (PawnKindDef kind in DefDatabase<PawnKindDef>.AllDefsListForReading)
+            {
+                ThingDef race = kind.race;
+                if (race?.race == null || !race.race.Animal)
+                {
+                    continue;
+                }
+
+                if (!kinds.ContainsKey(race) || kind.defName == race.defName)
+                {
+                    kinds[race] = kind;
+                }
+            }
+
+            return kinds;
+        }
+
+        private static PoolEntry MakeEntry(ThingDef race, PawnKindDef kind, ModContentPack mod, GachaSettings settings)
+        {
+            var entry = new PoolEntry
+            {
+                race = race,
+                kind = kind,
+                sourceId = mod?.PackageId ?? UnknownSourceId,
+                sourceLabel = mod?.Name ?? "AGM_UnknownSource".Translate().ToString(),
+                marketValue = race.BaseMarketValue,
+                specialReasonKey = SpecialReasonKey(race, kind)
+            };
+
+            entry.autoTier = TierFor(entry.marketValue, settings);
+            entry.movedByHand = settings.TierMoves.TryGetValue(race.defName, out GachaTier moved);
+            entry.tier = entry.movedByHand ? moved : entry.autoTier;
+            entry.included = settings.IncludeOverrides.TryGetValue(race.defName, out bool included)
+                ? included
+                : entry.specialReasonKey == null;
+            return entry;
+        }
+
+        /// <summary>A value on a boundary goes up.</summary>
+        private static GachaTier TierFor(float value, GachaSettings settings)
+        {
+            if (value >= settings.PlatinumStart)
+            {
+                return GachaTier.Platinum;
+            }
+
+            if (value >= settings.GoldStart)
+            {
+                return GachaTier.Gold;
+            }
+
+            return value >= settings.SilverStart ? GachaTier.Silver : GachaTier.Bronze;
+        }
+
+        private static string SpecialReasonKey(ThingDef race, PawnKindDef kind)
+        {
+            if (race.race.Dryad)
+            {
+                return "AGM_Special_Dryad";
+            }
+
+            if (kind.isBoss)
+            {
+                return "AGM_Special_Boss";
+            }
+
+            return race.defName == QuestOnlyAnimal ? "AGM_Special_QuestOnly" : null;
+        }
+    }
+}

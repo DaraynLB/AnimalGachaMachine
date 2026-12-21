@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- One gacha machine for every stone block type loaded. -->
+  <Operation Class="AnimalGachaMachine.PatchOperation_StoneVariants" />
+
+</Patch>

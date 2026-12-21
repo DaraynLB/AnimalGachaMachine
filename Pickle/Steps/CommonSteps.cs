@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using RimWorks.Pickle;
 using RimWorks.Pickle.Runtime;
@@ -47,6 +48,69 @@ namespace AnimalGachaMachine.Steps
             Map map = Current.ProgramState == ProgramState.Playing ? Find.CurrentMap : null;
             ctx.Require(map != null, "no current map; load the master test save first (Background)");
             return map;
+        }
+
+        /// <summary>Main thread only.</summary>
+        internal static IntVec3 RequireCell(PickleContext ctx, Map map, int x, int z)
+        {
+            var cell = new IntVec3(x, 0, z);
+            ctx.Require(cell.InBounds(map), $"cell ({x}, {z}) is outside the map, which is {map.Size.x} by {map.Size.z}");
+            return cell;
+        }
+
+        /// <summary>A missing def is a setup error, never a pass. Main thread only.</summary>
+        internal static ThingDef RequireThingDef(PickleContext ctx, string defName)
+        {
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            ctx.Require(def != null, $"there is no ThingDef \"{defName}\" (typo, or a mod or DLC missing from the test mod list?)");
+            return def;
+        }
+
+        /// <summary>Polls the condition on the main thread until it is true. False when the timeout
+        /// (real time) passes first.</summary>
+        internal static async Task<bool> PollUntil(PickleContext ctx, Func<bool> condition, double timeoutSeconds, int framesBetween = 5)
+        {
+            Stopwatch clock = Stopwatch.StartNew();
+            while (true)
+            {
+                if (await OnMain(condition))
+                {
+                    return true;
+                }
+
+                if (clock.Elapsed.TotalSeconds > timeoutSeconds)
+                {
+                    return false;
+                }
+
+                await ctx.WaitFrames(framesBetween);
+            }
+        }
+
+        /// <summary>Runs the game for real ticks, paused or not, letting frames draw between chunks.</summary>
+        [When("the game runs for {int} ticks", TimeoutSeconds = 300)]
+        public async Task GameRuns(PickleContext ctx, int ticks)
+        {
+            const int TicksPerChunk = 60;
+            ctx.Require(ticks > 0, "the number of ticks must be above 0");
+            int target = await OnMain(() =>
+            {
+                RequireMap(ctx);
+                return Find.TickManager.TicksGame + ticks;
+            });
+
+            while (!await OnMain(() =>
+            {
+                for (int i = 0; i < TicksPerChunk && Find.TickManager.TicksGame < target; i++)
+                {
+                    Find.TickManager.DoSingleTick();
+                }
+
+                return Find.TickManager.TicksGame >= target;
+            }))
+            {
+                await ctx.WaitFrames(1);
+            }
         }
     }
 }
