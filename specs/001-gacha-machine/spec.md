@@ -40,6 +40,12 @@ Settled in the plan (2026-12-21, details in research.md):
 - Q: What is a golden token worth? → A: 750 silver, so spending it on a Platinum draw beats selling it (R11).
 - Q: Does the tier split hold with every DLC? → A: Bronze, Silver and Gold are well filled. Platinum has only the thrumbo unless a mod adds more. Sent to the customer as question 15; the approved numbers stand until she answers (R7).
 
+Settled while the tests were written (2026-12-21):
+
+- Q: User Story 4 scenario 1 said every animal is included by default, but FR-022 leaves special cases out. → A: FR-022 is right (the customer's answer to Q11); the scenario's wording now says so.
+- Q: Are the golden token orders listed only while the colony owns a token? → A: No, always, like any workbench order; without a token they wait. They read "Bronze tier draw (golden token)".
+- Q: When a draw fails and the payment is returned, how soon does a colonist try again? → A: After the same 600 ticks as a blocked draw, so the message can't repeat in a loop.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Build the machine and draw an animal (Priority: P1)
@@ -116,7 +122,7 @@ In the mod options the player picks a source of animals (the base game, a DLC or
 
 **Acceptance Scenarios**:
 
-1. **Given** default options, **When** the player opens the pool list, **Then** every animal is included.
+1. **Given** default options, **When** the player opens the pool list, **Then** every animal is included, except the special cases (FR-022), which show why they are left out.
 2. **Given** the player picks a source from the drop-down, **When** they hit Exclude All, **Then** every animal from that source is unticked and none of them comes out of any draw.
 3. **Given** a source has been excluded, **When** the player ticks one of its animals back on, **Then** that animal is drawn as normal from its tier, and the rest of that source still never comes out.
 4. **Given** a source with some animals unticked, **When** the player hits Include All, **Then** every animal from that source is ticked and can come out again.

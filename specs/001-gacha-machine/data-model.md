@@ -18,7 +18,7 @@ The only place for default numbers (constitution III).
 | Golden token chance | 0.01 |
 | Price limits | 0 to 100,000 |
 | Landing search radius | 30 cells |
-| Retry delay after a blocked finish | 600 ticks |
+| Retry delay after a blocked or failed draw | 600 ticks |
 
 The Platinum numbers may change with the customer's answer to question 15.
 
@@ -77,7 +77,7 @@ No extra saved fields. Tier and payment come from the recipe's `GachaDrawExtensi
 order ready → payment carried to the machine → lever pulled (work)
    → CanFinishNow?  no  → job ends, payment stays on the floor, retry after 600 ticks
                     yes → pick animal and cell → generate → spawn
-                            fails 3 times → payment returned, count kept
+                            fails 3 times → payment returned, count kept, retry after 600 ticks
                             spawned       → payment destroyed
                                           → roll second animal, roll token
                                           → lucky: big effect, sound, letter

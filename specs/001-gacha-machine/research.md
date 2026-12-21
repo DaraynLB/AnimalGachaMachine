@@ -163,7 +163,9 @@ yet; points marked **Verify** need a check in the first build phase that touches
   game's own random choice.
 - **Babies**: animal life stages don't set a developmental stage, so they count as adult for the
   request and the default request includes babies and old animals. **Verify** with the many-draws
-  test (SC-005).
+  test (SC-005). Not certain: the game's own age roll for animals may start above the baby stage
+  for some species. **If the test shows no babies**, set `fixedBiologicalAge` in the request to an
+  even random value from 0 to the race's life expectancy; FR-010 asks for any life stage.
 - **Landing cell**: nearest cell in a widening circle around the machine (radius up to 30) that is
   in bounds, standable, not fogged, without a pawn, item or building, and reachable from the
   interaction cell.

@@ -14,6 +14,13 @@ test-only behaviour in the shipped DLL. Steps call them inside `OnMain(...)`.
 | `GachaDraw.TryFindLandingCell(machine, out cell)` | blocked-cells scenarios |
 | `GachaDraw.TryDraw(machine, tier, usedToken, out DrawResult)` | a draw without the colonist; takes no payment |
 | `StoneVariants.All` | every machine def with its stone |
+| `GachaOrders.For(machine)` | the orders the tab lists, in order: `recipe`, `label`, `disabledReason` (null when it can be ordered) |
+| `GachaOrders.Add(machine, recipe)` | place an order: makes the `Bill_GachaDraw` and adds it to the machine |
+| `MissingStoneConverter` (public class) | ask it for an unknown variant name |
+
+`ITab_GachaDraws` must draw its list from `GachaOrders.For` and place orders with
+`GachaOrders.Add`, so tests and players go the same way. Steps may use reflection to swap in
+reloaded settings, to pick the options window's tab, and to break one `PoolEntry.kind`.
 
 Rules:
 - Payment scenarios must go through a real bill and a real colonist, not `TryDraw`.
