@@ -2,9 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using HarmonyLib;
 using RimWorks.Pickle;
+using RimWorks.Pickle.Run;
+using RimWorks.Pickle.Web;
 using RimWorld;
 using Verse;
 using static AnimalGachaMachine.Steps.CommonSteps;
@@ -77,8 +81,31 @@ namespace AnimalGachaMachine.Steps
             noted.RwsPath = env.RwsPath;
             noted.WriteTimeUtc = File.GetLastWriteTimeUtc(env.RwsPath);
 
+            string listProblem = await OnMain(RefreshFixtureList);
+            ctx.Require(listProblem == null, listProblem);
+
             // Capture the log of the stock load step that runs next; closed by the map check.
             await OnMain(LogCapture.Start);
+        }
+
+        /// <summary>
+        /// Pickle lists every suite's fixtures when the run starts, so a master built during the
+        /// run is unknown to the stock load step. Rescan the running session's list, as Pickle's
+        /// own save-recording step does. Null on success, otherwise what went wrong.
+        /// </summary>
+        private static string RefreshFixtureList()
+        {
+            RunSession session = PickleHttpServer.ActiveSession;
+            FieldInfo suites = AccessTools.Field(typeof(RunSession), "suites");
+            MethodInfo discover = AccessTools.Method("RimWorks.Pickle.SuiteScanner:DiscoverSuites");
+            if (session == null || suites == null || discover == null)
+            {
+                return "cannot refresh Pickle's fixture list, so it may not find a master built during this run; "
+                    + $"Pickle's internals changed (session: {session != null}, suites field: {suites != null}, DiscoverSuites: {discover != null})";
+            }
+
+            suites.SetValue(session, discover.Invoke(null, null));
+            return null;
         }
 
         [Given("the loaded map matches the master test map definition", TimeoutSeconds = 60)]
