@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModMetaData>
+  <packageId>daraynlb.animalgachamachine</packageId>
+  <name>Animal Gacha Machine</name>
+  <author>DaraynLB</author>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>A magic vending machine that dispenses a random animal. Pick a tier (Bronze, Silver, Gold or Platinum), a colonist pays that tier's price in silver and pulls the lever, and an animal from that tier poofs into existence next to the machine in a small cloud of sparkles. Every so often a draw gets lucky: a free second animal, or a rare golden token you can keep and spend later on a free draw from any tier. Any animal in the game can come out, including DLC and modded animals and insects. Requires Harmony.</description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+</ModMetaData>
