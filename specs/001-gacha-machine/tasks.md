@@ -38,10 +38,10 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 
 **Purpose**: projects that build, and an empty mod that loads.
 
-- [ ] T001 Create `Source/AnimalGachaMachine.csproj` from `E:/RimWorldDev/RescueStatue/Source/RescueStatue.csproj` (namespace and assembly `AnimalGachaMachine`), including the post-build copy to the game's Mods folder. Delete `Source/.gitkeep`.
-- [ ] T002 [P] Create `Source/GachaTier.cs` (the enum in data-model.md "GachaTier") and `Source/GachaDefaults.cs` (every value in data-model.md "GachaDefaults", one constant or static array each, nothing else in the class).
-- [ ] T003 Create `Pickle/Steps/AnimalGachaMachineSteps.csproj` from `E:/RimWorldDev/RescueStatue/Pickle/Steps/RescueStatueSteps.csproj` (assembly `AnimalGachaMachine.Steps`, reference to `..\..\Assemblies\AnimalGachaMachine.dll`, output `..\Assemblies\`) and `Pickle/Steps/CommonSteps.cs` with the `OnMain` helper pattern.
-- [ ] T004 `dotnet build` both projects: 0 errors.
+- [x] T001 Create `Source/AnimalGachaMachine.csproj` from `E:/RimWorldDev/RescueStatue/Source/RescueStatue.csproj` (namespace and assembly `AnimalGachaMachine`), including the post-build copy to the game's Mods folder. Delete `Source/.gitkeep`.
+- [x] T002 [P] Create `Source/GachaTier.cs` (the enum in data-model.md "GachaTier") and `Source/GachaDefaults.cs` (every value in data-model.md "GachaDefaults", one constant or static array each, nothing else in the class).
+- [x] T003 Create `Pickle/Steps/AnimalGachaMachineSteps.csproj` from `E:/RimWorldDev/RescueStatue/Pickle/Steps/RescueStatueSteps.csproj` (assembly `AnimalGachaMachine.Steps`, reference to `..\..\Assemblies\AnimalGachaMachine.dll`, output `..\Assemblies\`) and `Pickle/Steps/CommonSteps.cs` with the `OnMain` helper pattern.
+- [x] T004 `dotnet build` both projects: 0 errors.
 
 ---
 
