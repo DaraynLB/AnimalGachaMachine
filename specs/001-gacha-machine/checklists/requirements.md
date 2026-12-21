@@ -32,4 +32,4 @@
 ## Notes
 
 - Uses RimWorld player terms (bills, letters, factions) where they are what the player sees; no code-level details.
-- Three assumptions are marked "(customer confirms)": default tier ranges and prices, special-case animals left out by default, and the machine's look (the base-game vending machine is a smashed ruin). They go to the customer in `/speckit.clarify` instead of [NEEDS CLARIFICATION] markers, as the studio routes customer questions through the Product Director.
+- Three assumptions are marked "(customer confirms)": default tier ranges and prices, special-case animals left out by default, and the machine's look (the base-game vending machine is a smashed ruin). They go to the customer in `/speckit.clarify` instead of [NEEDS CLARIFICATION] markers, as the studio routes customer questions through the Product Director. Update 2026-12-21: all answered (Q10-14) and recorded in the spec's Clarifications.

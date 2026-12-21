@@ -14,12 +14,18 @@
 
 Technical points settled by the Lead Developer:
 
-- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: Proposed: the stuff slot is stone blocks (Stony, 500), and the fixed costs are 500 wood, 500 steel and 500 silver. Sent to the customer as question 13; FR-001 follows her answer.
+- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: The customer wants both to be any kind (questions 13 and 14, below). Decision: the stuff slot is the metal (Metallic, 500), picked when placing like any stuffed building, so modded metals (for example Medieval Overhaul's iron) work. The stone is picked from a drop-down in the build menu: the mod makes one buildable variant of the machine per stone block type loaded (base game and modded stones), grouped under one Architect entry, each costing 500 of that block plus 500 wood and 500 silver. All variants look and work the same. The plan settles the details (how variants are generated, and whether a finished machine keeps its stone variant).
 - Q: The "Silver" tier shares its name with the silver currency. → A: The tier keeps her name; bills and messages say "Silver tier" and give prices as "<n> silver", so the two never read the same.
 - Q: Does a second (buy-one-get-one) animal get its own message? → A: No; the lucky-drop letter names both animals.
 - Q: Customer's mod list for compatibility checks. → A: Already on file (from another idea); not asked again.
 
-Sent to the customer (questions 10-13 in questions.md, waiting): default tier ranges and prices, special-case animals left out by default, the machine look (smashed ruin or a cleaned-up working version), and the metal in the build cost.
+Answered by the customer (questions 10-14 in questions.md, answers.md 2026-12-21):
+
+- Q10: Default tier ranges and prices? → A: Accepted as proposed: Bronze under 150 market value, 75 silver a draw; Silver 150 to under 300, 200; Gold 300 to under 1,000, 450; Platinum 1,000 and up, 1,500. All adjustable in the mod options.
+- Q11: Special-case animals (dryads, story-event-only creatures) left out by default? → A: Yes, left out by default with a note in the options, and she can tick them on. Ordinary insects stay in.
+- Q12: Machine look: the game's smashed ruin, or a cleaned-up working vending machine? → A: The cleaned-up, working vending machine in the game's style, new art by our artist.
+- Q13: Build cost metal: steel? → A: No: 500 of any metal, because with Medieval Overhaul (and other mods that change metals) steel comes late and iron is the usual metal.
+- Q14: Then a fixed stone (granite blocks)? → A: No: any stone blocks too, since not every map has granite. Resolved by the stone drop-down above.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -33,7 +39,7 @@ The player builds the gacha machine from the start of the game, picks a tier at 
 
 **Acceptance Scenarios**:
 
-1. **Given** a new colony with no research done, **When** the player opens the build menu, **Then** the gacha machine is available, it looks like the game's vending machine, and its cost is 500 wood, 500 stone blocks of any kind, 500 metal of any kind and 500 silver.
+1. **Given** a new colony with no research done, **When** the player opens the build menu, **Then** the gacha machine is available, it looks like a working vending machine, and its cost is 500 wood, 500 stone blocks of any kind, 500 metal of any kind and 500 silver, with the stone block type and the metal chosen when placing it (for example granite blocks and steel, or marble blocks and a modded iron).
 2. **Given** a built gacha machine, **When** the player looks at what can be ordered at it, **Then** there is one draw for each tier (Bronze, Silver, Gold, Platinum), each showing that tier's price in silver.
 3. **Given** a built machine, a Bronze draw ordered at it, and at least the Bronze price in silver on the map, **When** a colonist does the draw, **Then** the colonist brings the Bronze price in silver to the machine, pulls the lever, exactly that much silver is used up, and one animal from the Bronze tier appears next to the machine.
 4. **Given** a draw has just produced an animal, **When** the player looks at the animal, **Then** it belongs to no faction (wild), is not tame, is not hostile or manhunting, and its age and gender are random (babies and elderly animals can come out).
@@ -128,8 +134,8 @@ In the mod options the player picks a source of animals (the base game, a DLC or
 
 **The machine**
 
-- **FR-001**: The gacha machine MUST be buildable from the start of the game with no research, for 500 wood, 500 stone blocks of any kind, 500 metal of any kind and 500 silver.
-- **FR-002**: The machine MUST use the look of the vending machine already in the base game, so it needs no DLC (see Assumptions on the look).
+- **FR-001**: The gacha machine MUST be buildable from the start of the game with no research, for 500 wood, 500 stone blocks of any kind, 500 metal of any kind and 500 silver. The player picks the metal (any metal loaded, modded metals included) and the stone block type (any loaded, modded stones included) when placing it.
+- **FR-002**: The machine MUST look like a cleaned-up, working version of the base game's ancient vending machine, with new art in the game's style, and need no DLC (see Assumptions on the look).
 - **FR-003**: Draws MUST be ordered at the machine like workbench bills (with the game's usual repeat, count and pause options), and done by a colonist who walks to the machine; there MUST be no remote draw button.
 
 **Tiers**
@@ -198,9 +204,9 @@ In the mod options the player picks a source of animals (the base game, a DLC or
 
 ## Assumptions
 
-Decisions for the open questions in PRD section 9. Those marked **(customer confirms)** go to the customer in `/speckit.clarify`.
+Decisions for the open questions in PRD section 9. Those the customer answered in `/speckit.clarify` (questions 10-14) are marked with the question number.
 
-- **Default tier ranges and prices (customer confirms).** Proposed from the base game's animal values (most animals are worth 35–700 silver; a thrumbo is 4,000):
+- **Default tier ranges and prices (confirmed by the customer, Q10).** Proposed from the base game's animal values (most animals are worth 35–700 silver; a thrumbo is 4,000):
 
   | Tier | Market value range | Price per draw | Examples |
   |---|---|---|---|
@@ -213,9 +219,10 @@ Decisions for the open questions in PRD section 9. Those marked **(customer conf
 - **Using the golden token:** confirmed by the customer at sign-off: you pick "use golden token" at the machine and a colonist carries the token over, like paying silver.
 - **Animal can't fit next to the machine:** confirmed by the customer at sign-off: it appears at the nearest free spot.
 - **Empty tier:** it can't be ordered at the machine, with a note saying why, until an animal is added back (FR-024). Our decision, as the PRD proposed.
-- **Special-case animals (customer confirms).** Left out of the pool by default, with the reason shown in the options, and the player can tick them on: animals tied to something else that would die or behave oddly on their own (for example Ideology's dryads, bound to a gauranlen tree), and creatures that are only meant to appear in a story event. Ordinary insects (megascarab, spelopede, megaspider) are in the pool as the customer asked. Mechanoids and humans are not animals and are never in the pool. The plan lists every special case found with all DLCs loaded.
-- **Machine look (customer confirms).** The base game has a vending machine (the "ancient vending machine" in ruins), so no DLC is needed. In the game it is a smashed ruin. Unless the customer wants a different look, we use the same picture, and the artist may make a cleaned-up, working version of it in the same style.
-- **Build cost materials (customer confirms).** One choose-your-material slot only: stone blocks of any kind there; 500 wood, 500 steel and 500 silver fixed (question 13).
+- **Special-case animals (confirmed by the customer, Q11).** Left out of the pool by default, with the reason shown in the options, and the player can tick them on: animals tied to something else that would die or behave oddly on their own (for example Ideology's dryads, bound to a gauranlen tree), and creatures that are only meant to appear in a story event. Ordinary insects (megascarab, spelopede, megaspider) are in the pool as the customer asked. Mechanoids and humans are not animals and are never in the pool. The plan lists every special case found with all DLCs loaded.
+- **Machine look (customer chose, Q12).** A cleaned-up, working vending machine in the style of the base game's ruined "ancient vending machine", drawn new by our artist. No DLC needed. The customer reviews the art in rounds before the playtest.
+- **Build cost materials (customer chose, Q13-14).** 500 of any metal (the stuff slot, picked when placing), 500 of any stone blocks (picked from the machine's drop-down in the build menu, one variant per stone block type), 500 wood, 500 silver.
+- **Stone variants and removed mods:** if a mod that added a stone is removed, a machine built with that stone may be lost on load (the game's usual behaviour for buildings from removed mods) unless the plan finds a cheap way to avoid it.
 - **No power needed:** the machine is magic. The PRD lists no power, so it works without electricity.
 - **Lucky drop fanfare:** a larger sparkle effect, a sound and a positive letter (FR-015). A normal draw gets a short message only.
 - **Both lucky drops can happen on the same draw**, and a token draw can roll them too.
