@@ -1,0 +1,211 @@
+# Feature Specification: Animal Gacha Machine v1
+
+**Feature Branch**: `001-gacha-machine`
+
+**Created**: 2026-12-21
+
+**Status**: Draft
+
+**Input**: The approved PRD, `docs/PRD.md` (approved by the customer on 2026-12-20). Every rule and number below comes from it unless it is listed under Assumptions as a decision we made for an open question in PRD section 9.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Build the machine and draw an animal (Priority: P1)
+
+The player builds the gacha machine from the start of the game, picks a tier at the machine, and a colonist walks over with that tier's price in silver, pulls the lever, and a random wild animal from that tier poofs in next to the machine with a small cloud of sparkles and a message saying what came out.
+
+**Why this priority**: This is the whole product. Without it nothing else matters; with only this, the mod is already playable and fun.
+
+**Independent Test**: Build the machine on a map with silver, add a draw for one tier, let a colonist do it, and check that the right amount of silver is gone and one wild, neutral animal from that tier stands next to the machine.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new colony with no research done, **When** the player opens the build menu, **Then** the gacha machine is available, it looks like the game's vending machine, and its cost is 500 wood, 500 stone blocks of any kind, 500 metal of any kind and 500 silver.
+2. **Given** a built gacha machine, **When** the player looks at what can be ordered at it, **Then** there is one draw for each tier (Bronze, Silver, Gold, Platinum), each showing that tier's price in silver.
+3. **Given** a built machine, a Bronze draw ordered at it, and at least the Bronze price in silver on the map, **When** a colonist does the draw, **Then** the colonist brings the Bronze price in silver to the machine, pulls the lever, exactly that much silver is used up, and one animal from the Bronze tier appears next to the machine.
+4. **Given** a draw has just produced an animal, **When** the player looks at the animal, **Then** it belongs to no faction (wild), is not tame, is not hostile or manhunting, and its age and gender are random (babies and elderly animals can come out).
+5. **Given** any draw, **When** the animal appears, **Then** a small cloud of sparkles plays where it appears and a message names the animal and the tier it came from.
+6. **Given** a draw ordered but less than the tier's price in silver on the map (or the silver is out of reach), **When** colonists look for work, **Then** no one starts the draw, no silver is used and no animal appears, just as a workbench bill waits for missing ingredients.
+7. **Given** a colonist is on the way to the machine with the silver, **When** the job is interrupted before the lever is pulled, **Then** no silver is used up and no animal appears; the silver stays on the map.
+8. **Given** the cells next to the machine are all blocked (walls, other buildings, items, pawns), **When** a draw finishes, **Then** the animal appears at the nearest free cell it can stand on.
+9. **Given** the player has an animal mod and a DLC with animals active, **When** the player makes many draws, **Then** animals from the base game, the DLC and the mod can all come out, insects included, each from the tier its market value puts it in.
+10. **Given** the player has ordered the same draw with "repeat" or a count (like any workbench bill), **When** colonists work through it, **Then** each draw charges the price again, and there is no cooldown or daily limit; only silver stops it.
+
+---
+
+### User Story 2 - Lucky drops and the golden token (Priority: P2)
+
+Every so often a draw gets lucky: a free second animal from the same tier (10%), or a golden token (1%) the player keeps and later spends on a free draw from any tier, Platinum included. Lucky drops get a bigger fanfare than a normal draw.
+
+**Why this priority**: This is the "slightly addictive" part of the goal, but the machine already works without it.
+
+**Independent Test**: With the lucky-drop chance forced to 100% (through the mod options), make a draw and check that two animals appear and only one price is paid; with the token chance forced to 100%, check a token appears; then spend the token on a Platinum draw and check no silver is used.
+
+**Acceptance Scenarios**:
+
+1. **Given** the buy-one-get-one chance is at 100%, **When** a Silver draw finishes, **Then** two animals from the Silver tier appear next to the machine, only one Silver price was paid, and the bigger fanfare plays.
+2. **Given** the golden token chance is at 100%, **When** any draw finishes, **Then** a golden token item appears next to the machine as well as the animal, and the bigger fanfare plays.
+3. **Given** both chances are at 0%, **When** many draws are made, **Then** no second animal and no token ever appears, and only the normal sparkle and message play.
+4. **Given** the default chances (10% and 1%), **When** a large number of draws is made, **Then** a second animal comes out on roughly 10% of draws and a token on roughly 1%, within normal random variation.
+5. **Given** the colony owns a golden token, **When** the player looks at the machine's orders, **Then** there is a "use golden token" draw for each tier, Platinum included.
+6. **Given** a golden token draw for Platinum is ordered and a token is on the map, **When** a colonist does it, **Then** the colonist carries the token to the machine, the token is used up, no silver is used, and one Platinum animal appears.
+7. **Given** a golden token draw is ordered but no token is on the map, **When** colonists look for work, **Then** no one starts it, as with missing silver.
+8. **Given** the colony has a golden token, **When** the game is saved and loaded, **Then** the token is still there and can still be spent.
+9. **Given** a golden token draw, **When** it finishes, **Then** it can itself roll buy-one-get-one and a new golden token, like any draw.
+
+---
+
+### User Story 3 - Tune tiers, prices and chances in the mod options (Priority: P3)
+
+The player opens the mod options and changes the price of each tier, the market value range of each tier, the two lucky-drop chances, and moves single animals to a different tier (useful for modded animals with odd prices). Changes take effect in game.
+
+**Why this priority**: Every option has a sensible default, so the mod plays well without this; it is there to fix tiers that don't feel right.
+
+**Independent Test**: Change the Gold price, move one animal from Bronze to Platinum, and raise the Silver tier's upper value; check the machine shows the new price, the moved animal only comes from Platinum draws, and animals are re-sorted to the new ranges.
+
+**Acceptance Scenarios**:
+
+1. **Given** the mod options, **When** the player opens them, **Then** each tier shows its price per draw and its market value range, the two chances show 10% and 1% by default, and each animal shows the tier it is in.
+2. **Given** the player changes the Gold price per draw, **When** a Gold draw is next made, **Then** the colonist brings and uses the new price.
+3. **Given** the player moves an animal to a different tier, **When** draws are made, **Then** that animal comes only from its new tier, and the move is still there after restarting the game.
+4. **Given** the player changes a tier's market value range, **When** the change is saved, **Then** animals are sorted into tiers again by the new ranges, and every animal the player moved by hand stays where they put it.
+5. **Given** the player changes a lucky-drop chance, **When** draws are made, **Then** the new chance is used.
+6. **Given** the player has changed options, **When** they reset them to defaults, **Then** prices, ranges, chances, manual tier moves and pool choices return to their defaults.
+
+---
+
+### User Story 4 - Choose which animals are in the pool (Priority: P4)
+
+In the mod options the player picks a source of animals (the base game, a DLC or a mod) from a drop-down list and hits Include All or Exclude All for it, or ticks animals on and off one by one. Excluded animals never come out of the machine, including from buy-one-get-one and golden token draws.
+
+**Why this priority**: The customer asked for it at sign-off; it matters most for big animal mods, but the machine works without it since everything is included by default.
+
+**Independent Test**: Pick an animal source, Exclude All, tick one animal back on, then make many draws from that animal's tier and check no other animal from that source comes out and the ticked one can.
+
+**Acceptance Scenarios**:
+
+1. **Given** default options, **When** the player opens the pool list, **Then** every animal is included.
+2. **Given** the player picks a source from the drop-down, **When** they hit Exclude All, **Then** every animal from that source is unticked and none of them comes out of any draw.
+3. **Given** a source has been excluded, **When** the player ticks one of its animals back on, **Then** that animal is drawn as normal from its tier, and the rest of that source still never comes out.
+4. **Given** a source with some animals unticked, **When** the player hits Include All, **Then** every animal from that source is ticked and can come out again.
+5. **Given** an excluded animal, **When** a buy-one-get-one second animal or a golden token draw is made in its tier, **Then** the excluded animal never comes out.
+6. **Given** exclusions have left a tier with no animals, **When** the player looks at the machine's orders, **Then** that tier's draws (silver and golden token) can't be ordered and say why ("no animals in this tier: check the mod options"), and any already-ordered draw for that tier waits without spending anything, until an animal is added back.
+7. **Given** the player has changed the pool, **When** the game is restarted, **Then** the choices are kept.
+
+---
+
+### Edge Cases
+
+- **Animal mod removed later:** manual tier moves and exclusions for animals that are no longer loaded are ignored quietly (no errors), and come back into effect if the mod is added again.
+- **New animal mod added later:** its animals join the pool, included, and are sorted by market value automatically.
+- **No DLC:** the mod loads and works with only the base game; DLC animals simply aren't in the list.
+- **Special-case animals** (see Assumptions): creatures that are animals in the game's data but only make sense in a special story or event, or are tied to something else, are left out of the pool by default with a reason shown in the options. The player can still tick them on.
+- **An animal exactly on a range boundary** goes into the higher tier.
+- **Animals whose market value is above the Platinum minimum** (very expensive modded creatures) are Platinum; there is no upper cap.
+- **No free cell anywhere near the machine** (it is walled in completely): the draw doesn't start, nothing is spent, and the colonist reports they can't reach or use the machine, like a blocked workbench.
+- **The machine is destroyed or deconstructed mid-draw:** the job ends, nothing is spent.
+- **Both lucky drops on one draw:** both happen (the rolls are independent).
+- **A tier's price set to 0** in the options: draws for that tier are free (allowed; it's the player's choice).
+- **The settings make tier ranges overlap or leave a gap:** the options don't allow it (see FR-019).
+- **Adding the mod to an existing save:** works; the machine appears in the build menu.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**The machine**
+
+- **FR-001**: The gacha machine MUST be buildable from the start of the game with no research, for 500 wood, 500 stone blocks of any kind, 500 metal of any kind and 500 silver.
+- **FR-002**: The machine MUST use the look of the vending machine already in the base game, so it needs no DLC (see Assumptions on the look).
+- **FR-003**: Draws MUST be ordered at the machine like workbench bills (with the game's usual repeat, count and pause options), and done by a colonist who walks to the machine; there MUST be no remote draw button.
+
+**Tiers**
+
+- **FR-004**: Every animal in the pool MUST be sorted into exactly one of four tiers, Bronze, Silver, Gold and Platinum, by its market value and the tier value ranges, unless the player has moved it by hand.
+- **FR-005**: Each tier MUST have its own price per draw in silver.
+- **FR-006**: The pool MUST be built from the animals actually loaded in the game (base game, active DLCs and mods, insects included); no animal is listed by name except the documented special cases.
+
+**A draw**
+
+- **FR-007**: A silver draw MUST use up exactly the tier's price in silver, and only at the moment the animal appears. An interrupted or failed draw MUST use up nothing.
+- **FR-008**: A draw MUST produce one animal picked at random, with equal chance, from the included animals in the chosen tier.
+- **FR-009**: The animal MUST appear on the nearest free cell next to the machine that it can stand on, searching further out if the adjacent cells are blocked.
+- **FR-010**: The animal MUST arrive wild (no faction), not tame, not hostile and not manhunting, with random age (any life stage) and random gender.
+- **FR-011**: Every draw MUST show a small cloud of sparkles where the animal appears and a message naming the animal and the tier.
+- **FR-012**: There MUST be no research, cooldown or daily cap on draws.
+
+**Lucky drops**
+
+- **FR-013**: Each draw MUST roll a buy-one-get-one chance (default 10%); on success a second animal from the same tier appears at no extra cost.
+- **FR-014**: Each draw MUST roll a golden token chance (default 1%), independently of buy-one-get-one; on success a golden token item appears next to the machine.
+- **FR-015**: A lucky drop MUST get a bigger fanfare than a normal draw: a larger sparkle effect, a sound, and a letter (instead of the plain message) saying what was won.
+- **FR-016**: The golden token MUST be an item the colony can keep, store and carry, and it MUST survive save and load.
+- **FR-017**: For each tier, Platinum included, the machine MUST offer a "use golden token" draw. A colonist carries one token to the machine; the token is used up instead of silver, only when the animal appears. A token draw rolls lucky drops like any other draw.
+
+**Mod options**
+
+- **FR-018**: The options MUST let the player change the price per draw of each tier.
+- **FR-019**: The options MUST let the player change the market value range of each tier. Ranges MUST stay in order with no gaps or overlaps (changing where one tier ends changes where the next begins). After a change, animals MUST be sorted again, keeping every manual tier move.
+- **FR-020**: The options MUST let the player move any animal to a different tier by hand, and show which animals have been moved.
+- **FR-021**: The options MUST let the player change the buy-one-get-one and golden token chances, each from 0% to 100%.
+- **FR-022**: The options MUST let the player pick a source (base game, each active DLC, each mod that adds animals) from a drop-down, then Include All or Exclude All for that source, and tick single animals on and off. By default every animal is included, except the special cases.
+- **FR-023**: Excluded animals MUST never come out of any draw, including buy-one-get-one and golden token draws.
+- **FR-024**: A tier with no included animals MUST not be orderable at the machine, with a reason shown, and draws already ordered for it MUST wait without using anything until it has an animal again.
+- **FR-025**: All option changes MUST take effect in the running game without a restart, and MUST be kept between game sessions.
+- **FR-026**: The options MUST have a reset-to-defaults button, and every option MUST have a sensible default.
+- **FR-027**: The options window MUST stay usable with hundreds of animals (it scrolls, and the player can filter by source).
+
+**Robustness**
+
+- **FR-028**: The mod MUST load with no errors or warnings in the dev console, with and without DLCs and animal mods.
+- **FR-029**: Saved options that name animals no longer loaded MUST be ignored without errors.
+- **FR-030**: Ordered draws, tokens and the machine MUST survive save and load, and the mod MUST work when added to an existing save.
+
+### Key Entities
+
+- **Gacha machine**: the building. Has a list of ordered draws (bills), one kind per tier for silver and one per tier for a golden token.
+- **Tier**: Bronze, Silver, Gold or Platinum. Has a price per draw in silver and a market value range.
+- **Animal pool**: every animal the game has loaded, each with its source (base game, DLC or mod), its market value, its tier (sorted or moved by hand) and whether it is included.
+- **Golden token**: an item, kept by the colony, spent on one free draw from any tier.
+- **Mod options**: tier prices, tier value ranges, the two chances, manual tier moves and pool inclusions.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: The mod loads with zero errors or warnings in the dev console with the base game only, and with DLCs and at least one animal mod active.
+- **SC-002**: A new colony can build the machine with no research for exactly the listed cost.
+- **SC-003**: 100% of finished draws charge exactly the tier price (or one token), produce an animal from the chosen tier that is wild, not tame and not hostile, and show the sparkles and message; 0% of interrupted draws charge anything.
+- **SC-004**: Over 1,000 draws at default settings, buy-one-get-one happens on 7–13% of draws and a golden token drops on 0.2–2% of draws.
+- **SC-005**: Over many draws from one tier, both babies and adults of both genders come out.
+- **SC-006**: 0 excluded animals come out over 500 draws from a tier that contains excluded animals, and an animal ticked back on after Exclude All does come out.
+- **SC-007**: Every option change (prices, ranges, chances, tier moves, pool) is visible in the next draw without restarting the game, and is still there after a restart.
+- **SC-008**: The options window opens and scrolls without visible stutter with 300+ animals loaded.
+- **SC-009**: A player who has never seen the mod can find the machine, order a draw and get an animal without reading any instructions.
+
+## Assumptions
+
+Decisions for the open questions in PRD section 9. Those marked **(customer confirms)** go to the customer in `/speckit.clarify`.
+
+- **Default tier ranges and prices (customer confirms).** Proposed from the base game's animal values (most animals are worth 35–700 silver; a thrumbo is 4,000):
+
+  | Tier | Market value range | Price per draw | Examples |
+  |---|---|---|---|
+  | Bronze | under 150 | 75 | squirrel, hare, chicken, cat |
+  | Silver | 150 to under 300 | 200 | pig, boar, sheep, emu, cougar |
+  | Gold | 300 to under 1,000 | 450 | cow, muffalo, bear, warg, megaspider |
+  | Platinum | 1,000 and up | 1,500 | thrumbo, expensive modded creatures |
+
+  Each price is a little below the average value of the tier's animals, as they arrive wild and must be tamed, with lucky drops as the sweetener. The plan checks the final split against every animal loaded with DLCs.
+- **Using the golden token:** confirmed by the customer at sign-off: you pick "use golden token" at the machine and a colonist carries the token over, like paying silver.
+- **Animal can't fit next to the machine:** confirmed by the customer at sign-off: it appears at the nearest free spot.
+- **Empty tier:** it can't be ordered at the machine, with a note saying why, until an animal is added back (FR-024). Our decision, as the PRD proposed.
+- **Special-case animals (customer confirms).** Left out of the pool by default, with the reason shown in the options, and the player can tick them on: animals tied to something else that would die or behave oddly on their own (for example Ideology's dryads, bound to a gauranlen tree), and creatures that are only meant to appear in a story event. Ordinary insects (megascarab, spelopede, megaspider) are in the pool as the customer asked. Mechanoids and humans are not animals and are never in the pool. The plan lists every special case found with all DLCs loaded.
+- **Machine look (customer confirms).** The base game has a vending machine (the "ancient vending machine" in ruins), so no DLC is needed. In the game it is a smashed ruin. Unless the customer wants a different look, we use the same picture, and the artist may make a cleaned-up, working version of it in the same style.
+- **No power needed:** the machine is magic. The PRD lists no power, so it works without electricity.
+- **Lucky drop fanfare:** a larger sparkle effect, a sound and a positive letter (FR-015). A normal draw gets a short message only.
+- **Both lucky drops can happen on the same draw**, and a token draw can roll them too.
+- **Equal chance per animal** within a tier: the tier decides the price band; inside it each included animal is equally likely.
+- **Tier ranges** are set as three boundaries (where Silver, Gold and Platinum start), so tiers can't overlap or leave gaps.
+- **The golden token** can be stored, carried and sold like an item; it is never sold by traders. Its exact market value is set in the plan.
+- **Taming** is the game's normal process; the machine adds no special taming rules.
