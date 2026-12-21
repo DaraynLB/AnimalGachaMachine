@@ -103,13 +103,14 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 
 **Independent Test**: at 100% second-animal chance, one draw gives two animals for one price. At 100% token chance a token appears, and spending it on a Platinum draw uses no silver.
 
-- [ ] T024 [US2] Create `Defs/ThingDefs_Items/GoldenToken.xml` with `AGM_GoldenToken` (contracts/defs-contract.md, R11; not in quest rewards or trader stock).
-- [ ] T025 [US2] Add the four `AGM_TokenDraw_*` recipes to `Defs/RecipeDefs/GachaDraws.xml` and to `recipes` in `Defs/ThingDefs_Buildings/GachaMachine.xml`; add new entries to `Source/GachaDefOf.cs`.
-- [ ] T026 [US2] In `Source/Machine/GachaDraw.cs`, add `RollLucky(settings)` (two independent rolls, using data-model.md `GachaSettings.bogoChance` and `GachaSettings.tokenChance`) and apply it in `TryDraw` after the first animal has spawned: second pick from the same tier, token placed near the machine (R10). If the second animal can't be made, the draw still succeeds with one and no letter claims otherwise.
-- [ ] T027 [US2] In `Source/Machine/GachaDraw.cs`, add the lucky result: bigger burst and glow, the sound from R10, and one positive letter instead of the message, in the three forms in contracts/ui-and-text.md. Check the sound def exists with no DLC.
-- [ ] T028 [US2] Check `Source/Machine/RecipeWorker_GachaDraw.cs` handles token payment the same way as silver: one token destroyed on success, returned on failure, lucky rolls included (FR-017).
-- [ ] T029 [US2] Create `Pickle/Steps/LuckySteps.cs` with the US2 steps in qa-report.md: chances at 0% and 100%, 1,000 calls to `RollLucky`, both drops at once, token draws, missing token, letters, and token save and load.
-- [ ] T030 [US2] Build, run the US2 scenarios plus `loads-cleanly`, and record the results here.
+- [x] T024 [US2] Create `Defs/ThingDefs_Items/GoldenToken.xml` with `AGM_GoldenToken` (contracts/defs-contract.md, R11; not in quest rewards or trader stock).
+- [x] T025 [US2] Add the four `AGM_TokenDraw_*` recipes to `Defs/RecipeDefs/GachaDraws.xml` and to `recipes` in `Defs/ThingDefs_Buildings/GachaMachine.xml`; add new entries to `Source/GachaDefOf.cs`.
+- [x] T026 [US2] In `Source/Machine/GachaDraw.cs`, add `RollLucky(settings)` (two independent rolls, using data-model.md `GachaSettings.bogoChance` and `GachaSettings.tokenChance`) and apply it in `TryDraw` after the first animal has spawned: second pick from the same tier, token placed near the machine (R10). If the second animal can't be made, the draw still succeeds with one and no letter claims otherwise.
+- [x] T027 [US2] In `Source/Machine/GachaDraw.cs`, add the lucky result: bigger burst and glow, the sound from R10, and one positive letter instead of the message, in the three forms in contracts/ui-and-text.md. Check the sound def exists with no DLC.
+- [x] T028 [US2] Check `Source/Machine/RecipeWorker_GachaDraw.cs` handles token payment the same way as silver: one token destroyed on success, returned on failure, lucky rolls included (FR-017).
+- [x] T029 [US2] Create `Pickle/Steps/LuckySteps.cs` with the US2 steps in qa-report.md: chances at 0% and 100%, 1,000 calls to `RollLucky`, both drops at once, token draws, missing token, letters, and token save and load.
+- [x] T030 [US2] Build, run the US2 scenarios plus `loads-cleanly`, and record the results here.
+  - **Results (2026-12-21)**: `gacha-us2-lucky` (9) and `loads-cleanly` (4) pass, 14 of 14 (report `2026-12-21_173433`); the 14th is another active mod's scenario that the `loads-cleanly` filter also matches. The US1 scenarios were not rerun, although the draw and payment code they use changed. Still by hand: the size of the lucky burst, the glow and the sound (M2).
 
 **Checkpoint**: lucky drops and tokens work at the default settings.
 

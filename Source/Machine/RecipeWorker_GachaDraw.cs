@@ -37,7 +37,8 @@ namespace AnimalGachaMachine
         {
             GachaDrawExtension draw = bill.recipe.GetModExtension<GachaDrawExtension>();
             var machine = bill.billStack?.billGiver as Building_GachaMachine;
-            if (draw != null && machine != null && GachaDraw.TryDraw(machine, draw.tier, draw.usesToken, out _))
+            // Silver and golden token are taken the same way: all of it, once an animal is there.
+            void TakePayment()
             {
                 foreach (Thing payment in ingredients)
                 {
@@ -46,7 +47,10 @@ namespace AnimalGachaMachine
                         payment.Destroy();
                     }
                 }
+            }
 
+            if (draw != null && machine != null && GachaDraw.TryDraw(machine, draw.tier, draw.usesToken, out _, TakePayment))
+            {
                 return true;
             }
 

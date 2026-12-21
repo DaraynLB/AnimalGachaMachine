@@ -47,6 +47,10 @@
       <li>AGM_Draw_Silver</li>
       <li>AGM_Draw_Gold</li>
       <li>AGM_Draw_Platinum</li>
+      <li>AGM_TokenDraw_Bronze</li>
+      <li>AGM_TokenDraw_Silver</li>
+      <li>AGM_TokenDraw_Gold</li>
+      <li>AGM_TokenDraw_Platinum</li>
     </recipes>
     <statBases>
       <MaxHitPoints>200</MaxHitPoints>

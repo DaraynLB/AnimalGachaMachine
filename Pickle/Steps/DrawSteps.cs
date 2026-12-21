@@ -624,7 +624,7 @@ namespace AnimalGachaMachine.Steps
 
         private static int Price(PickleContext ctx, string tier) => AnimalGachaMachineMod.Settings.PriceOf(Tier(ctx, tier));
 
-        private static Building_GachaMachine Machine(PickleContext ctx)
+        internal static Building_GachaMachine Machine(PickleContext ctx)
         {
             Building_GachaMachine machine = RequireMap(ctx).listerThings.AllThings.OfType<Building_GachaMachine>().FirstOrDefault();
             ctx.Require(machine != null, "there is no gacha machine on the map");
@@ -677,7 +677,7 @@ namespace AnimalGachaMachine.Steps
 
         /// <summary>Stacks on free cells going east from the spot beside the machine, none of them
         /// touching it.</summary>
-        private static void SpawnNear(PickleContext ctx, ThingDef def, int count)
+        internal static void SpawnNear(PickleContext ctx, ThingDef def, int count)
         {
             Building_GachaMachine machine = Machine(ctx);
             Map map = machine.Map;

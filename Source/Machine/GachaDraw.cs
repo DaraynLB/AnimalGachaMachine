@@ -5,6 +5,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using Verse.Sound;
 
 namespace AnimalGachaMachine
 {
@@ -27,6 +28,8 @@ namespace AnimalGachaMachine
         private const int MaxPicks = 4;
 
         private const int NormalSparkles = 10;
+        private const int LuckySparkles = 30;
+        private const float LuckyGlowSize = 3f;
 
         /// <summary>
         /// The free cell nearest the machine that an animal can stand on and walk to from the
@@ -59,11 +62,22 @@ namespace AnimalGachaMachine
             return false;
         }
 
+        /// <summary>The two lucky drops of one draw, rolled independently.</summary>
+        public static (bool second, bool token) RollLucky(GachaSettings settings)
+        {
+            return (Rand.Chance(settings.BogoChance), Rand.Chance(settings.TokenChance));
+        }
+
         /// <summary>
-        /// One draw from a tier: an animal appears next to the machine, with sparkles and a message.
-        /// The result says what came out; false means nothing did.
+        /// One draw from a tier: an animal appears next to the machine, with sparkles and a message,
+        /// or with a bigger fanfare and a letter when the draw is lucky. The result says what came
+        /// out; false means nothing did.
         /// </summary>
-        public static bool TryDraw(Building_GachaMachine machine, GachaTier tier, bool usedToken, out DrawResult result)
+        /// <param name="takePayment">
+        /// Called once the first animal has appeared and before any lucky drop, so a token that
+        /// drops can never join the stack that is about to be used up.
+        /// </param>
+        public static bool TryDraw(Building_GachaMachine machine, GachaTier tier, bool usedToken, out DrawResult result, Action takePayment = null)
         {
             result = new DrawResult { tier = tier, usedToken = usedToken };
             if (!TryFindLandingCell(machine, out IntVec3 cell))
@@ -79,8 +93,44 @@ namespace AnimalGachaMachine
 
             result.animals.Add(animal);
             result.success = true;
-            ShowNormal(animal, tier);
+            takePayment?.Invoke();
+
+            (bool second, bool token) = RollLucky(AnimalGachaMachineMod.Settings);
+            if (second
+                && TryFindLandingCell(machine, out IntVec3 secondCell)
+                && TrySpawnAnimal(tier, secondCell, map, out Pawn another))
+            {
+                result.animals.Add(another);
+            }
+
+            if (token)
+            {
+                result.token = DropToken(machine);
+            }
+
+            if (result.animals.Count > 1 || result.token != null)
+            {
+                ShowLucky(result);
+            }
+            else
+            {
+                ShowNormal(animal, tier);
+            }
+
             return true;
+        }
+
+        /// <summary>Puts one golden token down by the machine's front. Null if there is no room.</summary>
+        private static Thing DropToken(Building_GachaMachine machine)
+        {
+            Thing drop = ThingMaker.MakeThing(GachaDefOf.AGM_GoldenToken);
+            if (GenPlace.TryPlaceThing(drop, machine.InteractionCell, machine.Map, ThingPlaceMode.Near, out Thing placed))
+            {
+                return placed;
+            }
+
+            drop.Destroy();
+            return null;
         }
 
         private static bool IsFree(IntVec3 cell, Map map)
@@ -163,6 +213,41 @@ namespace AnimalGachaMachine
                 "AGM_Message_Draw".Translate(animal.kindDef.label, tier.Label()),
                 animal,
                 MessageTypeDefOf.PositiveEvent);
+        }
+
+        /// <summary>A bigger burst and glow, a sound, and one letter covering every lucky drop.</summary>
+        private static void ShowLucky(DrawResult result)
+        {
+            foreach (Pawn animal in result.animals)
+            {
+                Sparkle(animal, LuckySparkles, 1.2f, 1.1f);
+                FleckMaker.ThrowLightningGlow(animal.DrawPos, animal.Map, LuckyGlowSize);
+            }
+
+            Map map = result.animals[0].Map;
+            GachaDefOf.Quest_Succeded.PlayOneShotOnCamera(map);
+
+            string first = result.animals[0].kindDef.label;
+            string tier = result.tier.Label();
+            string label;
+            string text;
+            if (result.animals.Count > 1 && result.token != null)
+            {
+                label = "AGM_Letter_JackpotLabel".Translate();
+                text = "AGM_Letter_JackpotText".Translate(first, result.animals[1].kindDef.label, tier);
+            }
+            else if (result.animals.Count > 1)
+            {
+                label = "AGM_Letter_SecondLabel".Translate();
+                text = "AGM_Letter_SecondText".Translate(first, result.animals[1].kindDef.label, tier);
+            }
+            else
+            {
+                label = "AGM_Letter_TokenLabel".Translate();
+                text = "AGM_Letter_TokenText".Translate(first, tier);
+            }
+
+            Find.LetterStack.ReceiveLetter(label, text, LetterDefOf.PositiveEvent, new LookTargets(result.animals));
         }
 
         private static void Sparkle(Thing at, int count, float spread, float scale)

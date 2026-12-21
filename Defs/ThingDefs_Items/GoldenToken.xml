@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Traders buy it but never stock it (Sellable), and nothing random hands one out: the only
+       source is the gacha machine. -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>AGM_GoldenToken</defName>
+    <label>golden token</label>
+    <description>A golden token from the gacha machine. Put it in the machine for a free draw from any tier.</description>
+    <graphicData>
+      <texPath>AnimalGachaMachine/GoldenToken</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>25</stackLimit>
+    <thingCategories>
+      <li>ItemsMisc</li>
+    </thingCategories>
+    <tradeability>Sellable</tradeability>
+    <generateCommonality>0</generateCommonality>
+    <generateAllowChance>0</generateAllowChance>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <MarketValue>750</MarketValue>
+      <Mass>0.1</Mass>
+      <DeteriorationRate>0</DeteriorationRate>
+      <Flammability>0</Flammability>
+    </statBases>
+  </ThingDef>
+
+</Defs>
