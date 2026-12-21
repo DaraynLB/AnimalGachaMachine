@@ -110,7 +110,7 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 - [x] T028 [US2] Check `Source/Machine/RecipeWorker_GachaDraw.cs` handles token payment the same way as silver: one token destroyed on success, returned on failure, lucky rolls included (FR-017).
 - [x] T029 [US2] Create `Pickle/Steps/LuckySteps.cs` with the US2 steps in qa-report.md: chances at 0% and 100%, 1,000 calls to `RollLucky`, both drops at once, token draws, missing token, letters, and token save and load.
 - [x] T030 [US2] Build, run the US2 scenarios plus `loads-cleanly`, and record the results here.
-  - **Results (2026-12-21)**: `gacha-us2-lucky` (9) and `loads-cleanly` (4) pass, 14 of 14 (report `2026-12-21_173433`); the 14th is another active mod's scenario that the `loads-cleanly` filter also matches. The US1 scenarios were not rerun, although the draw and payment code they use changed. Still by hand: the size of the lucky burst, the glow and the sound (M2).
+  - **Results (2026-12-21)**: `gacha-us2-lucky` (9) and `loads-cleanly` (4) pass, 14 of 14 (report `2026-12-21_173433`); the 14th is another active mod's scenario that the `loads-cleanly` filter also matches. Rerun with the US1 scenarios, whose draw and payment code changed: 29 of 29 pass (report `2026-12-21_173558`). Still by hand: the size of the lucky burst, the glow and the sound (M2).
 
 **Checkpoint**: lucky drops and tokens work at the default settings.
 

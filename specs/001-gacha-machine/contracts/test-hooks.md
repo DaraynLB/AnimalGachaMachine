@@ -12,7 +12,7 @@ test-only behaviour in the shipped DLL. Steps call them inside `OnMain(...)`.
 | `AnimalPool.TryPick(tier, out entry)` | many picks without spawning (SC-006) |
 | `GachaDraw.RollLucky(settings)` → `(bool second, bool token)` | 1,000 rolls without spawning (SC-004) |
 | `GachaDraw.TryFindLandingCell(machine, out cell)` | blocked-cells scenarios |
-| `GachaDraw.TryDraw(machine, tier, usedToken, out DrawResult)` | a draw without the colonist; takes no payment |
+| `GachaDraw.TryDraw(machine, tier, usedToken, out DrawResult)` | a draw without the colonist; takes no payment (an optional `takePayment` action, used by the recipe worker, runs after the first animal and before the lucky drops) |
 | `StoneVariants.All` | every machine def with its stone |
 | `GachaOrders.For(machine)` | the orders the tab lists, in order: `recipe`, `label`, `disabledReason` (null when it can be ordered) |
 | `GachaOrders.Add(machine, recipe)` | place an order: makes the `Bill_GachaDraw` and adds it to the machine |
