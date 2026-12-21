@@ -34,7 +34,9 @@ Letters are positive and jump to the animal. Animal names use the game's label f
 
 **Tiers and chances**: for each tier its price and the value it starts at (Bronze starts at 0),
 the two chances as percentages, how many included animals each tier has, and Reset to defaults
-(asks first).
+(asks first). Under the Platinum row, a small note, always shown (key `AGM_Option_PlatinumNote`):
+"With the default settings, the thrumbo is the only animal from the game itself in Platinum. You can
+move other animals there on the Animals tab."
 
 **Animals**: source drop-down ("All sources", Base game, DLCs, mods), Include All and Exclude All
 for the chosen source, a name search, and a scrolling list. Each row: tick box, icon, name, market

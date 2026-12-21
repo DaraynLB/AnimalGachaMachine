@@ -20,7 +20,7 @@ The only place for default numbers (constitution III).
 | Landing search radius | 30 cells |
 | Retry delay after a blocked or failed draw | 600 ticks |
 
-The Platinum numbers may change with the customer's answer to question 15.
+The customer confirmed the Platinum numbers on 2026-12-21 (question 15).
 
 ## GachaSettings (ModSettings)
 

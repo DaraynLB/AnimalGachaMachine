@@ -40,6 +40,10 @@ Settled in the plan (2026-12-21, details in research.md):
 - Q: What is a golden token worth? → A: 750 silver, so spending it on a Platinum draw beats selling it (R11).
 - Q: Does the tier split hold with every DLC? → A: Bronze, Silver and Gold are well filled. Platinum has only the thrumbo unless a mod adds more. Sent to the customer as question 15; the approved numbers stand until she answers (R7).
 
+Answered by the customer during the build (2026-12-21):
+
+- Q15: Platinum holds only the thrumbo without animal mods; keep it? → A: Yes. The approved ranges and prices stay (Platinum 1,000 and up, 1,500 a draw), and the alpha thrumbo stays off by default. She asked for a small note in the mod options that the thrumbo is the only vanilla animal in Platinum, and that the player can move others there (change request C2, FR-030).
+
 Settled while the tests were written (2026-12-21):
 
 - Q: User Story 4 scenario 1 said every animal is included by default, but FR-022 leaves special cases out. → A: FR-022 is right (the customer's answer to Q11); the scenario's wording now says so.
@@ -191,6 +195,7 @@ In the mod options the player picks a source of animals (the base game, a DLC or
 - **FR-024**: A tier with no included animals MUST not be orderable at the machine, with a reason shown, and draws already ordered for it MUST wait without using anything until it has an animal again.
 - **FR-025**: All option changes MUST take effect in the running game without a restart, and MUST be kept between game sessions.
 - **FR-026**: The options MUST have a reset-to-defaults button, and every option MUST have a sensible default.
+- **FR-030**: The options MUST show a small note that, at the default settings, the thrumbo is the only animal from the game itself in the Platinum tier, and that the player can move other animals there (added 2026-12-21, change request C2).
 - **FR-027**: The options window MUST stay usable with hundreds of animals (it scrolls, and the player can filter by source).
 
 **Robustness**
