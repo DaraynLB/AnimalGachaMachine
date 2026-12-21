@@ -1,0 +1,192 @@
+---
+
+description: "Task list for Animal Gacha Machine v1 (spec 001)"
+---
+
+# Tasks: Animal Gacha Machine v1
+
+**Input**: Design documents from `specs/001-gacha-machine/`, built from `docs/PRD.md` (approved by the customer on 2026-12-20; scenarios approved 2026-12-21).
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/defs-contract.md, contracts/ui-and-text.md, contracts/test-hooks.md, quickstart.md
+
+**Tests**: Constitution VI requires in-game tests. The **QA Analyst** writes the `.feature` files in `Pickle/Features/` before any code, from the scenario map in quickstart.md, and lists the custom steps they need in `specs/001-gacha-machine/qa-report.md`. The tasks below cover the **step code** the developer writes so those scenarios can run. Don't edit a `.feature` file: if a test looks wrong, report it to the Lead Developer.
+
+**Organization**: grouped by user story. The developer is called one phase at a time.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on unfinished tasks)
+- **[Story]**: US1 to US4, from spec.md
+- Paths are relative to the repo root `E:/RimWorldDev/AnimalGachaMachine/`
+- "R" numbers are entries in research.md
+
+## Rules that apply to every task
+
+- RimWorld 1.7 only, `net10.0`, output to `Assemblies/`. No `LoadFolders.xml`.
+- No Harmony patches in the mod (R14). If a task seems to need one, stop and report it.
+- Def names come from contracts/defs-contract.md exactly; they are saved in players' games.
+- Player-facing text comes from contracts/ui-and-text.md, as Keyed strings or Def text. No hard-coded English in C#.
+- Default numbers live only in `GachaDefaults` (data-model.md). Def XML may repeat them only where the game needs a value; settings replace those at startup.
+- Nothing is charged unless an animal has spawned (R5).
+- Research points marked **Verify** haven't been tried in game. The task that covers one must check it in game, and record the result here.
+- Pickle steps do all game access inside `OnMain(...)` (`E:/RimWorldDev/_studio/templates/pickle-steps/README.md`).
+- Commit after each phase with the task IDs in the message. Never use `--no-verify`.
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: projects that build, and an empty mod that loads.
+
+- [ ] T001 Create `Source/AnimalGachaMachine.csproj` from `E:/RimWorldDev/RescueStatue/Source/RescueStatue.csproj` (namespace and assembly `AnimalGachaMachine`), including the post-build copy to the game's Mods folder. Delete `Source/.gitkeep`.
+- [ ] T002 [P] Create `Source/GachaTier.cs` (the enum in data-model.md "GachaTier") and `Source/GachaDefaults.cs` (every value in data-model.md "GachaDefaults", one constant or static array each, nothing else in the class).
+- [ ] T003 Create `Pickle/Steps/AnimalGachaMachineSteps.csproj` from `E:/RimWorldDev/RescueStatue/Pickle/Steps/RescueStatueSteps.csproj` (assembly `AnimalGachaMachine.Steps`, reference to `..\..\Assemblies\AnimalGachaMachine.dll`, output `..\Assemblies\`) and `Pickle/Steps/CommonSteps.cs` with the `OnMain` helper pattern.
+- [ ] T004 `dotnet build` both projects: 0 errors.
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: the machine can be built in any stone and any metal, and the pool and settings exist. The riskiest parts of the design (R1, R2, R12) come first on purpose.
+
+**⚠️ CRITICAL**: no user story work can begin until this phase is complete.
+
+### Settings and pool
+
+- [ ] T005 [P] Create `Source/Settings/GachaSettings.cs` (`ModSettings`): the fields `prices`, `silverStart`, `goldStart`, `platinumStart`, `bogoChance`, `tokenChance`, `tierMoves` and `includeOverrides`, each following data-model.md `GachaSettings.prices`, `GachaSettings.silverStart`, `GachaSettings.goldStart`, `GachaSettings.platinumStart`, `GachaSettings.bogoChance`, `GachaSettings.tokenChance`, `GachaSettings.tierMoves` and `GachaSettings.includeOverrides`. `ExposeData` saves with `GachaDefaults` as the default values and repairs out-of-range numbers and null dictionaries after loading. Add `ResetToDefaults()`. Setters, not the window, enforce the rules, so steps and window share them.
+- [ ] T006 Create `Source/Pool/AnimalPool.cs`: `PoolEntry` with the fields in data-model.md "PoolEntry and AnimalPool", and static `AnimalPool` with `Rebuild(settings)`, `All`, `Included(tier)`, `EntryFor(race)` and `TryPick(tier, out entry)` (contracts/test-hooks.md). Which races and kinds qualify, value and source: R7. Sorting, `tierMoves` and `includeOverrides`: data-model.md. Special cases with their reason keys: the three rules in R8. Unknown defNames in the settings are ignored without a log line (FR-029).
+- [ ] T007 Create `Source/AnimalGachaMachineMod.cs` (`Mod`): loads `Settings`, and `ApplySettings()` rebuilds the pool (recipe prices are added in T021). It must do nothing before defs are loaded. `SettingsCategory` stays empty until T032.
+- [ ] T008 Create `Source/Startup.cs` (`[StaticConstructorOnStartup]`): one Harmony instance `daraynlb.animalgachamachine` with `PatchAll()` (R14), then the first `ApplySettings()`. T013, T014 and T042 add to it.
+
+### The machine and its stone variants
+
+- [ ] T009 [P] Create `Source/Machine/Building_GachaMachine.cs` (`Building_WorkTable`, no state of its own) and `Source/GachaDefOf.cs` for the defs that exist so far (add later defs in the phase that creates them).
+- [ ] T010 [P] Create simple original placeholder textures `Textures/AnimalGachaMachine/GachaMachine.png`, `GoldenToken.png` and `Sparkle.png` (transparent background, nothing copied). Delete `Textures/.gitkeep`. The artist replaces them at the same paths.
+- [ ] T011 Create `Defs/ThingDefs_Buildings/GachaMachine.xml` with `AGM_GachaMachine` and the drop-down group `AGM_GachaMachineStones`, and `Defs/WorkGiverDefs/GachaMachine.xml` with `AGM_OperateGachaMachine`, as in contracts/defs-contract.md. Leave out the `recipes` and `inspectorTabs` entries until T017 and T020 create what they point to. Description text from the PRD. Delete `Defs/.gitkeep`.
+- [ ] T012 Create `Source/Stone/PatchOperation_StoneVariants.cs` and `Patches/StoneVariants.xml` exactly as R1 and contracts/defs-contract.md "Patches/StoneVariants.xml": one generated ThingDef per other stone block type and an entry in `fixedBillGiverDefs` for each. It resolves inherited `thingCategories`, copies `MayRequire`, skips repeated defNames, and returns true when there are no other stones. Delete `Patches/.gitkeep`.
+- [ ] T013 Create `Source/Stone/StoneVariants.cs`: `All` lists every machine def with its stone block (contracts/test-hooks.md). From `Source/Startup.cs`, set the translated labels (R1) and remove the metal tint (R12: `colorPerStuff` white for every metal, icon colour white).
+- [ ] T014 Create `Source/Stone/Designator_GachaMachineDropdown.cs` and swap it in from `Source/Startup.cs` as R2 describes: stones on the map first, then the variant's own `ProcessInput` for the metal menu. If the vanilla drop-down isn't found, one warning, and the vanilla one stays.
+- [ ] T015 Create `Languages/English/Keyed/AnimalGachaMachine.xml` with every string in contracts/ui-and-text.md, the special-case reasons (R8), the variant label and the tier names. Delete `Languages/English/Keyed/.gitkeep`.
+- [ ] T016 Create `Pickle/Steps/DefSteps.cs`, `Pickle/Steps/MasterBuild.cs`, `Pickle/Steps/MasterSaveSteps.cs` and `Pickle/Steps/LogCapture.cs` with the def, master-save and log steps in qa-report.md. Take the working master-save setup from `E:/RimWorldDev/RescueStatue/Pickle/Steps/` (R15). Each scenario starts from `ResetToDefaults()` and `ApplySettings()`, and never writes the player's settings file. Build, then run `loads-cleanly` and the def scenarios. **Verify**: a placed blueprint, frame and finished machine in marble and a metal other than steel cost the right materials and aren't tinted (R12), and the drop-down opens the metal menu (R2; if Pickle can't click it, check the designator's behaviour from a step and leave the clicking to manual check M1).
+
+**Checkpoint**: the machine can be built with any stone and any metal, and the log is clean. Push the branch and open the draft PR.
+
+---
+
+## Phase 3: User Story 1 - Build the machine and draw an animal (Priority: P1) 🎯 MVP
+
+**Goal**: a colonist pays a tier's price in silver, pulls the lever, and one random wild animal from that tier appears with sparkles and a message.
+
+**Independent Test**: order one Bronze draw with silver on the map. Exactly the Bronze price is gone, and one wild, calm Bronze animal stands by the machine.
+
+- [ ] T017 [P] [US1] Create `Source/GachaDrawExtension.cs` (`tier`, `usesToken`), `Source/Machine/IngredientValueGetter_PerItem.cs` (as in `E:/RimWorldDev/RescueStatue/Source/IngredientValueGetter_PerItem.cs`) and `Defs/RecipeDefs/GachaDraws.xml` with the four silver recipes `AGM_Draw_*` from contracts/defs-contract.md. Add them to `recipes` in `Defs/ThingDefs_Buildings/GachaMachine.xml` and check the generated variants inherit them.
+- [ ] T018 [P] [US1] Create `Defs/Effects/Sparkle.xml` with the `AGM_Sparkle` fleck (R10; base game shader, no DLC defs).
+- [ ] T019 [US1] Create `Source/Machine/GachaDraw.cs`: `DrawResult` (data-model.md "One draw"), `TryFindLandingCell` (R9; radius from `GachaDefaults`), and `TryDraw(machine, tier, usedToken, out result)`, which picks, generates and spawns the animal (R9), retries up to 3 other picks when generation throws and logs once (R5), then shows the normal sparkle and message (contracts/ui-and-text.md "Results"). `TryDraw` takes no payment.
+- [ ] T020 [US1] Create `Source/Machine/Bill_GachaDraw.cs` (`Bill_Production`; `CanFinishNow` and the retry delay from R4) and `Source/Machine/ITab_GachaDraws.cs` (`ITab_Bills`; lists the recipes in `displayPriority` order, creates `Bill_GachaDraw`, draws bills with `BillStack.DoListing`, keeps copy and paste). Add the tab to `inspectorTabs` in `Defs/ThingDefs_Buildings/GachaMachine.xml`. Check that pasted and loaded bills are also `Bill_GachaDraw`.
+- [ ] T021 [US1] Create `Source/Machine/RecipeWorker_GachaDraw.cs` as in R5: `ConsumeIngredient` does nothing; `Notify_IterationCompleted` calls `TryDraw` and destroys the ingredients only on success. On failure the payment goes back beside the machine, the "jammed" message shows, and the bill's repeat count is put back if the game has already lowered it. In `Source/AnimalGachaMachineMod.cs`, `ApplySettings()` now also sets each silver recipe's ingredient count and label from `prices` and clears cached labels (R6).
+- [ ] T022 [US1] Create `Pickle/Steps/DrawSteps.cs` with the US1 steps in qa-report.md: real bill and real colonist for payment, interruption, missing silver, repeat, blocked cells, walled-in machine, machine destroyed mid-draw, messages, and many draws for age and gender.
+- [ ] T023 [US1] Build, run the US1 scenarios plus `loads-cleanly`, and record the results here. **Verify**: a Platinum draw gathers three stacks of silver on the floor and charges exactly the price (R6); babies and both genders come out (R9).
+
+**Checkpoint**: the mod is playable: build, pay, pull, animal.
+
+---
+
+## Phase 4: User Story 2 - Lucky drops and the golden token (Priority: P2)
+
+**Goal**: a 10% chance of a free second animal and a 1% chance of a golden token, which buys a free draw from any tier.
+
+**Independent Test**: at 100% second-animal chance, one draw gives two animals for one price. At 100% token chance a token appears, and spending it on a Platinum draw uses no silver.
+
+- [ ] T024 [US2] Create `Defs/ThingDefs_Items/GoldenToken.xml` with `AGM_GoldenToken` (contracts/defs-contract.md, R11; not in quest rewards or trader stock).
+- [ ] T025 [US2] Add the four `AGM_TokenDraw_*` recipes to `Defs/RecipeDefs/GachaDraws.xml` and to `recipes` in `Defs/ThingDefs_Buildings/GachaMachine.xml`; add new entries to `Source/GachaDefOf.cs`.
+- [ ] T026 [US2] In `Source/Machine/GachaDraw.cs`, add `RollLucky(settings)` (two independent rolls, using data-model.md `GachaSettings.bogoChance` and `GachaSettings.tokenChance`) and apply it in `TryDraw` after the first animal has spawned: second pick from the same tier, token placed near the machine (R10). If the second animal can't be made, the draw still succeeds with one and no letter claims otherwise.
+- [ ] T027 [US2] In `Source/Machine/GachaDraw.cs`, add the lucky result: bigger burst and glow, the sound from R10, and one positive letter instead of the message, in the three forms in contracts/ui-and-text.md. Check the sound def exists with no DLC.
+- [ ] T028 [US2] Check `Source/Machine/RecipeWorker_GachaDraw.cs` handles token payment the same way as silver: one token destroyed on success, returned on failure, lucky rolls included (FR-017).
+- [ ] T029 [US2] Create `Pickle/Steps/LuckySteps.cs` with the US2 steps in qa-report.md: chances at 0% and 100%, 1,000 calls to `RollLucky`, both drops at once, token draws, missing token, letters, and token save and load.
+- [ ] T030 [US2] Build, run the US2 scenarios plus `loads-cleanly`, and record the results here.
+
+**Checkpoint**: lucky drops and tokens work at the default settings.
+
+---
+
+## Phase 5: User Story 3 - Tune tiers, prices and chances (Priority: P3)
+
+**Goal**: prices, ranges, chances and single animals' tiers can be changed in the mod options and take effect at once.
+
+**Independent Test**: change the Gold price, move one animal to Platinum and raise where Gold starts. The next draws use the new price, the moved animal comes only from Platinum, and the others are sorted again.
+
+- [ ] T031 [US3] Create `Source/Settings/GachaSettingsWindow.cs` with the tab frame and the "Tiers and chances" tab from contracts/ui-and-text.md: price and start value per tier, both chances as percentages, included animals per tier, and Reset to defaults with a confirmation. Number fields go through the `GachaSettings` setters, and typing a number isn't interrupted by clamping halfway.
+- [ ] T032 [US3] In `Source/AnimalGachaMachineMod.cs`, show the window from `DoSettingsWindowContents`, set `SettingsCategory`, and call `ApplySettings()` when settings are written on closing (FR-025).
+- [ ] T033 [US3] In `Source/AnimalGachaMachineMod.cs`, handle price 0 in `ApplySettings()` by emptying the recipe's ingredient list, and restore it when the price goes up again (R6). A job already under way charges what was carried (R5).
+- [ ] T034 [US3] In `Source/Settings/GachaSettings.cs`, add the methods for moving an animal to a tier and back to Auto, following data-model.md `GachaSettings.tierMoves`; the tier buttons in T038 use them.
+- [ ] T035 [US3] Create `Pickle/Steps/SettingsSteps.cs` with the US3 steps in qa-report.md: change prices, ranges, chances and moves through `Settings` and `ApplySettings()`, a price of 0, a value on a boundary, ranges kept in order, reset, and a Scribe round trip on a temporary file.
+- [ ] T036 [US3] Build, run the US3 scenarios plus `loads-cleanly`, and record the results here.
+
+**Checkpoint**: every number can be tuned without a restart.
+
+---
+
+## Phase 6: User Story 4 - Choose which animals are in the pool (Priority: P4)
+
+**Goal**: include or exclude animals by source or one by one. An empty tier can't be ordered and says why.
+
+**Independent Test**: exclude a whole source and tick one animal back on. In 500 picks from its tier nothing else from that source comes out, and the ticked animal does.
+
+- [ ] T037 [US4] In `Source/Settings/GachaSettings.cs`, add including and excluding one animal and a whole source, following data-model.md `GachaSettings.includeOverrides`. Include All also ticks that source's special cases (contracts/ui-and-text.md).
+- [ ] T038 [US4] In `Source/Settings/GachaSettingsWindow.cs`, add the "Animals" tab from contracts/ui-and-text.md: source drop-down, Include All, Exclude All, name search, and a list that draws only the visible rows (R13, SC-008), each with tick box, icon, name, value, tier button, moved mark and special-case reason.
+- [ ] T039 [US4] In `Source/Machine/Bill_GachaDraw.cs`, make `ShouldDoNow` false and `StatusString` give the reason while the tier is empty. In `Source/Machine/ITab_GachaDraws.cs`, grey out both orders of an empty tier with the reason (FR-024, R4).
+- [ ] T040 [US4] Create `Pickle/Steps/PoolSteps.cs` with the US4 steps in qa-report.md: sources, include and exclude, 500 picks with `TryPick`, empty tier with a waiting order, special cases left out, an unknown animal name in the options, and the choices kept after a Scribe round trip.
+- [ ] T041 [US4] Build, run the US4 scenarios plus `loads-cleanly`, and record the results here.
+
+**Checkpoint**: all four stories work.
+
+---
+
+## Phase 7: Polish & Cross-Cutting Concerns
+
+- [ ] T042 Create `Source/Stone/MissingStoneConverter.cs` as in R3 (variant, blueprint, frame and install-blueprint names; null for everything else) and register it from `Source/Startup.cs` by reflection, null-checked, with one warning if the field is gone.
+- [ ] T043 Create `Pickle/Steps/EdgeSteps.cs` with the remaining edge-case steps in qa-report.md, including asking the converter for an unknown variant name.
+- [ ] T044 Create `Pickle/Steps/LookSteps.cs` with the steps `Pickle/Features/looks.feature` needs for the look states in quickstart.md, with the camera zoomed in on the machine. Effects must still be visible when the screenshot is taken.
+- [ ] T045 Commit the artist's textures over the placeholders in `Textures/AnimalGachaMachine/` once the customer has approved them. Adjust `drawSize` in `Defs/ThingDefs_Buildings/GachaMachine.xml` if the art needs it, and run `loads-cleanly`.
+- [ ] T046 If the customer's answer to question 15 changes the Platinum numbers: update `Source/GachaDefaults.cs`, the ingredient counts in `Defs/RecipeDefs/GachaDraws.xml`, and the tables in data-model.md and spec.md. If she keeps them, tick this off with a note.
+- [ ] T047 Check loading with the base game only (no DLC) and with all DLCs: no errors or warnings from our mod (SC-001). Record both runs here.
+- [ ] T048 [P] Update `README.md` and the technical sections of `docs/PRD.md` (platform, dependencies, the vending machine look needing no DLC) with a dated note. Update `CLAUDE.md`, whose look question is settled (R12).
+- [ ] T049 Run every scenario (quickstart.md "Run", step 3) and the `@looks` capture, and record the results here.
+
+---
+
+## Dependencies & Execution Order
+
+- **Setup → Foundational → US1**, strictly in that order.
+- **US2** needs US1's `TryDraw`, bill and recipe worker.
+- **US3** needs US1. T031 shows both chances, which only have an effect after US2.
+- **US4** needs US1 and US3's window frame (T031, T032) and tier-move methods (T034).
+- **Polish**: T042 needs only Phase 2. T045 waits for art approval and T046 for the customer's answer; neither holds up other tasks. T047 and T049 come last.
+- **Art** can start now, alongside the build: the three texture paths in T010.
+
+### Parallel opportunities
+
+- Phase 2: T005, T009 and T010 together.
+- US1: T017 and T018 together.
+- US2: none worth splitting; T025 to T028 build on each other.
+- US3: T034 alongside T033 (different files).
+- US4: T039 alongside T038 (different files).
+- Polish: T048 alongside anything.
+
+### Parallel example: Phase 2
+
+```text
+T005 Source/Settings/GachaSettings.cs
+T009 Source/Machine/Building_GachaMachine.cs, Source/GachaDefOf.cs
+T010 Textures/AnimalGachaMachine/*.png
+```
+
+---
+
+## Implementation Strategy
+
+**MVP**: Phases 1 to 3. That is a working machine with silver draws at the default prices.
+
+**Then** one story per developer call, each ending with its own scenarios and `loads-cleanly` passing. Nothing goes to the customer before all phases, both reviews, the full test run and the look check are done.
+
+**If a Verify point fails**, stop that task and report it to the Lead Developer with what the game did. Don't work around it with a Harmony patch.
