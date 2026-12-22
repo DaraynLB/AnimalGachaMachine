@@ -149,9 +149,13 @@ yet; points marked **Verify** need a check in the first build phase that touches
   |---|---|---|
   | `race.Dryad` | Ideology's 8 dryads, modded dryads | bound to a gauranlen tree |
   | `PawnKindDef.isBoss` | Odyssey's hive queen, modded bosses | a boss creature |
+  | A mod extension on the race or its kind with a true `boss`, `isBoss` or `worldBoss` setting, read by field name | ISEKAI Monster Addon's 15 bosses (`Hito.IsekaiMonsterAddon.MonsterRules`), other mods that mark bosses this way | a boss creature |
+  | defName in the named boss list: `IsekaiGrandBeast_Midhir`, `IsekaiGrandBeast_WhaleOfTheMist`, `IsekaiGrandBeast_Corcera`, `IsekaiArchangel_Common`, `IsekaiValkyrie_Common`, `IsekaiGoblin_King`, `IsekaiKobold_Queen` | Isekai Creatures' bosses, which carry no marker (C1, 2026-12-21). `IsekaiGrandBeast_Midhir_Minion` stays in | a boss creature |
   | defName `AlphaThrumbo` | Odyssey's alpha thrumbo | appears only in its own quest |
 
-- `AlphaThrumbo` is the only name in the code, as constitution IV allows for documented cases.
+- `AlphaThrumbo` and the named boss list are the only names in the code, as constitution IV allows
+  for documented cases. A boss that another mod marks in none of these ways is included; the player
+  can untick it.
 - **Not special**: larva and locust (ordinary insects), and alphabeavers. Alphabeavers do arrive
   through an event, but are otherwise an ordinary tameable animal.
 - A dryad that's ticked on has no market value, so it lands in Bronze.

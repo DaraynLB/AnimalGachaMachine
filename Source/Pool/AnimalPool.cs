@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using RimWorld;
 using Verse;
 
@@ -37,8 +38,24 @@ namespace AnimalGachaMachine
     {
         private const string UnknownSourceId = "unknown";
 
-        // The one animal named in code: it only makes sense in its own quest.
+        // Animals are named in code only for the documented special cases (research R8).
+        // This one only makes sense in its own quest.
         private const string QuestOnlyAnimal = "AlphaThrumbo";
+
+        // Bosses of a creature mod that carry no marker to go by (change request C1).
+        private static readonly HashSet<string> UnmarkedBosses = new HashSet<string>
+        {
+            "IsekaiGrandBeast_Midhir",
+            "IsekaiGrandBeast_WhaleOfTheMist",
+            "IsekaiGrandBeast_Corcera",
+            "IsekaiArchangel_Common",
+            "IsekaiValkyrie_Common",
+            "IsekaiGoblin_King",
+            "IsekaiKobold_Queen"
+        };
+
+        // Names a mod extension may give its "this is a boss" setting.
+        private static readonly string[] BossSettings = { "boss", "isBoss", "worldBoss" };
 
         private static readonly List<PoolEntry> entries = new List<PoolEntry>();
         private static readonly Dictionary<ThingDef, PoolEntry> byRace = new Dictionary<ThingDef, PoolEntry>();
@@ -172,12 +189,60 @@ namespace AnimalGachaMachine
                 return "AGM_Special_Dryad";
             }
 
-            if (kind.isBoss)
+            if (kind.isBoss
+                || MarkedAsBoss(race.modExtensions)
+                || MarkedAsBoss(kind.modExtensions)
+                || UnmarkedBosses.Contains(race.defName))
             {
                 return "AGM_Special_Boss";
             }
 
             return race.defName == QuestOnlyAnimal ? "AGM_Special_QuestOnly" : null;
+        }
+
+        /// <summary>
+        /// Whether another mod's extension has a boss setting that is on. Read by field name, so
+        /// no mod has to be referenced.
+        /// </summary>
+        private static bool MarkedAsBoss(List<DefModExtension> extensions)
+        {
+            if (extensions == null)
+            {
+                return false;
+            }
+
+            foreach (DefModExtension extension in extensions)
+            {
+                if (extension == null)
+                {
+                    continue;
+                }
+
+                foreach (string name in BossSettings)
+                {
+                    if (IsOn(extension, name))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsOn(DefModExtension extension, string name)
+        {
+            try
+            {
+                FieldInfo field = extension.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                return field != null && field.FieldType == typeof(bool) && (bool)field.GetValue(extension);
+            }
+            catch (Exception)
+            {
+                // Another mod's type that can't be read (say, a field of a type that isn't loaded)
+                // is not a boss setting, and must not stop the pool from being built.
+                return false;
+            }
         }
     }
 }

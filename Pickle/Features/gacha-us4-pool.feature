@@ -11,12 +11,29 @@ Feature: Animal Gacha Machine - choosing which animals are in the pool
     And the loaded map matches the master test map definition
     And a gacha machine stands at (100, 100)
 
-  # Also the special case edge: dryads, bosses and the alpha thrumbo, for whichever are loaded.
+  # Also the special case edge: dryads, bosses (vanilla and modded, change request C1) and the
+  # alpha thrumbo, for whichever are loaded.
   @us4 @edge @master-save
   Scenario: US4-1 - by default every animal is included, except the special cases, which say why
     Then every animal that is not a special case is included
     And every special case animal loaded is left out, with its reason shown
     And "Megascarab" is included
+
+  # C1, FR-022: a creature mod's own boss setting on an ordinary animal. No creature mod is
+  # needed: each step attaches a fake mod extension, rebuilds the pool, checks, and takes the
+  # extension off again before it ends, pass or fail (the game is shared between scenarios).
+  @us4 @edge @c1 @master-save
+  Scenario: US4-1 C1 - an animal a mod marks as a boss is left out by default and can be ticked on
+    Then a fake mod extension with "boss" true on the race of "Cougar" leaves it out as a boss creature, and ticking it on includes it
+    And a fake mod extension with "worldBoss" true on the race of "Cougar" leaves it out as a boss creature, and ticking it on includes it
+    And a fake mod extension with "isBoss" true on the kind of "Cougar" leaves it out as a boss creature, and ticking it on includes it
+    And "Cougar" is included
+
+  @us4 @edge @c1 @master-save
+  Scenario: US4-1 C1 - a boss setting that is not true leaves the animal in
+    Then a fake mod extension with every boss setting false on the race of "Cougar" leaves it included
+    And a fake mod extension with a "boss" setting that is text, not true or false, on the race of "Cougar" leaves it included
+    And "Cougar" is included
 
   @us4 @master-save
   Scenario: US4-2 - Exclude All for a source leaves none of its animals in any draw

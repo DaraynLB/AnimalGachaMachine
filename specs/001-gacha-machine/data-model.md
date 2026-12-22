@@ -46,7 +46,7 @@ The customer confirmed the Platinum numbers on 2026-12-21 (question 15).
 | `sourceId`, `sourceLabel` | package id and name; base game first, then DLCs, then mods by name |
 | `marketValue` | `race.BaseMarketValue` |
 | `autoTier`, `tier`, `movedByHand` | sorted tier, tier in use, whether `tierMoves` decides it |
-| `specialReasonKey` | Keyed text for a special case (R8), or null |
+| `specialReasonKey` | Keyed text for a special case (R8), or null. Boss: the kind's `isBoss`, a true `boss` / `isBoss` / `worldBoss` setting in a mod extension of the race or kind, or one of R8's named bosses (C1) |
 | `included` | `includeOverrides` if present, otherwise true unless it's a special case |
 
 Sorting: `value >= platinumStart` → Platinum, else `>= goldStart` → Gold, else `>= silverStart` →

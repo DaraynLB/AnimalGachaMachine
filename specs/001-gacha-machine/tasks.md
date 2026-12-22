@@ -163,6 +163,7 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 - [ ] T047 Check loading with the base game only (no DLC) and with all DLCs: no errors or warnings from our mod (SC-001). Record both runs here.
 - [ ] T048 [P] Update `README.md` and the technical sections of `docs/PRD.md` (platform, dependencies, the vending machine look needing no DLC) with a dated note. Update `CLAUDE.md`, whose look question is settled (R12).
 - [ ] T049 Run every scenario (quickstart.md "Run", step 3) and the `@looks` capture, and record the results here.
+- [x] T050 [US4] Change request C1: in `Source/Pool/AnimalPool.cs`, also leave out as boss creatures the animals another mod marks as bosses and the named ones (R8), and write the C1 steps in `Pickle/Steps/PoolSteps.cs` (qa-report.md). Run with `gacha-us4-pool` and the investigation harness.
 
 ---
 

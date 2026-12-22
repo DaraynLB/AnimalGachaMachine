@@ -19,6 +19,17 @@ namespace AnimalGachaMachine.Steps
     {
         private const string UnloadedAnimal = "AGM_Test_NoSuchAnimal";
         private const string QuestOnlyAnimal = "AlphaThrumbo";
+        private const string BossReason = "left out: a boss creature";
+
+        // The steps' own copy of R8's named bosses and boss setting names, so a slip in the
+        // mod's lists shows.
+        private static readonly string[] NamedBosses =
+        {
+            "IsekaiGrandBeast_Midhir", "IsekaiGrandBeast_WhaleOfTheMist", "IsekaiGrandBeast_Corcera",
+            "IsekaiArchangel_Common", "IsekaiValkyrie_Common", "IsekaiGoblin_King", "IsekaiKobold_Queen"
+        };
+
+        private static readonly string[] BossSettings = { "boss", "isBoss", "worldBoss" };
 
         private static readonly GachaTier[] Tiers = (GachaTier[])Enum.GetValues(typeof(GachaTier));
 
@@ -156,9 +167,72 @@ namespace AnimalGachaMachine.Steps
                 List<PoolEntry> special = AnimalPool.All.Where(IsSpecialCase).ToList();
                 ctx.Attach("special-cases", special.Count == 0
                     ? "no special case animal is loaded"
-                    : string.Join(", ", special.Select(e => e.race.defName)));
+                    : string.Join("\n", special.Select(e => $"{e.race.defName}: {Reason(e)}")));
                 CheckNames(ctx, special.Where(e => e.included || AnimalPool.Included(e.tier).Contains(e)), "not left out");
                 CheckNames(ctx, special.Where(e => e.specialReasonKey == null || !e.specialReasonKey.CanTranslate()), "without a reason");
+                CheckNames(ctx, special.Where(e => !e.race.race.Dryad && IsBoss(e) && e.specialReasonKey != "AGM_Special_Boss"),
+                    "a boss with another reason");
+            });
+        }
+
+        // ====================================================================================
+        // Bosses (change request C1)
+        // ====================================================================================
+
+        [Then("{string} is left out as a boss creature")]
+        public Task LeftOutAsBoss(PickleContext ctx, string animal)
+        {
+            return OnMain(() =>
+            {
+                ThingDef race = DefDatabase<ThingDef>.GetNamedSilentFail(animal);
+                ctx.Require(race != null, DefDatabase<PawnKindDef>.GetNamedSilentFail(animal) != null
+                    ? $"\"{animal}\" is only a PawnKindDef; name the race's ThingDef"
+                    : $"there is no ThingDef \"{animal}\" (typo, or a mod missing from the test mod list?)");
+                CheckLeftOutAsBoss(ctx, Entry(ctx, animal));
+            });
+        }
+
+        [Then("a fake mod extension with {string} true on the {word} of {string} leaves it out as a boss creature, and ticking it on includes it")]
+        public Task FakeBossSetting(PickleContext ctx, string setting, string word, string animal)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(BossSettings.Contains(setting), $"there is no boss setting \"{setting}\"");
+                ctx.Require(word == "race" || word == "kind", $"expected \"race\" or \"kind\", not \"{word}\"");
+                var extension = new FakeBossExtension
+                {
+                    boss = setting == "boss",
+                    isBoss = setting == "isBoss",
+                    worldBoss = setting == "worldBoss"
+                };
+
+                WithExtension(ctx, animal, word == "kind", extension, race =>
+                {
+                    PoolEntry entry = AnimalPool.EntryFor(race);
+                    CheckLeftOutAsBoss(ctx, entry);
+                    Settings.SetIncluded(entry, true);
+                    AnimalGachaMachineMod.ApplySettings();
+                    entry = AnimalPool.EntryFor(race);
+                    ctx.Assert(entry.included && AnimalPool.Included(entry.tier).Contains(entry), $"{animal} is still left out after ticking it on");
+                });
+            });
+        }
+
+        [Then("a fake mod extension with every boss setting false on the race of {string} leaves it included")]
+        public Task FakeSettingsFalse(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithExtension(ctx, animal, false, new FakeBossExtension(),
+                race => CheckIncludedWithoutReason(ctx, AnimalPool.EntryFor(race))));
+        }
+
+        [Then("a fake mod extension with a {string} setting that is text, not true or false, on the race of {string} leaves it included")]
+        public Task FakeTextSetting(PickleContext ctx, string setting, string animal)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(setting == "boss", $"the text extension only has a \"boss\" setting, not \"{setting}\"");
+                WithExtension(ctx, animal, false, new FakeTextExtension(),
+                    race => CheckIncludedWithoutReason(ctx, AnimalPool.EntryFor(race)));
             });
         }
 
@@ -270,7 +344,82 @@ namespace AnimalGachaMachine.Steps
 
         /// <summary>The rules of research R8, worked out here rather than read from the reason.</summary>
         private static bool IsSpecialCase(PoolEntry entry) =>
-            entry.race.race.Dryad || entry.kind.isBoss || entry.race.defName == QuestOnlyAnimal;
+            entry.race.race.Dryad || IsBoss(entry) || entry.race.defName == QuestOnlyAnimal;
+
+        private static bool IsBoss(PoolEntry entry) =>
+            entry.kind.isBoss
+            || HasBossSetting(entry.race.modExtensions)
+            || HasBossSetting(entry.kind.modExtensions)
+            || NamedBosses.Contains(entry.race.defName);
+
+        private static bool HasBossSetting(List<DefModExtension> extensions) =>
+            extensions != null && extensions.Any(x => x != null && BossSettings.Any(name => IsTrue(x, name)));
+
+        private static bool IsTrue(DefModExtension extension, string name)
+        {
+            try
+            {
+                var field = AccessTools.Field(extension.GetType(), name);
+                return field != null && !field.IsStatic && field.FieldType == typeof(bool) && (bool)field.GetValue(extension);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static string Reason(PoolEntry entry) =>
+            entry.specialReasonKey == null ? "no reason" : entry.specialReasonKey.Translate().ToString();
+
+        private static void CheckLeftOutAsBoss(PickleContext ctx, PoolEntry entry)
+        {
+            string name = entry.race.defName;
+            ctx.Assert(!entry.included && !AnimalPool.Included(entry.tier).Contains(entry), $"{name} is included");
+            ctx.Assert(Reason(entry) == BossReason, $"{name} shows \"{Reason(entry)}\", not \"{BossReason}\"");
+        }
+
+        private static void CheckIncludedWithoutReason(PickleContext ctx, PoolEntry entry)
+        {
+            string name = entry.race.defName;
+            ctx.Assert(entry.included && AnimalPool.Included(entry.tier).Contains(entry), $"{name} is left out");
+            ctx.Assert(entry.specialReasonKey == null, $"{name} has the reason \"{Reason(entry)}\"");
+        }
+
+        /// <summary>
+        /// Puts a fake extension on the animal's race or pool kind, rebuilds the pool, runs the check
+        /// and takes it all off again, pass or fail: the game is shared between scenarios. Main
+        /// thread only, in one go, so nothing else sees the changed def.
+        /// </summary>
+        private static void WithExtension(PickleContext ctx, string animal, bool onKind, DefModExtension extension, Action<ThingDef> check)
+        {
+            PoolEntry entry = Entry(ctx, animal);
+            ctx.Require(entry.included && entry.specialReasonKey == null, $"{animal} is already left out or a special case");
+            ThingDef race = entry.race;
+            Def def = onKind ? (Def)entry.kind : race;
+            bool hadNoList = def.modExtensions == null;
+            try
+            {
+                if (hadNoList)
+                {
+                    def.modExtensions = new List<DefModExtension>();
+                }
+
+                def.modExtensions.Add(extension);
+                AnimalGachaMachineMod.ApplySettings();
+                check(race);
+            }
+            finally
+            {
+                def.modExtensions?.Remove(extension);
+                if (hadNoList)
+                {
+                    def.modExtensions = null;
+                }
+
+                Settings.IncludeOverrides.Remove(race.defName);
+                AnimalGachaMachineMod.ApplySettings();
+            }
+        }
 
         private static void CheckNames(PickleContext ctx, IEnumerable<PoolEntry> wrong, string what)
         {
@@ -310,5 +459,19 @@ namespace AnimalGachaMachine.Steps
             ctx.Require(entry != null, $"{animal} is not in the pool");
             return entry;
         }
+    }
+
+    /// <summary>Stands in for another mod's boss marker.</summary>
+    public class FakeBossExtension : DefModExtension
+    {
+        public bool boss;
+        public bool isBoss;
+        public bool worldBoss;
+    }
+
+    /// <summary>A setting with a boss name that is not true or false.</summary>
+    public class FakeTextExtension : DefModExtension
+    {
+        public string boss = "true";
     }
 }
