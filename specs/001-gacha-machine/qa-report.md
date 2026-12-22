@@ -367,8 +367,8 @@ true bool, or a field named `aggroRangeCells` that is a number above 0 (int or f
 | `{string} is left out for attacking on sight` | As `{string} is left out as a boss creature`, but with the attack-on-sight reason. |
 | `every animal that is not a special case is included`, `every special case animal loaded is left out, with its reason shown` (existing) | Add the rule above to the steps' own `IsSpecialCase`, read by reflection from `entry.race.comps`, without reading `specialReasonKey`. An attacker that is no dryad, boss or alpha thrumbo must have the attack-on-sight reason. |
 
-"The attack-on-sight reason" means: `specialReasonKey` is set, translates, and is none of
-`AGM_Special_Boss`, `AGM_Special_Dryad` and `AGM_Special_QuestOnly`. The wording isn't fixed yet.
+"The attack-on-sight reason" means: the reason shown is "left out: attacks colonists on sight"
+(`AGM_Special_Attacks`).
 
 ## If question 15 changes the numbers
 

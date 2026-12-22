@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorks.Pickle;
@@ -20,6 +21,7 @@ namespace AnimalGachaMachine.Steps
         private const string UnloadedAnimal = "AGM_Test_NoSuchAnimal";
         private const string QuestOnlyAnimal = "AlphaThrumbo";
         private const string BossReason = "left out: a boss creature";
+        private const string AttackReason = "left out: attacks colonists on sight";
 
         // The steps' own copy of R8's named bosses and boss setting names, so a slip in the
         // mod's lists shows.
@@ -423,8 +425,9 @@ namespace AnimalGachaMachine.Steps
         {
             try
             {
-                var field = AccessTools.Field(owner.GetType(), name);
-                return field == null || field.IsStatic ? null : field.GetValue(owner);
+                // The same lookup as the mod's: instance fields, no private ones of a base type.
+                var field = owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                return field?.GetValue(owner);
             }
             catch (Exception)
             {
@@ -432,12 +435,7 @@ namespace AnimalGachaMachine.Steps
             }
         }
 
-        private static bool HasAttackReason(PoolEntry entry) =>
-            entry.specialReasonKey != null
-            && entry.specialReasonKey.CanTranslate()
-            && entry.specialReasonKey != "AGM_Special_Boss"
-            && entry.specialReasonKey != "AGM_Special_Dryad"
-            && entry.specialReasonKey != "AGM_Special_QuestOnly";
+        private static bool HasAttackReason(PoolEntry entry) => Reason(entry) == AttackReason;
 
         private static void CheckLeftOutAsAttacker(PickleContext ctx, PoolEntry entry)
         {
@@ -486,18 +484,7 @@ namespace AnimalGachaMachine.Steps
         private static bool HasBossSetting(List<DefModExtension> extensions) =>
             extensions != null && extensions.Any(x => x != null && BossSettings.Any(name => IsTrue(x, name)));
 
-        private static bool IsTrue(DefModExtension extension, string name)
-        {
-            try
-            {
-                var field = AccessTools.Field(extension.GetType(), name);
-                return field != null && !field.IsStatic && field.FieldType == typeof(bool) && (bool)field.GetValue(extension);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
+        private static bool IsTrue(DefModExtension extension, string name) => ValueOf(extension, name) is true;
 
         private static string Reason(PoolEntry entry) =>
             entry.specialReasonKey == null ? "no reason" : entry.specialReasonKey.Translate().ToString();

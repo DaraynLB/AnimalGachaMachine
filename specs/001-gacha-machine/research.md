@@ -172,6 +172,10 @@ too, and a creature that is also a boss keeps the boss reason.
 - We can't make them calm without patching another mod's behaviour, so they are a special case with
   their own reason text, found by reading the comp properties' fields by name, like the boss setting.
   Include All for the mod ticks them on.
+- **Known limit**: Isekai Creatures' three metal slimes only flee, but are left out with the reason
+  "attacks colonists on sight". Their comp has the same settings as the other slimes
+  (`aggroRangeCells` 2); which creatures flee is a list of names inside that mod's code, not a
+  setting the rule can read. The player can tick them on.
 
 ## R9. Making the animal
 
