@@ -127,7 +127,9 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 - [x] T033 [US3] In `Source/AnimalGachaMachineMod.cs`, handle price 0 in `ApplySettings()` by emptying the recipe's ingredient list, and restore it when the price goes up again (R6). A job already under way charges what was carried (R5).
 - [x] T034 [US3] In `Source/Settings/GachaSettings.cs`, add the methods for moving an animal to a tier and back to Auto, following data-model.md `GachaSettings.tierMoves`; the tier buttons in T038 use them. Also add the method that includes or excludes one animal (`GachaSettings.includeOverrides`), which the US3 reset scenario needs.
 - [x] T035 [US3] Create `Pickle/Steps/SettingsSteps.cs` with the US3 steps in qa-report.md: change prices, ranges, chances and moves through `Settings` and `ApplySettings()`, a price of 0, a value on a boundary, ranges kept in order, reset, and a Scribe round trip on a temporary file.
-- [ ] T036 [US3] Build, run the US3 scenarios plus `loads-cleanly`, and record the results here.
+- [x] T036 [US3] Build, run the US3 scenarios plus `loads-cleanly`, and record the results here.
+  - **Results (2026-12-21)**: `gacha-us3-options` (9) and `loads-cleanly` (4) pass, 14 of 14 (report `2026-12-21_180316`); the 14th is another active mod's scenario that the filter also matches. Not checked: how the options window looks and how typing in it behaves (no scenario opens it, manual M4).
+  - **On hold after phase 5** (owner, 2026-12-21). Until phase 6: a player can't move or see single animals (T038); a tier emptied by changed ranges can still be ordered, with nothing spent and no explanation (T039); the Platinum note points to the Platinum start value, not the "Animals tab" of contracts/ui-and-text.md, so switch it to the contract text with T038.
 
 **Checkpoint**: every number can be tuned without a restart.
 
