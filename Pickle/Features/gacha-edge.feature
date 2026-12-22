@@ -13,12 +13,13 @@ Feature: Animal Gacha Machine - remaining edge cases
     And a gacha machine stands at (100, 100)
 
   # A real removed stone mod is a manual check; this asks the converter the game would ask.
+  # No reinstall blueprint here: the machine can't be minified, so the game makes no
+  # Blueprint_Install_ def for it and no save can hold one.
   @edge @master-save
   Scenario: Edge - a machine of a removed mod's stone is turned into the granite kind
     Then a save's unknown building "AGM_GachaMachine_AGM_TestNoSuchStone" is loaded as "AGM_GachaMachine"
     And a save's unknown building "Blueprint_AGM_GachaMachine_AGM_TestNoSuchStone" is loaded as "Blueprint_AGM_GachaMachine"
     And a save's unknown building "Frame_AGM_GachaMachine_AGM_TestNoSuchStone" is loaded as "Frame_AGM_GachaMachine"
-    And a save's unknown building "Blueprint_Install_AGM_GachaMachine_AGM_TestNoSuchStone" is loaded as "Blueprint_Install_AGM_GachaMachine"
     And the converter leaves the unknown building "AGM_Test_SomethingElse" alone
 
   @edge @master-save

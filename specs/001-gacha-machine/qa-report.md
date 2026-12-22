@@ -79,6 +79,8 @@ the sparkle fleck are checked in the US1 file, the token and token recipes in th
 | Removed stone mod | edge "removed mod's stone"; manual M5 |
 | Draw that fails (FR-007) | edge "can't make its animal" |
 
+Removed stone mod: the reinstall-blueprint name (`Blueprint_Install_`, research.md R3) is not tested. The machine can't be minified, so the game makes no such def and no save can hold one. If the machine is ever made minifiable, add that line back to the edge scenario.
+
 ## Look states
 
 | State | `@looks` screenshot |
