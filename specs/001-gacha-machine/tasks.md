@@ -141,10 +141,10 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 
 **Independent Test**: exclude a whole source and tick one animal back on. In 500 picks from its tier nothing else from that source comes out, and the ticked animal does.
 
-- [ ] T037 [US4] In `Source/Settings/GachaSettings.cs`, add including and excluding a whole source (one animal is in T034), following data-model.md `GachaSettings.includeOverrides`. Include All also ticks that source's special cases (contracts/ui-and-text.md).
-- [ ] T038 [US4] In `Source/Settings/GachaSettingsWindow.cs`, add the "Animals" tab from contracts/ui-and-text.md: source drop-down, Include All, Exclude All, name search, and a list that draws only the visible rows (R13, SC-008), each with tick box, icon, name, value, tier button, moved mark and special-case reason.
-- [ ] T039 [US4] In `Source/Machine/Bill_GachaDraw.cs`, make `ShouldDoNow` false and `StatusString` give the reason while the tier is empty. In `Source/Machine/ITab_GachaDraws.cs`, grey out both orders of an empty tier with the reason (FR-024, R4).
-- [ ] T040 [US4] Create `Pickle/Steps/PoolSteps.cs` with the US4 steps in qa-report.md: sources, include and exclude, 500 picks with `TryPick`, empty tier with a waiting order, special cases left out, an unknown animal name in the options, and the choices kept after a Scribe round trip.
+- [x] T037 [US4] In `Source/Settings/GachaSettings.cs`, add including and excluding a whole source (one animal is in T034), following data-model.md `GachaSettings.includeOverrides`. Include All also ticks that source's special cases (contracts/ui-and-text.md).
+- [x] T038 [US4] In `Source/Settings/GachaSettingsWindow.cs`, add the "Animals" tab from contracts/ui-and-text.md: source drop-down, Include All, Exclude All, name search, and a list that draws only the visible rows (R13, SC-008), each with tick box, icon, name, value, tier button, moved mark and special-case reason.
+- [x] T039 [US4] In `Source/Machine/Bill_GachaDraw.cs`, make `ShouldDoNow` false and `StatusString` give the reason while the tier is empty. In `Source/Machine/ITab_GachaDraws.cs`, grey out both orders of an empty tier with the reason (FR-024, R4).
+- [x] T040 [US4] Create `Pickle/Steps/PoolSteps.cs` with the US4 steps in qa-report.md: sources, include and exclude, 500 picks with `TryPick`, empty tier with a waiting order, special cases left out, an unknown animal name in the options, and the choices kept after a Scribe round trip.
 - [ ] T041 [US4] Build, run the US4 scenarios plus `loads-cleanly`, and record the results here.
 
 **Checkpoint**: all four stories work.

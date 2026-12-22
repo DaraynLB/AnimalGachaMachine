@@ -47,6 +47,9 @@ namespace AnimalGachaMachine
             new List<PoolEntry>(), new List<PoolEntry>(), new List<PoolEntry>(), new List<PoolEntry>()
         };
 
+        /// <summary>Goes up at every rebuild, so a list made from the old entries knows it is stale.</summary>
+        public static int Version { get; private set; }
+
         /// <summary>All entries: base game first, then DLCs, then mods by name; by label inside a source.</summary>
         public static IReadOnlyList<PoolEntry> All => entries;
 
@@ -61,6 +64,7 @@ namespace AnimalGachaMachine
 
         public static void Rebuild(GachaSettings settings)
         {
+            Version++;
             entries.Clear();
             byRace.Clear();
             foreach (List<PoolEntry> list in includedByTier)
@@ -120,7 +124,7 @@ namespace AnimalGachaMachine
                 race = race,
                 kind = kind,
                 sourceId = mod?.PackageId ?? UnknownSourceId,
-                sourceLabel = mod?.Name ?? "AGM_UnknownSource".Translate().ToString(),
+                sourceLabel = SourceLabel(mod),
                 marketValue = race.BaseMarketValue,
                 specialReasonKey = SpecialReasonKey(race, kind)
             };
@@ -132,6 +136,17 @@ namespace AnimalGachaMachine
                 ? included
                 : entry.specialReasonKey == null;
             return entry;
+        }
+
+        /// <summary>The mod's name; the game's own content is called the base game.</summary>
+        private static string SourceLabel(ModContentPack mod)
+        {
+            if (mod == null)
+            {
+                return "AGM_UnknownSource".Translate();
+            }
+
+            return mod.IsCoreMod ? "AGM_Option_BaseGame".Translate().ToString() : mod.Name;
         }
 
         /// <summary>A value on a boundary goes up.</summary>

@@ -83,7 +83,9 @@ namespace AnimalGachaMachine
 
             Building_GachaMachine machine = Machine;
             bool fits = machine.def.AllRecipes.Contains(copied.recipe) && copied.recipe.AvailableNow && copied.recipe.AvailableOnNow(machine);
-            if (fits && machine.billStack.Count < MaxBills)
+            // Pasting is ordering too, so an empty tier refuses it.
+            string emptyTier = fits ? GachaOrders.EmptyTierReason(copied.recipe) : null;
+            if (fits && emptyTier == null && machine.billStack.Count < MaxBills)
             {
                 if (Widgets.ButtonImageFitted(rect, TexButton.Paste, Color.white))
                 {
@@ -100,9 +102,9 @@ namespace AnimalGachaMachine
             GUI.color = Color.gray;
             Widgets.DrawTextureFitted(rect, TexButton.Paste, 1f);
             GUI.color = Color.white;
-            string why = fits
-                ? "PasteBillTip".Translate() + " (" + "PasteBillTip_LimitReached".Translate() + ")"
-                : "ClipboardBillNotAvailableHere".Translate().ToString();
+            string why = !fits
+                ? "ClipboardBillNotAvailableHere".Translate().ToString()
+                : "PasteBillTip".Translate() + " (" + (emptyTier ?? "PasteBillTip_LimitReached".Translate().ToString()) + ")";
             TooltipHandler.TipRegion(rect, why + ": " + copied.LabelCap);
         }
     }

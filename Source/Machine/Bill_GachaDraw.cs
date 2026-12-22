@@ -17,6 +17,15 @@ namespace AnimalGachaMachine
         {
         }
 
+        /// <summary>No one starts a draw from an empty tier, so nothing is carried to it.</summary>
+        public override bool ShouldDoNow()
+        {
+            return GachaOrders.EmptyTierReason(recipe) == null && base.ShouldDoNow();
+        }
+
+        /// <summary>The line under the order.</summary>
+        protected override string StatusString => GachaOrders.EmptyTierReason(recipe) ?? base.StatusString;
+
         /// <summary>Asked once the lever has been pulled. No ends the job with the payment unspent.</summary>
         public override bool CanFinishNow
         {

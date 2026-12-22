@@ -22,8 +22,17 @@ namespace AnimalGachaMachine
             return machine.def.AllRecipes
                 .Where(r => r.HasModExtension<GachaDrawExtension>() && r.AvailableNow && r.AvailableOnNow(machine))
                 .OrderBy(r => r.displayPriority)
-                .Select(r => new GachaOrder { recipe = r, label = r.LabelCap })
+                .Select(r => new GachaOrder { recipe = r, label = r.LabelCap, disabledReason = EmptyTierReason(r) })
                 .ToList();
+        }
+
+        /// <summary>Why this draw can't be made while its tier has no included animal, or null.</summary>
+        public static string EmptyTierReason(RecipeDef recipe)
+        {
+            GachaDrawExtension draw = recipe.GetModExtension<GachaDrawExtension>();
+            return draw != null && AnimalPool.Included(draw.tier).Count == 0
+                ? "AGM_EmptyTier".Translate().ToString()
+                : null;
         }
 
         public static Bill_GachaDraw Add(Building_GachaMachine machine, RecipeDef recipe)

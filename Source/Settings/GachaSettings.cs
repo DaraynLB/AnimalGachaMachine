@@ -116,6 +116,21 @@ namespace AnimalGachaMachine
             }
         }
 
+        /// <summary>
+        /// Includes or excludes every animal loaded from one source, special cases too: the player
+        /// asked for all of them.
+        /// </summary>
+        public void SetSourceIncluded(string sourceId, bool included)
+        {
+            foreach (PoolEntry animal in AnimalPool.All)
+            {
+                if (animal.sourceId == sourceId)
+                {
+                    SetIncluded(animal, included);
+                }
+            }
+        }
+
         public void ResetToDefaults()
         {
             prices = (int[])GachaDefaults.Prices.Clone();

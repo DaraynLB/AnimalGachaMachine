@@ -1,0 +1,314 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using HarmonyLib;
+using RimWorks.Pickle;
+using RimWorld;
+using Verse;
+using static AnimalGachaMachine.Steps.CommonSteps;
+
+namespace AnimalGachaMachine.Steps
+{
+    /// <summary>
+    /// Choosing which animals are in the pool, and empty tiers (task T040; see
+    /// specs/001-gacha-machine/qa-report.md). All game access is inside OnMain.
+    /// </summary>
+    [PickleSteps]
+    public class PoolSteps
+    {
+        private const string UnloadedAnimal = "AGM_Test_NoSuchAnimal";
+        private const string QuestOnlyAnimal = "AlphaThrumbo";
+
+        private static readonly GachaTier[] Tiers = (GachaTier[])Enum.GetValues(typeof(GachaTier));
+
+        private static GachaSettings Settings => AnimalGachaMachineMod.Settings;
+
+        // ====================================================================================
+        // Choosing
+        // ====================================================================================
+
+        [Given("I exclude all animals from the source {string}")]
+        public Task ExcludeSource(PickleContext ctx, string source)
+        {
+            return Change(() =>
+            {
+                Source(ctx, source);
+                Settings.SetSourceIncluded(source, false);
+            });
+        }
+
+        [When("I include all animals from the source {string}")]
+        public Task IncludeSource(PickleContext ctx, string source)
+        {
+            return Change(() =>
+            {
+                Source(ctx, source);
+                Settings.SetSourceIncluded(source, true);
+            });
+        }
+
+        [When("I include {string} in the pool")]
+        public Task Include(PickleContext ctx, string animal)
+        {
+            return Change(() => Settings.SetIncluded(Entry(ctx, animal), true));
+        }
+
+        [Given("every animal in the {string} tier is excluded")]
+        public Task ExcludeTier(PickleContext ctx, string tier)
+        {
+            return Change(() =>
+            {
+                GachaTier t = Tier(ctx, tier);
+                foreach (PoolEntry entry in AnimalPool.Included(t).ToList())
+                {
+                    Settings.SetIncluded(entry, false);
+                }
+            });
+        }
+
+        [Given("the options exclude and move to {string} an animal that isn't loaded")]
+        public Task UnloadedChoices(PickleContext ctx, string tier)
+        {
+            return Change(() =>
+            {
+                ctx.Require(DefDatabase<ThingDef>.GetNamedSilentFail(UnloadedAnimal) == null, $"{UnloadedAnimal} is loaded");
+                Settings.IncludeOverrides[UnloadedAnimal] = false;
+                Settings.TierMoves[UnloadedAnimal] = Tier(ctx, tier);
+            });
+        }
+
+        [Then("the options still name that unloaded animal")]
+        public Task UnloadedKept(PickleContext ctx)
+        {
+            return OnMain(() => ctx.Assert(
+                Settings.IncludeOverrides.ContainsKey(UnloadedAnimal) && Settings.TierMoves.ContainsKey(UnloadedAnimal),
+                $"excluded: {Settings.IncludeOverrides.ContainsKey(UnloadedAnimal)}, moved: {Settings.TierMoves.ContainsKey(UnloadedAnimal)}"));
+        }
+
+        // ====================================================================================
+        // What is in the pool
+        // ====================================================================================
+
+        [Then("{string} is not included")]
+        public Task IsNotIncluded(PickleContext ctx, string animal)
+        {
+            return OnMain(() =>
+            {
+                PoolEntry entry = Entry(ctx, animal);
+                ctx.Assert(!entry.included && !AnimalPool.Included(entry.tier).Contains(entry), $"{animal} is included");
+            });
+        }
+
+        [Then("no animal from the source {string} is included")]
+        public Task SourceExcluded(PickleContext ctx, string source)
+        {
+            return OnMain(() => CheckNames(ctx, Source(ctx, source).Where(e => e.included), "still included"));
+        }
+
+        [Then("every animal from the source {string} is included")]
+        public Task SourceIncluded(PickleContext ctx, string source)
+        {
+            return OnMain(() => CheckNames(ctx, Source(ctx, source).Where(e => !e.included), "left out"));
+        }
+
+        [Then("no tier's draws can pick an animal from the source {string}")]
+        public Task SourceNotPickable(PickleContext ctx, string source)
+        {
+            return OnMain(() =>
+            {
+                Source(ctx, source);
+                CheckNames(ctx, Tiers.SelectMany(AnimalPool.Included).Where(e => e.sourceId == source), "can still be picked");
+            });
+        }
+
+        [Then("{int} picks from the {string} tier give no other animal from the source {string} than {string}")]
+        public Task PicksFromSource(PickleContext ctx, int picks, string tier, string source, string animal)
+        {
+            return OnMain(() =>
+            {
+                GachaTier t = Tier(ctx, tier);
+                ThingDef race = RequireThingDef(ctx, animal);
+                Source(ctx, source);
+                for (int i = 0; i < picks; i++)
+                {
+                    ctx.Require(AnimalPool.TryPick(t, out PoolEntry entry), $"the {tier} tier is empty");
+                    ctx.Assert(entry.sourceId != source || entry.race == race, $"pick {i + 1} gave {entry.race.defName}");
+                }
+            });
+        }
+
+        [Then("every animal that is not a special case is included")]
+        public Task OrdinaryIncluded(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(AnimalPool.All.Count > 0, "the pool is empty");
+                CheckNames(ctx, AnimalPool.All.Where(e => !IsSpecialCase(e) && !e.included), "left out");
+            });
+        }
+
+        [Then("every special case animal loaded is left out, with its reason shown")]
+        public Task SpecialCasesLeftOut(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                List<PoolEntry> special = AnimalPool.All.Where(IsSpecialCase).ToList();
+                ctx.Attach("special-cases", special.Count == 0
+                    ? "no special case animal is loaded"
+                    : string.Join(", ", special.Select(e => e.race.defName)));
+                CheckNames(ctx, special.Where(e => e.included || AnimalPool.Included(e.tier).Contains(e)), "not left out");
+                CheckNames(ctx, special.Where(e => e.specialReasonKey == null || !e.specialReasonKey.CanTranslate()), "without a reason");
+            });
+        }
+
+        // ====================================================================================
+        // Orders of a tier
+        // ====================================================================================
+
+        [Then("neither {string} draw can be ordered, saying {string}")]
+        public Task NeitherOrderable(PickleContext ctx, string tier, string reason)
+        {
+            return OnMain(() =>
+            {
+                foreach (GachaOrder order in Orders(ctx, tier))
+                {
+                    ctx.Assert(string.Equals(order.disabledReason, reason, StringComparison.Ordinal),
+                        $"{order.recipe.defName}: {order.disabledReason ?? "can be ordered"}");
+                }
+            });
+        }
+
+        [Then("both {string} draws can be ordered")]
+        public Task BothOrderable(PickleContext ctx, string tier)
+        {
+            return OnMain(() =>
+            {
+                foreach (GachaOrder order in Orders(ctx, tier))
+                {
+                    ctx.Assert(order.disabledReason == null, $"{order.recipe.defName}: {order.disabledReason}");
+                }
+            });
+        }
+
+        [Then("every {string} order at the machine shows the reason {string}")]
+        public Task OrdersShowReason(PickleContext ctx, string tier, string reason)
+        {
+            return OnMain(() =>
+            {
+                GachaTier t = Tier(ctx, tier);
+                List<Bill> bills = DrawSteps.Machine(ctx).billStack.Bills
+                    .Where(b => b.recipe.GetModExtension<GachaDrawExtension>()?.tier == t)
+                    .ToList();
+                ctx.Require(bills.Count > 0, $"the machine has no {tier} order");
+
+                // The line the game draws under a bill is not public.
+                var status = AccessTools.PropertyGetter(typeof(Bill_GachaDraw), "StatusString");
+                ctx.Require(status != null, "the bill's status line was not found");
+                foreach (Bill bill in bills)
+                {
+                    ctx.Assert(bill is Bill_GachaDraw, $"the order is a {bill.GetType().Name}, not a Bill_GachaDraw");
+                    ctx.Assert(!bill.ShouldDoNow(), $"{bill.recipe.defName} would still be worked on");
+                    string shown = (string)status.Invoke(bill, null);
+                    ctx.Assert(shown != null && shown.Contains(reason), $"{bill.recipe.defName} shows \"{shown}\"");
+                }
+            });
+        }
+
+        // ====================================================================================
+        // What came out
+        // ====================================================================================
+
+        [Then("every new animal is a {string}")]
+        public Task ArrivalsAre(PickleContext ctx, string animal)
+        {
+            return OnMain(() =>
+            {
+                ThingDef race = RequireThingDef(ctx, animal);
+                TestState state = TestState.For(ctx);
+                state.Observe(RequireMap(ctx));
+                ctx.Require(state.arrivals.Count > 0, "no new animal has come out of the machine");
+                List<string> others = state.arrivals.Values.Where(a => a.pawn.def != race).Select(a => a.pawn.def.defName).ToList();
+                ctx.Assert(others.Count == 0, "also came out: " + string.Join(", ", others));
+            });
+        }
+
+        [Then("{int} free draws from the {string} tier give only {string}, second animals included", TimeoutSeconds = 300)]
+        public async Task FreeDrawsGiveOnly(PickleContext ctx, int count, string tier, string animal)
+        {
+            for (int done = 0; done < count; done++)
+            {
+                await OnMain(() =>
+                {
+                    ThingDef race = RequireThingDef(ctx, animal);
+                    Building_GachaMachine machine = DrawSteps.Machine(ctx);
+                    ctx.Require(GachaDraw.TryDraw(machine, Tier(ctx, tier), false, out DrawResult result), $"a free {tier} draw failed");
+                    List<string> others = result.animals.Where(a => a.def != race).Select(a => a.def.defName).ToList();
+                    foreach (Pawn pawn in result.animals)
+                    {
+                        pawn.Destroy(DestroyMode.Vanish);
+                    }
+
+                    ctx.Assert(others.Count == 0, $"draw {done + 1} gave " + string.Join(", ", others));
+                });
+                await ctx.WaitFrames(1);
+            }
+        }
+
+        // ====================================================================================
+        // Helpers
+        // ====================================================================================
+
+        private static Task Change(Action change)
+        {
+            return OnMain(() =>
+            {
+                change();
+                AnimalGachaMachineMod.ApplySettings();
+            });
+        }
+
+        /// <summary>The rules of research R8, worked out here rather than read from the reason.</summary>
+        private static bool IsSpecialCase(PoolEntry entry) =>
+            entry.race.race.Dryad || entry.kind.isBoss || entry.race.defName == QuestOnlyAnimal;
+
+        private static void CheckNames(PickleContext ctx, IEnumerable<PoolEntry> wrong, string what)
+        {
+            List<string> names = wrong.Select(e => e.race.defName).ToList();
+            ctx.Assert(names.Count == 0, what + ": " + string.Join(", ", names));
+        }
+
+        /// <summary>A source with no animal is a setup error, so no check passes on nothing.</summary>
+        private static List<PoolEntry> Source(PickleContext ctx, string source)
+        {
+            List<PoolEntry> entries = AnimalPool.All.Where(e => e.sourceId == source).ToList();
+            ctx.Require(entries.Count > 0, $"no animal comes from the source \"{source}\"");
+            return entries;
+        }
+
+        /// <summary>The silver and golden token orders of one tier, as the orders tab gets them.</summary>
+        private static List<GachaOrder> Orders(PickleContext ctx, string tier)
+        {
+            GachaTier t = Tier(ctx, tier);
+            List<GachaOrder> orders = GachaOrders.For(DrawSteps.Machine(ctx))
+                .Where(o => o.recipe.GetModExtension<GachaDrawExtension>().tier == t)
+                .ToList();
+            ctx.Require(orders.Count == 2, $"the machine lists {orders.Count} {tier} draws");
+            return orders;
+        }
+
+        private static GachaTier Tier(PickleContext ctx, string name)
+        {
+            bool ok = Enum.TryParse(name, out GachaTier tier);
+            ctx.Require(ok, $"there is no tier \"{name}\"");
+            return tier;
+        }
+
+        private static PoolEntry Entry(PickleContext ctx, string animal)
+        {
+            PoolEntry entry = AnimalPool.EntryFor(RequireThingDef(ctx, animal));
+            ctx.Require(entry != null, $"{animal} is not in the pool");
+            return entry;
+        }
+    }
+}
