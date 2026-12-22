@@ -328,6 +328,48 @@ Close windows and menus a look step opened before the next scenario.
 9. **M9** Without reading anything, find the machine, order a draw and get an animal.
 10. **M10** Wall the machine in completely and order a draw, then right-click it with a colonist: the game says it can't be reached.
 
+11. **M11** With a creature mod on, open the options, Animals tab: a creature that attacks on sight is unticked and its row says why, readable and not cut off. Include All for that mod ticks it on.
+
+## Question 16: creatures that attack on sight (added 2026-12-21, T051)
+
+Off by default, with a reason in the options; the player can tick them on or use Include All
+(spec Q16, research R8). Short-range attackers count. A creature that is also a boss keeps the
+boss reason. Nothing here has been run.
+
+| Spec point | Scenario |
+|---|---|
+| Always hostile: left out, reason, can be ticked on | us4 "US4-1 Q16 - ... left out by default" |
+| Short-range attacker: the same | us4 "US4-1 Q16 - ... short range" |
+| A comp that never attacks, or settings of the wrong type: stays in | us4 "US4-1 Q16 - ... never attacks on sight" |
+| Include All for the source ticks it on | us4 "US4-4 Q16" |
+| Boss reason wins | us4 "US4-1 Q16 - a boss that also attacks" |
+| All loaded special cases left out, everything else in | us4 "US4-1" (needs the step update below) |
+| FR-010, SC-003 with the normal mod list | us1 "US1-3" (Bronze) and "US1-10", unchanged |
+| Real ISEKAI mods | harness `agm-isekai-attackers.feature`, and `agm-isekai-bosses.feature` |
+
+The real-mod checks are in
+`E:/RimWorldDev/_investigations/agm-isekai-bosses/harness/Pickle/Features/` (not in this repo).
+In the boss file, Midhir's minion changed from "stays in" to "left out for attacking on sight":
+the old expectation is obsolete, as its mod makes it always hostile.
+
+A creature comp "attacks on sight" when its properties have a field named `alwaysHostile` that is a
+true bool, or a field named `aggroRangeCells` that is a number above 0 (int or float).
+
+### Custom steps (`PoolSteps.cs`)
+
+| Step | Must do or assert |
+|---|---|
+| `a fake creature comp with always hostile {word} and attack range {int} on the race of {string} leaves it out for attacking on sight, and ticking it on includes it` | Require first: the animal is included and has no reason. In one `OnMain`, with try/finally: add a test `CompProperties` (`public bool alwaysHostile; public int aggroRangeCells;`, default `compClass`) to the race's `comps`, `ApplySettings()`; assert not included, not in `Included(tier)`, and the reason is the attack-on-sight one (see below); `SetIncluded(entry, true)`, apply, assert included. Finally: remove the comp, `ResetToDefaults()`, apply. Refetch the entry after each apply. |
+| `a fake creature comp with always hostile false and attack range 0 on the race of {string} leaves it included` | Same comp with false and 0: included, in `Included(tier)`, no reason. Cucumber reads this as its own literal text, so it must not overlap the step above. |
+| `a fake creature comp with attack settings that are text, not numbers or true or false, on the race of {string} leaves it included` | A second test comp with `public string alwaysHostile = "true"; public string aggroRangeCells = "2";`. Included, no reason, no error. |
+| `a fake creature comp that attacks on sight on the race of {string} is ticked on by Include All for the source {string}` | Add the always hostile comp, apply, require left out; `SetSourceIncluded(source, true)`, apply; assert included and in `Included(tier)`. Same finally. |
+| `a fake boss setting and a fake creature comp that attacks on sight on the race of {string} leave it out as a boss creature` | `FakeBossExtension` with `boss` true and the always hostile comp together; `CheckLeftOutAsBoss`. Same finally. |
+| `{string} is left out for attacking on sight` | As `{string} is left out as a boss creature`, but with the attack-on-sight reason. |
+| `every animal that is not a special case is included`, `every special case animal loaded is left out, with its reason shown` (existing) | Add the rule above to the steps' own `IsSpecialCase`, read by reflection from `entry.race.comps`, without reading `specialReasonKey`. An attacker that is no dryad, boss or alpha thrumbo must have the attack-on-sight reason. |
+
+"The attack-on-sight reason" means: `specialReasonKey` is set, translates, and is none of
+`AGM_Special_Boss`, `AGM_Special_Dryad` and `AGM_Special_QuestOnly`. The wording isn't fixed yet.
+
 ## If question 15 changes the numbers
 
 Only these lines in `gacha-foundation.feature` change:

@@ -44,4 +44,13 @@ value, tier button (Auto or one of the four), a mark if moved by hand, and the r
 special case and it isn't ticked on. With "All sources" chosen, Include All and Exclude All are disabled. Include All also
 ticks that source's special cases, because the player asked for all of them.
 
+The reasons, one per special case:
+
+| Special case | Reason shown |
+|---|---|
+| Dryad | "left out: bound to a gauranlen tree" |
+| Boss creature | "left out: a boss creature" |
+| Alpha thrumbo | "left out: appears only in its own quest" |
+| Creature its mod makes attack on sight | "left out: attacks colonists on sight" |
+
 Changes apply when the window closes.

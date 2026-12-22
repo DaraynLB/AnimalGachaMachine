@@ -53,5 +53,6 @@
   <AGM_Special_Dryad>left out: bound to a gauranlen tree</AGM_Special_Dryad>
   <AGM_Special_Boss>left out: a boss creature</AGM_Special_Boss>
   <AGM_Special_QuestOnly>left out: appears only in its own quest</AGM_Special_QuestOnly>
+  <AGM_Special_Attacks>left out: attacks colonists on sight</AGM_Special_Attacks>
 
 </LanguageData>

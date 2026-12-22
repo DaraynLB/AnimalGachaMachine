@@ -11,8 +11,8 @@ Feature: Animal Gacha Machine - choosing which animals are in the pool
     And the loaded map matches the master test map definition
     And a gacha machine stands at (100, 100)
 
-  # Also the special case edge: dryads, bosses (vanilla and modded, change request C1) and the
-  # alpha thrumbo, for whichever are loaded.
+  # Also the special case edge: dryads, bosses (vanilla and modded, change request C1), creatures
+  # their mod makes attack on sight (question 16) and the alpha thrumbo, for whichever are loaded.
   @us4 @edge @master-save
   Scenario: US4-1 - by default every animal is included, except the special cases, which say why
     Then every animal that is not a special case is included
@@ -33,6 +33,35 @@ Feature: Animal Gacha Machine - choosing which animals are in the pool
   Scenario: US4-1 C1 - a boss setting that is not true leaves the animal in
     Then a fake mod extension with every boss setting false on the race of "Cougar" leaves it included
     And a fake mod extension with a "boss" setting that is text, not true or false, on the race of "Cougar" leaves it included
+    And "Cougar" is included
+
+  # Question 16, FR-022: a creature mod's own comp that makes a creature attack on sight, at any
+  # distance ("always hostile") or at short range. Fake comps, as for the boss settings above, so
+  # no creature mod is needed. "Attack range" is in cells.
+  @us4 @edge @q16 @master-save
+  Scenario: US4-1 Q16 - an animal a mod makes attack on sight is left out by default, says why and can be ticked on
+    Then a fake creature comp with always hostile true and attack range 0 on the race of "Cougar" leaves it out for attacking on sight, and ticking it on includes it
+    And "Cougar" is included
+
+  @us4 @edge @q16 @master-save
+  Scenario: US4-1 Q16 - an animal that only attacks at short range is left out too
+    Then a fake creature comp with always hostile false and attack range 2 on the race of "Cougar" leaves it out for attacking on sight, and ticking it on includes it
+    And "Cougar" is included
+
+  @us4 @edge @q16 @master-save
+  Scenario: US4-1 Q16 - a creature comp that never attacks on sight leaves the animal in
+    Then a fake creature comp with always hostile false and attack range 0 on the race of "Cougar" leaves it included
+    And a fake creature comp with attack settings that are text, not numbers or true or false, on the race of "Cougar" leaves it included
+    And "Cougar" is included
+
+  @us4 @edge @q16 @master-save
+  Scenario: US4-4 Q16 - Include All for the source ticks on an animal that attacks on sight
+    Then a fake creature comp that attacks on sight on the race of "Cougar" is ticked on by Include All for the source "ludeon.rimworld"
+    And "Cougar" is included
+
+  @us4 @edge @q16 @c1 @master-save
+  Scenario: US4-1 Q16 - a boss that also attacks on sight keeps the boss reason
+    Then a fake boss setting and a fake creature comp that attacks on sight on the race of "Cougar" leave it out as a boss creature
     And "Cougar" is included
 
   @us4 @master-save

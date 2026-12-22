@@ -42,6 +42,7 @@ Settled in the plan (2026-12-21, details in research.md):
 Answered by the customer during the build (2026-12-21):
 
 - Q15: Platinum holds only the thrumbo without animal mods; keep it? → A: Yes. The approved ranges and prices stay (Platinum 1,000 and up, 1,500 a draw), and the alpha thrumbo stays off by default. She asked for a small note in the mod options that the thrumbo is the only vanilla animal in Platinum, and that the player can move others there (change request C2, FR-031).
+- Q16: Many creature-mod animals attack colonists on sight; off by default? → A: Yes. A creature its mod makes attack on sight is a special case: left out by default, with a note in the options saying why. The player can tick it on or use Include All for the mod (research.md R8).
 
 Change request C1 (the customer, 2026-12-21; the owner approved it the same day):
 
@@ -144,7 +145,7 @@ In the mod options the player picks a source of animals (the base game, a DLC or
 - **Animal mod removed later:** manual tier moves and exclusions for animals that are no longer loaded are ignored quietly (no errors), and come back into effect if the mod is added again.
 - **New animal mod added later:** its animals join the pool, included, and are sorted by market value automatically.
 - **No DLC:** the mod loads and works with only the base game; DLC animals simply aren't in the list.
-- **Special-case animals** (see Assumptions): creatures that are animals in the game's data but only make sense in a special story or event, or are tied to something else, and boss creatures (including ones other mods mark as bosses), are left out of the pool by default with a reason shown in the options. The player can still tick them on.
+- **Special-case animals** (see Assumptions): creatures that are animals in the game's data but only make sense in a special story or event, or are tied to something else, boss creatures (including ones other mods mark as bosses), and creatures their mod makes attack colonists on sight, are left out of the pool by default with a reason shown in the options. The player can still tick them on.
 - **An animal exactly on a range boundary** goes into the higher tier.
 - **Animals whose market value is above the Platinum minimum** (very expensive modded creatures) are Platinum; there is no upper cap.
 - **No free cell anywhere near the machine** (it is walled in completely): the draw doesn't start, nothing is spent, and the colonist reports they can't reach or use the machine, like a blocked workbench.

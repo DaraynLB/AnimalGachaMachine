@@ -197,7 +197,45 @@ namespace AnimalGachaMachine
                 return "AGM_Special_Boss";
             }
 
-            return race.defName == QuestOnlyAnimal ? "AGM_Special_QuestOnly" : null;
+            if (race.defName == QuestOnlyAnimal)
+            {
+                return "AGM_Special_QuestOnly";
+            }
+
+            return AttacksOnSight(race) ? "AGM_Special_Attacks" : null;
+        }
+
+        /// <summary>
+        /// Whether another mod's comp makes the creature attack on sight: at any distance
+        /// ("always hostile") or at short range. Read by field name, like the boss settings.
+        /// </summary>
+        private static bool AttacksOnSight(ThingDef race)
+        {
+            if (race.comps == null)
+            {
+                return false;
+            }
+
+            foreach (CompProperties comp in race.comps)
+            {
+                if (comp == null)
+                {
+                    continue;
+                }
+
+                if (Setting(comp, "alwaysHostile") is true)
+                {
+                    return true;
+                }
+
+                object range = Setting(comp, "aggroRangeCells");
+                if ((range is int cells && cells > 0) || (range is float distance && distance > 0f))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -220,7 +258,7 @@ namespace AnimalGachaMachine
 
                 foreach (string name in BossSettings)
                 {
-                    if (IsOn(extension, name))
+                    if (Setting(extension, name) is true)
                     {
                         return true;
                     }
@@ -230,18 +268,19 @@ namespace AnimalGachaMachine
             return false;
         }
 
-        private static bool IsOn(DefModExtension extension, string name)
+        /// <summary>The value of another mod's field, or null if it has none by that name.</summary>
+        private static object Setting(object owner, string name)
         {
             try
             {
-                FieldInfo field = extension.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                return field != null && field.FieldType == typeof(bool) && (bool)field.GetValue(extension);
+                FieldInfo field = owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                return field?.GetValue(owner);
             }
             catch (Exception)
             {
                 // Another mod's type that can't be read (say, a field of a type that isn't loaded)
-                // is not a boss setting, and must not stop the pool from being built.
-                return false;
+                // is not a setting we know, and must not stop the pool from being built.
+                return null;
             }
         }
     }

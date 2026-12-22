@@ -172,7 +172,74 @@ namespace AnimalGachaMachine.Steps
                 CheckNames(ctx, special.Where(e => e.specialReasonKey == null || !e.specialReasonKey.CanTranslate()), "without a reason");
                 CheckNames(ctx, special.Where(e => !e.race.race.Dryad && IsBoss(e) && e.specialReasonKey != "AGM_Special_Boss"),
                     "a boss with another reason");
+                CheckNames(ctx, special.Where(e => !e.race.race.Dryad && !IsBoss(e) && e.race.defName != QuestOnlyAnimal && !HasAttackReason(e)),
+                    "an attacker without the attack-on-sight reason");
             });
+        }
+
+        // ====================================================================================
+        // Attack on sight (question 16)
+        // ====================================================================================
+
+        [Then("a fake creature comp with always hostile {word} and attack range {int} on the race of {string} leaves it out for attacking on sight, and ticking it on includes it")]
+        public Task FakeAttacker(PickleContext ctx, string hostile, int range, string animal)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(hostile == "true" || hostile == "false", $"expected \"true\" or \"false\", not \"{hostile}\"");
+                var comp = new FakeAttackProperties { alwaysHostile = hostile == "true", aggroRangeCells = range };
+                WithComp(ctx, animal, comp, race =>
+                {
+                    PoolEntry entry = AnimalPool.EntryFor(race);
+                    CheckLeftOutAsAttacker(ctx, entry);
+                    Settings.SetIncluded(entry, true);
+                    AnimalGachaMachineMod.ApplySettings();
+                    entry = AnimalPool.EntryFor(race);
+                    ctx.Assert(entry.included && AnimalPool.Included(entry.tier).Contains(entry), $"{animal} is still left out after ticking it on");
+                });
+            });
+        }
+
+        [Then("a fake creature comp with always hostile false and attack range 0 on the race of {string} leaves it included")]
+        public Task FakeCalmComp(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithComp(ctx, animal, new FakeAttackProperties(),
+                race => CheckIncludedWithoutReason(ctx, AnimalPool.EntryFor(race))));
+        }
+
+        [Then("a fake creature comp with attack settings that are text, not numbers or true or false, on the race of {string} leaves it included")]
+        public Task FakeTextComp(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithComp(ctx, animal, new FakeTextAttackProperties(),
+                race => CheckIncludedWithoutReason(ctx, AnimalPool.EntryFor(race))));
+        }
+
+        [Then("a fake creature comp that attacks on sight on the race of {string} is ticked on by Include All for the source {string}")]
+        public Task FakeAttackerIncludeAll(PickleContext ctx, string animal, string source)
+        {
+            return OnMain(() => WithComp(ctx, animal, new FakeAttackProperties { alwaysHostile = true }, race =>
+            {
+                CheckLeftOutAsAttacker(ctx, AnimalPool.EntryFor(race));
+                ctx.Require(Source(ctx, source).Any(e => e.race == race), $"{animal} does not come from \"{source}\"");
+                Settings.SetSourceIncluded(source, true);
+                AnimalGachaMachineMod.ApplySettings();
+                PoolEntry entry = AnimalPool.EntryFor(race);
+                ctx.Assert(entry.included && AnimalPool.Included(entry.tier).Contains(entry), $"{animal} is still left out after Include All");
+            }));
+        }
+
+        [Then("a fake boss setting and a fake creature comp that attacks on sight on the race of {string} leave it out as a boss creature")]
+        public Task FakeAttackingBoss(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithExtension(ctx, animal, false, new FakeBossExtension { boss = true },
+                _ => WithComp(ctx, animal, new FakeAttackProperties { alwaysHostile = true },
+                    race => CheckLeftOutAsBoss(ctx, AnimalPool.EntryFor(race)), requireIncluded: false)));
+        }
+
+        [Then("{string} is left out for attacking on sight")]
+        public Task LeftOutAsAttacker(PickleContext ctx, string animal)
+        {
+            return OnMain(() => CheckLeftOutAsAttacker(ctx, Entry(ctx, animal)));
         }
 
         // ====================================================================================
@@ -344,7 +411,71 @@ namespace AnimalGachaMachine.Steps
 
         /// <summary>The rules of research R8, worked out here rather than read from the reason.</summary>
         private static bool IsSpecialCase(PoolEntry entry) =>
-            entry.race.race.Dryad || IsBoss(entry) || entry.race.defName == QuestOnlyAnimal;
+            entry.race.race.Dryad || IsBoss(entry) || entry.race.defName == QuestOnlyAnimal || AttacksOnSight(entry);
+
+        private static bool AttacksOnSight(PoolEntry entry) =>
+            entry.race.comps != null && entry.race.comps.Any(c => c != null
+                && (ValueOf(c, "alwaysHostile") is true
+                    || ValueOf(c, "aggroRangeCells") is int cells && cells > 0
+                    || ValueOf(c, "aggroRangeCells") is float distance && distance > 0f));
+
+        private static object ValueOf(object owner, string name)
+        {
+            try
+            {
+                var field = AccessTools.Field(owner.GetType(), name);
+                return field == null || field.IsStatic ? null : field.GetValue(owner);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static bool HasAttackReason(PoolEntry entry) =>
+            entry.specialReasonKey != null
+            && entry.specialReasonKey.CanTranslate()
+            && entry.specialReasonKey != "AGM_Special_Boss"
+            && entry.specialReasonKey != "AGM_Special_Dryad"
+            && entry.specialReasonKey != "AGM_Special_QuestOnly";
+
+        private static void CheckLeftOutAsAttacker(PickleContext ctx, PoolEntry entry)
+        {
+            string name = entry.race.defName;
+            ctx.Assert(!entry.included && !AnimalPool.Included(entry.tier).Contains(entry), $"{name} is included");
+            ctx.Assert(HasAttackReason(entry), $"{name} shows \"{Reason(entry)}\", not an attack-on-sight reason");
+        }
+
+        /// <summary>As <see cref="WithExtension"/>, with a comp on the animal's race.</summary>
+        private static void WithComp(PickleContext ctx, string animal, CompProperties comp, Action<ThingDef> check, bool requireIncluded = true)
+        {
+            PoolEntry entry = Entry(ctx, animal);
+            ctx.Require(!requireIncluded || entry.included && entry.specialReasonKey == null, $"{animal} is already left out or a special case");
+            ThingDef race = entry.race;
+            bool hadNoList = race.comps == null;
+            try
+            {
+                if (hadNoList)
+                {
+                    race.comps = new List<CompProperties>();
+                }
+
+                race.comps.Add(comp);
+                AnimalGachaMachineMod.ApplySettings();
+                check(race);
+            }
+            finally
+            {
+                race.comps?.Remove(comp);
+                if (hadNoList)
+                {
+                    race.comps = null;
+                }
+
+                Settings.ResetToDefaults();
+                AnimalGachaMachineMod.ApplySettings();
+            }
+        }
 
         private static bool IsBoss(PoolEntry entry) =>
             entry.kind.isBoss
@@ -467,6 +598,20 @@ namespace AnimalGachaMachine.Steps
         public bool boss;
         public bool isBoss;
         public bool worldBoss;
+    }
+
+    /// <summary>Stands in for another mod's attack-on-sight comp.</summary>
+    public class FakeAttackProperties : CompProperties
+    {
+        public bool alwaysHostile;
+        public int aggroRangeCells;
+    }
+
+    /// <summary>Attack settings that are not true or false or a number.</summary>
+    public class FakeTextAttackProperties : CompProperties
+    {
+        public string alwaysHostile = "true";
+        public string aggroRangeCells = "2";
     }
 
     /// <summary>A setting with a boss name that is not true or false.</summary>

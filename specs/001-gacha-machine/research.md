@@ -160,21 +160,18 @@ yet; points marked **Verify** need a check in the first build phase that touches
   through an event, but are otherwise an ordinary tameable animal.
 - A dryad that's ticked on has no market value, so it lands in Bronze.
 
-**Open (2026-12-21, question 16): creatures that attack on sight.**
+**Creatures that attack on sight (question 16, answered 2026-12-21: off by default).**
+The "On by default" option below was not taken. Short-range attackers count as attacking on sight
+too, and a creature that is also a boss keeps the boss reason.
 
 - Some creature mods give their creatures a comp that starts a manhunter state as soon as a person or
   colony animal is in sight. A drawn creature is wild, so the colonist at the lever can set it off,
   which breaks FR-010. Tamed ones may be exempt.
 - Such a comp can have an `alwaysHostile` setting, but a creature with it off can still attack at
   short range (`aggroRangeCells`).
-- We can't make them calm without patching another mod's behaviour, so the choice is the default:
-  - **Off by default**: a new special case with its own reason text, found by a true `alwaysHostile`
-    field on any of the race's comp properties, read by field name like the boss setting. Short-range
-    attackers need a decision with it: `alwaysHostile` alone leaves them in. Include All for the mod
-    ticks all of them on.
-  - **On by default**: no code change to the pool; a warning in the options and the playtest
-    instructions, FR-010 and SC-003 reworded, and US1-3 and US1-10 run against a controlled pool
-    (qa-analyst).
+- We can't make them calm without patching another mod's behaviour, so they are a special case with
+  their own reason text, found by reading the comp properties' fields by name, like the boss setting.
+  Include All for the mod ticks them on.
 
 ## R9. Making the animal
 
