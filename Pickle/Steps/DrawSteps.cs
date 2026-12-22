@@ -722,7 +722,7 @@ namespace AnimalGachaMachine.Steps
             return total;
         }
 
-        private static void CheckUsedUp(PickleContext ctx, int expected)
+        internal static void CheckUsedUp(PickleContext ctx, int expected)
         {
             int? noted = TestState.For(ctx).notedSilver;
             ctx.Require(noted.HasValue, "the silver on the map was not noted");

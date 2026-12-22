@@ -31,6 +31,7 @@
   <AGM_Tab_Animals>Animals</AGM_Tab_Animals>
   <AGM_Option_Price>Price (silver)</AGM_Option_Price>
   <AGM_Option_Start>Market value from</AGM_Option_Start>
+  <AGM_Option_PlatinumNote>With the default settings, the thrumbo is the only animal from the game itself in Platinum. You can move other animals there by lowering the market value Platinum starts from.</AGM_Option_PlatinumNote>
   <AGM_Option_Included>Animals included: {0}</AGM_Option_Included>
   <AGM_Option_BogoChance>Second animal chance</AGM_Option_BogoChance>
   <AGM_Option_TokenChance>Golden token chance</AGM_Option_TokenChance>

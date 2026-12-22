@@ -88,6 +88,34 @@ namespace AnimalGachaMachine
             set => tokenChance = ClampChance(value, GachaDefaults.TokenChance);
         }
 
+        // The pool shows these changes once it is rebuilt (AnimalGachaMachineMod.ApplySettings).
+
+        /// <summary>Puts an animal in a tier by hand. It stays there whatever the ranges are.</summary>
+        public void MoveToTier(PoolEntry animal, GachaTier tier)
+        {
+            tierMoves[animal.race.defName] = tier;
+        }
+
+        /// <summary>Lets the market value decide the animal's tier again.</summary>
+        public void MoveToAuto(PoolEntry animal)
+        {
+            tierMoves.Remove(animal.race.defName);
+        }
+
+        /// <summary>Only a choice that differs from the animal's default is kept.</summary>
+        public void SetIncluded(PoolEntry animal, bool included)
+        {
+            bool byDefault = animal.specialReasonKey == null;
+            if (included == byDefault)
+            {
+                includeOverrides.Remove(animal.race.defName);
+            }
+            else
+            {
+                includeOverrides[animal.race.defName] = included;
+            }
+        }
+
         public void ResetToDefaults()
         {
             prices = (int[])GachaDefaults.Prices.Clone();
