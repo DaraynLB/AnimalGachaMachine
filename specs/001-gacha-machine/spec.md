@@ -23,7 +23,7 @@ Answered by the customer (questions 10-14 in questions.md, answers.md 2026-12-21
 - Q10: Default tier ranges and prices? → A: Accepted as proposed: Bronze under 150 market value, 75 silver a draw; Silver 150 to under 300, 200; Gold 300 to under 1,000, 450; Platinum 1,000 and up, 1,500. All adjustable in the mod options.
 - Q11: Special-case animals (dryads, story-event-only creatures) left out by default? → A: Yes, left out by default with a note in the options, and she can tick them on. Ordinary insects stay in.
 - Q12: Machine look: the game's smashed ruin, or a cleaned-up working vending machine? → A: The cleaned-up, working vending machine in the game's style, new art by our artist.
-- Q13: Build cost metal: steel? → A: No: 500 of any metal, because with overhaul mods that change metals, steel can come late and another metal is the usual one.
+- Q13: Build cost metal: steel? → A: No: 500 of any metal, since not every game has steel early.
 - Q14: Then a fixed stone (granite blocks)? → A: No: any stone blocks too, since not every map has granite. Resolved by the stone drop-down above.
 
 Scenario review (the customer, 2026-12-21): **approved as written**, nothing missing and no scenario changed.

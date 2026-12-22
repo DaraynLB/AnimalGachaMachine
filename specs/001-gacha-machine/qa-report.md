@@ -60,6 +60,7 @@ the sparkle fleck are checked in the US1 file, the token and token recipes in th
 | FR-028, SC-001 | loads-cleanly (with the test mod list); manual M7 |
 | FR-029 | us4 "Edge - options naming..." |
 | FR-030 | us1 "FR-030"; edge "another stone"; us2 "US2-8"; manual M8 |
+| FR-031 | manual M4 |
 | SC-009 | manual M9 (no automated test) |
 
 | Edge case | Scenario |

@@ -41,7 +41,7 @@ move other animals there on the Animals tab."
 **Animals**: source drop-down ("All sources", Base game, DLCs, mods), Include All and Exclude All
 for the chosen source, a name search, and a scrolling list. Each row: tick box, icon, name, market
 value, tier button (Auto or one of the four), a mark if moved by hand, and the reason if it's a
-special case. With "All sources" chosen, Include All and Exclude All are disabled. Include All also
+special case and it isn't ticked on. With "All sources" chosen, Include All and Exclude All are disabled. Include All also
 ticks that source's special cases, because the player asked for all of them.
 
 Changes apply when the window closes.
