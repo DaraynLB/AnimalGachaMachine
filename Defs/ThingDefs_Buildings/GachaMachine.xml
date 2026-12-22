@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <DesignatorDropdownGroupDef>
+    <defName>AGM_GachaMachineStones</defName>
+  </DesignatorDropdownGroupDef>
+
+  <!-- The granite kind. Patches/StoneVariants.xml adds one child of this def for every other stone
+       block type; its label and BlocksGranite cost line are what the variants are copied from. -->
+  <ThingDef ParentName="BuildingBase" Name="AGM_GachaMachine">
+    <defName>AGM_GachaMachine</defName>
+    <label>gacha machine (granite blocks)</label>
+    <description>A magic vending machine that dispenses a random animal. Pick a tier, pay its price in silver and pull the lever: an animal from that tier poofs into existence next to the machine. Now and then a draw gets lucky.</description>
+    <thingClass>AnimalGachaMachine.Building_GachaMachine</thingClass>
+    <graphicData>
+      <texPath>AnimalGachaMachine/GachaMachine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <!-- Taller than its cell: the machine stands on the cell's front edge and overlaps the cell behind. -->
+      <drawSize>(1.4,1.4)</drawSize>
+      <drawOffset>(0,0,0.17)</drawOffset>
+    </graphicData>
+    <!-- The game scales the build button icon up by drawSize; this keeps it inside the button. -->
+    <uiIconScale>0.72</uiIconScale>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <!-- Impassable without giving full cover, like other small machines. -->
+    <disableImpassableShotOverConfigError>true</disableImpassableShotOverConfigError>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <useHitPoints>true</useHitPoints>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <designationCategory>Misc</designationCategory>
+    <designatorDropdown>AGM_GachaMachineStones</designatorDropdown>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>500</costStuffCount>
+    <costList>
+      <BlocksGranite>500</BlocksGranite>
+      <WoodLog>500</WoodLog>
+      <Silver>500</Silver>
+    </costList>
+    <inspectorTabs>
+      <li>AnimalGachaMachine.ITab_GachaDraws</li>
+    </inspectorTabs>
+    <recipes>
+      <li>AGM_Draw_Bronze</li>
+      <li>AGM_Draw_Silver</li>
+      <li>AGM_Draw_Gold</li>
+      <li>AGM_Draw_Platinum</li>
+      <li>AGM_TokenDraw_Bronze</li>
+      <li>AGM_TokenDraw_Silver</li>
+      <li>AGM_TokenDraw_Gold</li>
+      <li>AGM_TokenDraw_Platinum</li>
+    </recipes>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Flammability>0.5</Flammability>
+    </statBases>
+  </ThingDef>
+
+</Defs>

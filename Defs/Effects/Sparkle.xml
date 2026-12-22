@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>AGM_Sparkle</defName>
+    <graphicData>
+      <texPath>AnimalGachaMachine/Sparkle</texPath>
+      <shaderType>MoteGlow</shaderType>
+    </graphicData>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.05</fadeInTime>
+    <solidTime>0.6</solidTime>
+    <fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+
+</Defs>

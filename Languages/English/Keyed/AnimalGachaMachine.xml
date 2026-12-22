@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Build menu. {0} in the variant label is the stone block type. -->
+  <AGM_BuildMenuEntry>gacha machine</AGM_BuildMenuEntry>
+  <AGM_VariantLabel>gacha machine ({0})</AGM_VariantLabel>
+
+  <!-- Tier names -->
+  <AGM_Tier_Bronze>Bronze</AGM_Tier_Bronze>
+  <AGM_Tier_Silver>Silver</AGM_Tier_Silver>
+  <AGM_Tier_Gold>Gold</AGM_Tier_Gold>
+  <AGM_Tier_Platinum>Platinum</AGM_Tier_Platinum>
+
+  <!-- Orders tab. {0} is the tier, {1} the price. -->
+  <AGM_Order_Silver>{0} tier draw ({1} silver)</AGM_Order_Silver>
+  <AGM_Order_Token>{0} tier draw (golden token)</AGM_Order_Token>
+  <AGM_EmptyTier>no animals in this tier: check the mod options</AGM_EmptyTier>
+
+  <!-- Results. {0} and {1} are animals, {2} or the last one is the tier. -->
+  <AGM_Message_Draw>{0} came out of the gacha machine ({1} tier).</AGM_Message_Draw>
+  <AGM_Letter_SecondLabel>Lucky draw!</AGM_Letter_SecondLabel>
+  <AGM_Letter_SecondText>Buy one, get one free! The gacha machine gave you {0} and {1} ({2} tier).</AGM_Letter_SecondText>
+  <AGM_Letter_TokenLabel>Golden token!</AGM_Letter_TokenLabel>
+  <AGM_Letter_TokenText>The gacha machine gave you {0} ({1} tier) and a golden token. Use it at the machine for a free draw from any tier.</AGM_Letter_TokenText>
+  <AGM_Letter_JackpotLabel>Jackpot!</AGM_Letter_JackpotLabel>
+  <AGM_Letter_JackpotText>The gacha machine gave you {0} and {1} ({2} tier), and a golden token. Use it at the machine for a free draw from any tier.</AGM_Letter_JackpotText>
+  <AGM_Message_Jammed>The gacha machine jammed. The payment was returned.</AGM_Message_Jammed>
+
+  <!-- Mod options -->
+  <AGM_Tab_Tiers>Tiers and chances</AGM_Tab_Tiers>
+  <AGM_Tab_Animals>Animals</AGM_Tab_Animals>
+  <AGM_Option_Price>Price (silver)</AGM_Option_Price>
+  <AGM_Option_Start>Market value from</AGM_Option_Start>
+  <AGM_Option_PlatinumNote>With the default settings, the thrumbo is the only animal from the game itself in Platinum. You can move other animals there on the Animals tab.</AGM_Option_PlatinumNote>
+  <AGM_Option_Included>Animals included: {0}</AGM_Option_Included>
+  <AGM_Option_BogoChance>Second animal chance</AGM_Option_BogoChance>
+  <AGM_Option_TokenChance>Golden token chance</AGM_Option_TokenChance>
+  <AGM_Option_Reset>Reset to defaults</AGM_Option_Reset>
+  <AGM_Option_ResetConfirm>Put every gacha machine option back to its default? This also forgets moved and excluded animals.</AGM_Option_ResetConfirm>
+  <AGM_Option_Source>Source</AGM_Option_Source>
+  <AGM_Option_AllSources>All sources</AGM_Option_AllSources>
+  <AGM_Option_IncludeAll>Include All</AGM_Option_IncludeAll>
+  <AGM_Option_ExcludeAll>Exclude All</AGM_Option_ExcludeAll>
+  <AGM_Option_Search>Search by name</AGM_Option_Search>
+  <AGM_Option_BaseGame>Base game</AGM_Option_BaseGame>
+  <AGM_Option_Auto>Auto</AGM_Option_Auto>
+  <!-- The tier button of an animal not moved by hand; {0} is the tier its value gives. -->
+  <AGM_Option_AutoTier>Auto ({0})</AGM_Option_AutoTier>
+  <AGM_Option_Moved>moved by hand</AGM_Option_Moved>
+  <AGM_UnknownSource>Unknown source</AGM_UnknownSource>
+
+  <!-- Why an animal is left out unless ticked -->
+  <AGM_Special_Dryad>left out: bound to a gauranlen tree</AGM_Special_Dryad>
+  <AGM_Special_Boss>left out: a boss creature</AGM_Special_Boss>
+  <AGM_Special_QuestOnly>left out: appears only in its own quest</AGM_Special_QuestOnly>
+  <AGM_Special_Attacks>left out: attacks colonists on sight</AGM_Special_Attacks>
+
+</LanguageData>

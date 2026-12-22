@@ -28,7 +28,9 @@ A magic vending machine that dispenses a random animal. You pick a tier (Bronze,
 | RimWorld version | 1.7 only (studio policy) |
 | Hard dependency | Harmony (the 1.7 version) |
 | Soft dependency | None planned. Modded animals are supported as a core feature (section 7). |
-| DLC dependency | None required. DLC animals join the pool when the DLC is active. _Open: whether the vending machine look we want to reuse needs a DLC (section 9)._ |
+| DLC dependency | None required. DLC animals join the pool when the DLC is active. |
+
+_Technical note, 2026-12-21:_ the vending machine look needs no DLC: the ancient vending machine is a base game object. The machine has new art of our own, a cleaned-up, working version of it (the customer's choice; see the v1 spec), so the question about it in section 9 is settled. The mod targets `net10.0` and Harmony 3.0, and adds no Harmony patches in v1.
 
 ## 5. Core Mechanic
 

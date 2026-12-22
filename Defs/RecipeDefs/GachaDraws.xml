@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Labels and ingredient counts are only defaults; the mod options replace them at startup. -->
+  <RecipeDef Name="AGM_DrawBase" Abstract="True">
+    <jobString>Pulling the gacha lever.</jobString>
+    <workAmount>120</workAmount>
+    <workerClass>AnimalGachaMachine.RecipeWorker_GachaDraw</workerClass>
+    <ingredientValueGetterClass>AnimalGachaMachine.IngredientValueGetter_PerItem</ingredientValueGetterClass>
+  </RecipeDef>
+
+  <RecipeDef Name="AGM_SilverDrawBase" ParentName="AGM_DrawBase" Abstract="True">
+    <uiIconThing>Silver</uiIconThing>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Silver</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_SilverDrawBase">
+    <defName>AGM_Draw_Bronze</defName>
+    <label>Bronze tier draw (75 silver)</label>
+    <description>Pay silver and pull the lever for a random wild animal from the Bronze tier.</description>
+    <displayPriority>0</displayPriority>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+          </thingDefs>
+        </filter>
+        <count>75</count>
+      </li>
+    </ingredients>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Bronze</tier>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_SilverDrawBase">
+    <defName>AGM_Draw_Silver</defName>
+    <label>Silver tier draw (200 silver)</label>
+    <description>Pay silver and pull the lever for a random wild animal from the Silver tier.</description>
+    <displayPriority>1</displayPriority>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+          </thingDefs>
+        </filter>
+        <count>200</count>
+      </li>
+    </ingredients>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Silver</tier>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_SilverDrawBase">
+    <defName>AGM_Draw_Gold</defName>
+    <label>Gold tier draw (450 silver)</label>
+    <description>Pay silver and pull the lever for a random wild animal from the Gold tier.</description>
+    <displayPriority>2</displayPriority>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+          </thingDefs>
+        </filter>
+        <count>450</count>
+      </li>
+    </ingredients>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Gold</tier>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_SilverDrawBase">
+    <defName>AGM_Draw_Platinum</defName>
+    <label>Platinum tier draw (1500 silver)</label>
+    <description>Pay silver and pull the lever for a random wild animal from the Platinum tier.</description>
+    <displayPriority>3</displayPriority>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+          </thingDefs>
+        </filter>
+        <count>1500</count>
+      </li>
+    </ingredients>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Platinum</tier>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <!-- Golden token draws: one token, listed after the silver draws. -->
+  <RecipeDef Name="AGM_TokenDrawBase" ParentName="AGM_DrawBase" Abstract="True">
+    <description>Put a golden token in the machine and pull the lever for a free random wild animal from this tier.</description>
+    <uiIconThing>AGM_GoldenToken</uiIconThing>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>AGM_GoldenToken</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>AGM_GoldenToken</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_TokenDrawBase">
+    <defName>AGM_TokenDraw_Bronze</defName>
+    <label>Bronze tier draw (golden token)</label>
+    <displayPriority>4</displayPriority>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Bronze</tier>
+        <usesToken>true</usesToken>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_TokenDrawBase">
+    <defName>AGM_TokenDraw_Silver</defName>
+    <label>Silver tier draw (golden token)</label>
+    <displayPriority>5</displayPriority>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Silver</tier>
+        <usesToken>true</usesToken>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_TokenDrawBase">
+    <defName>AGM_TokenDraw_Gold</defName>
+    <label>Gold tier draw (golden token)</label>
+    <displayPriority>6</displayPriority>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Gold</tier>
+        <usesToken>true</usesToken>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+  <RecipeDef ParentName="AGM_TokenDrawBase">
+    <defName>AGM_TokenDraw_Platinum</defName>
+    <label>Platinum tier draw (golden token)</label>
+    <displayPriority>7</displayPriority>
+    <modExtensions>
+      <li Class="AnimalGachaMachine.GachaDrawExtension">
+        <tier>Platinum</tier>
+        <usesToken>true</usesToken>
+      </li>
+    </modExtensions>
+  </RecipeDef>
+
+</Defs>
