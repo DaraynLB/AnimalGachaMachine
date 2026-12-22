@@ -57,7 +57,7 @@ the sparkle fleck are checked in the US1 file, the token and token recipes in th
 | US4-7 | us4 "US4-7" |
 | FR-002 | looks; manual M6 |
 | FR-027, SC-008 | manual M4 (no automated test) |
-| FR-028, SC-001 | loads-cleanly (with the studio's mod list); manual M7 |
+| FR-028, SC-001 | loads-cleanly (with the test mod list); manual M7 |
 | FR-029 | us4 "Edge - options naming..." |
 | FR-030 | us1 "FR-030"; edge "another stone"; us2 "US2-8"; manual M8 |
 | SC-009 | manual M9 (no automated test) |
@@ -270,7 +270,7 @@ Add `Pickle/Fixtures/` to `.gitignore`.
 | `a fake mod extension with {string} true on the {word} of {string} leaves it out as a boss creature, and ticking it on includes it` | C1. `{word}` is `race` or `kind` (the pool entry's kind). Require first: the animal is included and has no reason. In one `OnMain`, with try/finally: add a test `DefModExtension` (public bool fields `boss`, `isBoss`, `worldBoss`; only the named one true) to that def's `modExtensions`, `ApplySettings()`; assert not included, not in `Included(tier)`, reason translates to "left out: a boss creature"; `SetIncluded(entry, true)`, apply, assert included and in `Included(tier)`. Finally: remove the extension (restore a null list if it was null), remove the animal's `IncludeOverrides` entry, apply. Refetch the entry after each apply. |
 | `a fake mod extension with every boss setting false on the race of {string} leaves it included` | As above with all three false: included, in `Included(tier)`, no reason. Same try/finally. |
 | `a fake mod extension with a {string} setting that is text, not true or false, on the race of {string} leaves it included` | A second test extension with `public string boss = "true"`. Included, no reason, no error. Same try/finally. |
-| `{string} is left out as a boss creature` | C1, used by the investigation harness. Require a pool entry for the race defName (say so if the name is missing or is only a PawnKindDef). Assert not included, not in `Included(tier)`, reason translates to "left out: a boss creature". |
+| `{string} is left out as a boss creature` | C1, for checks against a real creature mod's bosses. Require a pool entry for the race defName (say so if the name is missing or is only a PawnKindDef). Assert not included, not in `Included(tier)`, reason translates to "left out: a boss creature". |
 | `every animal in the {string} tier is excluded` | |
 | `neither {string} draw can be ordered, saying {string}` / `both {string} draws can be ordered` | From the data the tab draws with: silver and token entries of that tier disabled with that reason / enabled. In a phase-6 run both kinds exist. |
 | `every {string} order at the machine shows the reason {string}` | Each such bill has `ShouldDoNow()` false and `StatusString` containing the reason. Require at least one. |
@@ -319,7 +319,7 @@ Close windows and menus a look step opened before the next scenario.
 1. **M1** Architect, Misc, gacha machine: pick marble, then a metal other than steel. Both show in the cost, and the finished machine isn't coloured by the metal.
 2. **M2** Watch a normal draw and a lucky one. The lucky one is clearly bigger and has a sound.
 3. **M3** Turn on an animal mod: its animals are listed in the options under its name and can come out.
-4. **M4** Open the options. Each tier shows price and range, chances show 10% and 1%, each animal shows its tier. The list scrolls and filters smoothly with 300+ animals. Include All and Exclude All are greyed for "All sources". Reset asks first. Tick a special-case animal on and draw it. Changes are still there after restarting the game.
+4. **M4** Open the options. Each tier shows price and range, chances show 10% and 1%, each animal shows its tier. The list scrolls and filters smoothly with 300+ animals. Include All and Exclude All are greyed for "All sources". Reset asks first. Tick a special-case animal on and draw it. Changes are still there after restarting the game. On "Tiers and chances", the small note about Platinum (only the thrumbo from the game itself) is shown under the Platinum row (FR-031).
 5. **M5** Build a machine from a modded stone, order a draw, save, turn that mod off, load. The machine is there, now granite, with its order.
 6. **M6** The machine looks like a clean, working vending machine that fits the game.
 7. **M7** Start with only the base game and Harmony, then with all DLCs: no red or yellow lines from the mod.

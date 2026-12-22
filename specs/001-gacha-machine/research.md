@@ -150,7 +150,7 @@ yet; points marked **Verify** need a check in the first build phase that touches
   | `race.Dryad` | Ideology's 8 dryads, modded dryads | bound to a gauranlen tree |
   | `PawnKindDef.isBoss` | Odyssey's hive queen, modded bosses | a boss creature |
   | A mod extension on the race or its kind with a true `boss`, `isBoss` or `worldBoss` setting, read by field name | ISEKAI Monster Addon's 15 bosses (`Hito.IsekaiMonsterAddon.MonsterRules`), other mods that mark bosses this way | a boss creature |
-  | defName in the named boss list: `IsekaiGrandBeast_Midhir`, `IsekaiGrandBeast_WhaleOfTheMist`, `IsekaiGrandBeast_Corcera`, `IsekaiArchangel_Common`, `IsekaiValkyrie_Common`, `IsekaiGoblin_King`, `IsekaiKobold_Queen` | Isekai Creatures' bosses, which carry no marker (C1, 2026-12-21). `IsekaiGrandBeast_Midhir_Minion` stays in | a boss creature |
+  | defName in the named boss list: `IsekaiGrandBeast_Midhir`, `IsekaiGrandBeast_WhaleOfTheMist`, `IsekaiGrandBeast_Corcera`, `IsekaiArchangel_Common`, `IsekaiValkyrie_Common`, `IsekaiGoblin_King`, `IsekaiKobold_Queen` | Isekai Creatures' bosses, which carry no marker. `IsekaiGrandBeast_Midhir_Minion` stays in | a boss creature |
   | defName `AlphaThrumbo` | Odyssey's alpha thrumbo | appears only in its own quest |
 
 - `AlphaThrumbo` and the named boss list are the only names in the code, as constitution IV allows
@@ -160,21 +160,18 @@ yet; points marked **Verify** need a check in the first build phase that touches
   through an event, but are otherwise an ordinary tameable animal.
 - A dryad that's ticked on has no market value, so it lands in Bronze.
 
-**Open (2026-12-21, customer question 16): creatures that attack on sight.** Read from the two mods'
-files and seen in the test runs of T049:
+**Open (2026-12-21, question 16): creatures that attack on sight.**
 
-- Isekai Creatures and the ISEKAI Monster Addon give their creatures a comp
-  (`IsekaiCreatures.CompProperties_CreatureAggro`) that starts a manhunter state as soon as a person
-  or colony animal is in sight, 20 cells or more for most. A drawn creature is wild, so the colonist
-  at the lever sets it off, which breaks FR-010. Tamed ones are exempt.
-- It covers all 253 creatures of the Monster Addon and almost all of Isekai Creatures. The exceptions
-  there are the slimes, which have `alwaysHostile` false but `aggroRangeCells` 2: they still attack at
-  2 cells, except the metal slimes, which flee.
+- Some creature mods give their creatures a comp that starts a manhunter state as soon as a person or
+  colony animal is in sight. A drawn creature is wild, so the colonist at the lever can set it off,
+  which breaks FR-010. Tamed ones may be exempt.
+- Such a comp can have an `alwaysHostile` setting, but a creature with it off can still attack at
+  short range (`aggroRangeCells`).
 - We can't make them calm without patching another mod's behaviour, so the choice is the default:
   - **Off by default**: a new special case with its own reason text, found by a true `alwaysHostile`
-    field on any of the race's comp properties, read by field name like the boss setting. The slimes
-    need a decision with it: `alwaysHostile` alone leaves them in. Include All for the mod ticks all
-    of them on.
+    field on any of the race's comp properties, read by field name like the boss setting. Short-range
+    attackers need a decision with it: `alwaysHostile` alone leaves them in. Include All for the mod
+    ticks all of them on.
   - **On by default**: no code change to the pool; a warning in the options and the playtest
     instructions, FR-010 and SC-003 reworded, and US1-3 and US1-10 run against a controlled pool
     (qa-analyst).

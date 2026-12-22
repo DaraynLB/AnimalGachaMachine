@@ -159,7 +159,7 @@ namespace AnimalGachaMachine
                 }
 
                 Pawn pawn = null;
-                string problem = "the game returned no animal";
+                Exception error = null;
                 try
                 {
                     pawn = Generate(entry);
@@ -170,11 +170,17 @@ namespace AnimalGachaMachine
                 }
                 catch (Exception ex)
                 {
-                    problem = ex.Message;
+                    error = ex;
                 }
 
                 if (pawn != null && pawn.Spawned)
                 {
+                    // The animal is there, so the draw stands, but the error isn't swallowed.
+                    if (error != null)
+                    {
+                        Log.WarningOnce($"[Animal Gacha Machine] A {entry.race.defName} appeared, but with an error: {error}", entry.race.shortHash ^ 0x6a6d4);
+                    }
+
                     animal = pawn;
                     return true;
                 }
@@ -185,7 +191,7 @@ namespace AnimalGachaMachine
                 }
 
                 failed.Add(entry);
-                Log.WarningOnce($"[Animal Gacha Machine] Could not make a {entry.race.defName}: {problem}", entry.race.shortHash ^ 0x6a6d3);
+                Log.WarningOnce($"[Animal Gacha Machine] Could not make a {entry.race.defName}: {error?.ToString() ?? "the game returned no animal"}", entry.race.shortHash ^ 0x6a6d3);
             }
 
             return false;

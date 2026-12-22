@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
@@ -177,6 +178,8 @@ namespace AnimalGachaMachine
             bogoChance = ClampChance(bogoChance, GachaDefaults.BogoChance);
             tokenChance = ClampChance(tokenChance, GachaDefaults.TokenChance);
             tierMoves ??= new Dictionary<string, GachaTier>();
+            // A number that is no tier would be read past the end of the pool's lists.
+            tierMoves.RemoveAll(move => !Enum.IsDefined(typeof(GachaTier), move.Value));
             includeOverrides ??= new Dictionary<string, bool>();
         }
 

@@ -14,17 +14,16 @@
 
 Technical points settled by the Lead Developer:
 
-- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: The customer wants both to be any kind (questions 13 and 14, below). Decision: the stuff slot is the metal (Metallic, 500), picked when placing like any stuffed building, so modded metals (for example Medieval Overhaul's iron) work. The stone is picked from a drop-down in the build menu: the mod makes one buildable variant of the machine per stone block type loaded (base game and modded stones), grouped under one Architect entry, each costing 500 of that block plus 500 wood and 500 silver. All variants look and work the same. The plan settles the details (how variants are generated, and whether a finished machine keeps its stone variant). **Owner checkpoint (2026-12-21): approved.** The owner is fine with one variant per stone type, since it's what the customer asked for and no technical issue was found (variants generated as implied defs before def resolution, grouped with the game's existing build-menu drop-down; the only known cost is the removed-stone-mod case in Assumptions).
+- Q: The PRD says "500 stone blocks of any kind" and "500 metal of any kind", but a RimWorld building has only one choose-your-material (stuff) slot. → A: The customer wants both to be any kind (questions 13 and 14, below). Decision: the stuff slot is the metal (Metallic, 500), picked when placing like any stuffed building, so modded metals (for example an overhaul mod's iron) work. The stone is picked from a drop-down in the build menu: the mod makes one buildable variant of the machine per stone block type loaded (base game and modded stones), grouped under one Architect entry, each costing 500 of that block plus 500 wood and 500 silver. All variants look and work the same. The plan settles the details (how variants are generated, and whether a finished machine keeps its stone variant). **Owner checkpoint (2026-12-21): approved.** The owner is fine with one variant per stone type, since it's what the customer asked for and no technical issue was found (variants generated as implied defs before def resolution, grouped with the game's existing build-menu drop-down; the only known cost is the removed-stone-mod case in Assumptions).
 - Q: The "Silver" tier shares its name with the silver currency. → A: The tier keeps her name; bills and messages say "Silver tier" and give prices as "<n> silver", so the two never read the same.
 - Q: Does a second (buy-one-get-one) animal get its own message? → A: No; the lucky-drop letter names both animals.
-- Q: Customer's mod list for compatibility checks. → A: Already on file (from another idea); not asked again.
 
 Answered by the customer (questions 10-14 in questions.md, answers.md 2026-12-21):
 
 - Q10: Default tier ranges and prices? → A: Accepted as proposed: Bronze under 150 market value, 75 silver a draw; Silver 150 to under 300, 200; Gold 300 to under 1,000, 450; Platinum 1,000 and up, 1,500. All adjustable in the mod options.
 - Q11: Special-case animals (dryads, story-event-only creatures) left out by default? → A: Yes, left out by default with a note in the options, and she can tick them on. Ordinary insects stay in.
 - Q12: Machine look: the game's smashed ruin, or a cleaned-up working vending machine? → A: The cleaned-up, working vending machine in the game's style, new art by our artist.
-- Q13: Build cost metal: steel? → A: No: 500 of any metal, because with Medieval Overhaul (and other mods that change metals) steel comes late and iron is the usual metal.
+- Q13: Build cost metal: steel? → A: No: 500 of any metal, because with overhaul mods that change metals, steel can come late and another metal is the usual one.
 - Q14: Then a fixed stone (granite blocks)? → A: No: any stone blocks too, since not every map has granite. Resolved by the stone drop-down above.
 
 Scenario review (the customer, 2026-12-21): **approved as written**, nothing missing and no scenario changed.
@@ -42,11 +41,11 @@ Settled in the plan (2026-12-21, details in research.md):
 
 Answered by the customer during the build (2026-12-21):
 
-- Q15: Platinum holds only the thrumbo without animal mods; keep it? → A: Yes. The approved ranges and prices stay (Platinum 1,000 and up, 1,500 a draw), and the alpha thrumbo stays off by default. She asked for a small note in the mod options that the thrumbo is the only vanilla animal in Platinum, and that the player can move others there (change request C2, FR-030).
+- Q15: Platinum holds only the thrumbo without animal mods; keep it? → A: Yes. The approved ranges and prices stay (Platinum 1,000 and up, 1,500 a draw), and the alpha thrumbo stays off by default. She asked for a small note in the mod options that the thrumbo is the only vanilla animal in Platinum, and that the player can move others there (change request C2, FR-031).
 
 Change request C1 (the customer, 2026-12-21; the owner approved it the same day):
 
-- Anything marked as a boss is off by default, including bosses from creature mods (examples: Isekai Creatures and the ISEKAI Monster Addon). → Special cases also cover a mod's own boss setting and 7 named Isekai Creatures bosses that carry no marker (research.md R8). The player can still tick them on.
+- Anything marked as a boss is off by default, including creature mods with their own bosses. → Special cases also cover a mod's own boss setting and a short list of named bosses that carry no marker (research.md R8). The player can still tick them on.
 
 Settled while the tests were written (2026-12-21):
 
@@ -199,7 +198,7 @@ In the mod options the player picks a source of animals (the base game, a DLC or
 - **FR-024**: A tier with no included animals MUST not be orderable at the machine, with a reason shown, and draws already ordered for it MUST wait without using anything until it has an animal again.
 - **FR-025**: All option changes MUST take effect in the running game without a restart, and MUST be kept between game sessions.
 - **FR-026**: The options MUST have a reset-to-defaults button, and every option MUST have a sensible default.
-- **FR-030**: The options MUST show a small note that, at the default settings, the thrumbo is the only animal from the game itself in the Platinum tier, and that the player can move other animals there (added 2026-12-21, change request C2).
+- **FR-031**: The options MUST show a small note that, at the default settings, the thrumbo is the only animal from the game itself in the Platinum tier, and that the player can move other animals there (added 2026-12-21, change request C2).
 - **FR-027**: The options window MUST stay usable with hundreds of animals (it scrolls, and the player can filter by source).
 
 **Robustness**

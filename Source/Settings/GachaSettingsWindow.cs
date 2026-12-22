@@ -51,6 +51,7 @@ namespace AnimalGachaMachine
 
         // What the animal list shows. A null source means all of them.
         private static string sourceFilter;
+        private static string sourceFilterLabel;
         private static string search = "";
         private static Vector2 scrollPosition;
 
@@ -153,7 +154,7 @@ namespace AnimalGachaMachine
                 y += RowHeight + RowGap;
             }
 
-            // FR-030: always shown, under the Platinum row.
+            // FR-031: always shown, under the Platinum row.
             Text.Font = GameFont.Tiny;
             string note = "AGM_Option_PlatinumNote".Translate();
             float noteHeight = Text.CalcHeight(note, rect.width);
@@ -274,7 +275,8 @@ namespace AnimalGachaMachine
             }
 
             x += MovedWidth + CellGap;
-            if (animal.specialReasonKey != null)
+            // The reason reads "left out: ...", so it goes once the animal is ticked on.
+            if (animal.specialReasonKey != null && !animal.included)
             {
                 Text.Font = GameFont.Tiny;
                 GUI.color = Color.gray;
@@ -306,8 +308,7 @@ namespace AnimalGachaMachine
 
         private static string SourceName()
         {
-            PoolEntry first = AnimalPool.All.FirstOrDefault(e => e.sourceId == sourceFilter);
-            return first != null ? first.sourceLabel : "AGM_Option_AllSources".Translate().ToString();
+            return sourceFilter != null ? sourceFilterLabel : "AGM_Option_AllSources".Translate().ToString();
         }
 
         /// <summary>All sources, then every one that has an animal, in the pool's order.</summary>
@@ -319,7 +320,11 @@ namespace AnimalGachaMachine
             };
             foreach ((string id, string label) in AnimalPool.All.Select(e => (e.sourceId, e.sourceLabel)).Distinct())
             {
-                options.Add(new FloatMenuOption(label, () => sourceFilter = id));
+                options.Add(new FloatMenuOption(label, () =>
+                {
+                    sourceFilter = id;
+                    sourceFilterLabel = label;
+                }));
             }
 
             return options;

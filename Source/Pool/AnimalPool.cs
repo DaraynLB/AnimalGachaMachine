@@ -42,7 +42,7 @@ namespace AnimalGachaMachine
         // This one only makes sense in its own quest.
         private const string QuestOnlyAnimal = "AlphaThrumbo";
 
-        // Bosses of a creature mod that carry no marker to go by (change request C1).
+        // Bosses of a creature mod that carry no marker to go by.
         private static readonly HashSet<string> UnmarkedBosses = new HashSet<string>
         {
             "IsekaiGrandBeast_Midhir",
