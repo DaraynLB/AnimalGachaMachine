@@ -19,6 +19,8 @@
       <drawSize>(1.4,1.4)</drawSize>
       <drawOffset>(0,0,0.17)</drawOffset>
     </graphicData>
+    <!-- The game scales the build button icon up by drawSize; this keeps it inside the button. -->
+    <uiIconScale>0.72</uiIconScale>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <passability>Impassable</passability>
