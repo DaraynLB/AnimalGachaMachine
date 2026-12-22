@@ -545,7 +545,7 @@ namespace AnimalGachaMachine.Steps
 
         /// <summary>Ticks the game one at a time until the condition holds, checked after every tick
         /// so a new animal is seen where it appeared.</summary>
-        private static async Task RunUntil(PickleContext ctx, int ticks, string what, Func<Map, bool> done)
+        internal static async Task RunUntil(PickleContext ctx, int ticks, string what, Func<Map, bool> done)
         {
             int ran = 0;
             bool reached = false;

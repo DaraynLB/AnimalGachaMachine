@@ -15,6 +15,7 @@ namespace AnimalGachaMachine
             StoneVariants.SetLabels();
             StoneVariants.RemoveMetalTint();
             Designator_GachaMachineDropdown.Install();
+            MissingStoneConverter.Register();
 
             AnimalGachaMachineMod.DefsLoaded = true;
             AnimalGachaMachineMod.ApplySettings();

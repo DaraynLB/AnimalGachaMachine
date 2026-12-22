@@ -154,9 +154,9 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T042 Create `Source/Stone/MissingStoneConverter.cs` as in R3 (variant, blueprint, frame and install-blueprint names; null for everything else) and register it from `Source/Startup.cs` by reflection, null-checked, with one warning if the field is gone.
+- [x] T042 Create `Source/Stone/MissingStoneConverter.cs` as in R3 (variant, blueprint, frame and install-blueprint names; null for everything else) and register it from `Source/Startup.cs` by reflection, null-checked, with one warning if the field is gone.
 - [ ] T043 Create `Pickle/Steps/EdgeSteps.cs` with the remaining edge-case steps in qa-report.md, including asking the converter for an unknown variant name. Build, run `gacha-edge.feature` plus `loads-cleanly`, and record the results here.
-- [ ] T044 Create `Pickle/Steps/LookSteps.cs` with the steps `Pickle/Features/looks.feature` needs for the look states in quickstart.md, with the camera zoomed in on the machine. Effects must still be visible when the screenshot is taken.
+- [x] T044 Create `Pickle/Steps/LookSteps.cs` with the steps `Pickle/Features/looks.feature` needs for the look states in quickstart.md, with the camera zoomed in on the machine. Effects must still be visible when the screenshot is taken.
 - [ ] T045 Commit the artist's textures over the placeholders in `Textures/AnimalGachaMachine/` once the customer has approved them. Adjust `drawSize` in `Defs/ThingDefs_Buildings/GachaMachine.xml` if the art needs it (the artist suggests `drawSize` (1.4, 1.4) with `drawOffset` (0, 0, 0.17) for round 1), and run `loads-cleanly`.
 - [x] T046 If the customer's answer to question 15 changes the Platinum numbers: update `Source/GachaDefaults.cs`, the ingredient counts in `Defs/RecipeDefs/GachaDraws.xml`, and the tables in data-model.md and spec.md. If she keeps them, tick this off with a note.
   - **Note (2026-12-21)**: she kept the approved numbers, so nothing changed. The note she asked for in the options is part of T031.

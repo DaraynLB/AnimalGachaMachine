@@ -4,10 +4,17 @@ A magic vending machine that dispenses a random animal. Pick a tier (Bronze, Sil
 
 The full product requirements are in [docs/PRD.md](docs/PRD.md).
 
+## The machine
+
+Build it from Architect, Misc, with no research: 500 wood, 500 silver, 500 stone blocks and 500 metal. You pick the stone, then the metal. It needs no power.
+
+Tier prices, tier value ranges, the lucky drop chances and which animals are in the pool can all be changed in the mod options.
+
 ## Requirements
 
 - RimWorld 1.7
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
+- No DLC needed. DLC animals join the pool when their DLC is active.
 
 ## Credits
 
