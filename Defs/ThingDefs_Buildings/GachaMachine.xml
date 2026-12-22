@@ -15,7 +15,9 @@
     <graphicData>
       <texPath>AnimalGachaMachine/GachaMachine</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,1)</drawSize>
+      <!-- Taller than its cell: the machine stands on the cell's front edge and overlaps the cell behind. -->
+      <drawSize>(1.4,1.4)</drawSize>
+      <drawOffset>(0,0,0.17)</drawOffset>
     </graphicData>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
