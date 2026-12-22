@@ -145,7 +145,8 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 - [x] T038 [US4] In `Source/Settings/GachaSettingsWindow.cs`, add the "Animals" tab from contracts/ui-and-text.md: source drop-down, Include All, Exclude All, name search, and a list that draws only the visible rows (R13, SC-008), each with tick box, icon, name, value, tier button, moved mark and special-case reason.
 - [x] T039 [US4] In `Source/Machine/Bill_GachaDraw.cs`, make `ShouldDoNow` false and `StatusString` give the reason while the tier is empty. In `Source/Machine/ITab_GachaDraws.cs`, grey out both orders of an empty tier with the reason (FR-024, R4).
 - [x] T040 [US4] Create `Pickle/Steps/PoolSteps.cs` with the US4 steps in qa-report.md: sources, include and exclude, 500 picks with `TryPick`, empty tier with a waiting order, special cases left out, an unknown animal name in the options, and the choices kept after a Scribe round trip.
-- [ ] T041 [US4] Build, run the US4 scenarios plus `loads-cleanly`, and record the results here.
+- [x] T041 [US4] Build, run the US4 scenarios plus `loads-cleanly`, and record the results here.
+  - **Results (2026-12-21)**: `gacha-us4-pool` (8) and `loads-cleanly` (4) pass, 13 of 13 (report `2026-12-21_184149`); the 13th is another active mod's scenario that the filter also matches. Not checked: how the Animals tab and the greyed orders look and behave, and scrolling with many animals (manual, and the look check before the playtest).
 
 **Checkpoint**: all four stories work.
 
