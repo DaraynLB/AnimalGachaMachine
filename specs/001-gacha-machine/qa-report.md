@@ -529,7 +529,7 @@ second of a lucky pair and the latest replacement. Record new arrivals before ac
 | `every new animal is stunned` / `no new animal is stunned` / `the new animal is stunned` | `stances.stunner.Stunned`. |
 | `every new animal has {int} ticks of stun left` | Exactly that many, before any tick. |
 | `no new animal has moved` | Still on the cell it was first seen. |
-| `every new animal is in the manhunter state` | `MentalStateDef == Manhunter`. |
+| `every new animal is in the manhunter state` | In any aggro mental state (`InAggroMentalState`): Manhunter, or a mod's own aggressive state in its place. |
 | `a message says the new animal came from the {string} tier stunned` | "... ({TIER} tier), stunned for a moment." |
 | `a warning message says the new animal came from the {string} tier enraged` | "... ({TIER} tier), and it's enraged!", message type the game's small threat. |
 | `the lucky letter says of every new animal that it is stunned` / `... is enraged` | One line per animal: "{ANIMAL} is stunned for a moment." / "Careful: {ANIMAL} is enraged!". Count lines, as two animals may be the same kind. |

@@ -264,14 +264,14 @@ The player is warned once about the machine's surprises, gets a small mood boost
 **After the first playtest (added 2026-12-23)**
 
 - **FR-032**: The first machine finished in a colony MUST show the warning pop-up in contracts/ui-and-text.md, once per colony. It MUST NOT appear when a save is loaded.
-- **FR-033**: The options MUST let the player choose how animals arrive: neutral (default), stunned, a chance of stunned or enraged by tier, or enraged. It applies to every animal the machine gives, and the message or letter MUST say when one is stunned or enraged.
+- **FR-033**: The options MUST let the player choose how animals arrive: neutral (default), stunned, a chance of stunned or enraged by tier, or enraged. It applies to every animal the machine gives, and the message or letter MUST say when one is stunned or enraged. A mod's own aggressive mental state counts as enraged.
 - **FR-034**: A finished draw MUST give the colonist who pulled the lever, and nobody else, the "It's not gambling" memory: +1 mood, up to +10, each lasting one day.
 - **FR-035**: When another mod changes the game's Bills tab, the machine MUST show that version of the tab. Draw orders created by any mod MUST follow the same rules as ours.
 - **FR-036**: The machine's panel MUST show the colony's total pulls and the pulls since the last golden token. Both MUST be saved with the colony.
 - **FR-037**: An animal that disappears without dying within 60 ticks of a draw MUST be replaced as in Story 5, scenarios 10 and 11, with a message naming what the player really has.
 - **FR-038**: The options MUST show a small note that tiers go by a kind's usual value, and the animal you get can be worth more or less.
-- **FR-039**: The Animals tab MUST offer sorting by tier or by source and name, and a filter showing one tier or all of them.
-- **FR-040**: While the arrival option is "a chance of stunned or enraged", the options MUST show eight whole-percent number boxes (enraged and stunned for each tier). Each is 0 to 100, a tier's two MUST NOT add up to more than 100 (the one being set is cut down to fit), and they are saved and reset with the other options.
+- **FR-039**: The Animals tab MUST offer sorting by tier or by source and name, and a filter showing one tier or all of them. Neither choice is saved or reset with the options.
+- **FR-040**: While the arrival option is "a chance of stunned or enraged", the options MUST show eight whole-percent number boxes (enraged and stunned for each tier). Each is 0 to 100, a tier's two MUST NOT add up to more than 100 (the one being set is cut down to fit), and they are saved and reset with the other options. A saved pair over 100% keeps enraged and cuts stunned.
 
 **Robustness**
 

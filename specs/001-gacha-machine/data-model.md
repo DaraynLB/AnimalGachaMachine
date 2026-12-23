@@ -44,6 +44,7 @@ animal chances on 2026-12-23 (C10, C11).
 | `arrivalMode` | ArrivalMode | an unknown value after loading becomes Neutral |
 | `tierMoves` | Dictionary<string, GachaTier> | race defName → tier; only animals moved by hand |
 | `includeOverrides` | Dictionary<string, bool> | race defName → included; only animals that differ from their default |
+| `enragedPercent<Tier>`, `stunnedPercent<Tier>` | int (eight keys) | 0 to 100, at most 100 together per tier; defaults `GachaDefaults.ArrivalChances` |
 
 - Moving an animal back to its sorted tier with "auto" removes its entry. An animal moved by hand
   keeps its entry even if the ranges change so that both agree (FR-019).
