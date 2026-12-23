@@ -32,6 +32,8 @@ A magic vending machine that dispenses a random animal. You pick a tier (Bronze,
 
 _Technical note, 2026-12-21:_ the vending machine look needs no DLC: the ancient vending machine is a base game object. The machine has new art of our own, a cleaned-up, working version of it (the customer's choice; see the v1 spec), so the question about it in section 9 is settled. The mod targets `net10.0` and Harmony 3.0, and adds no Harmony patches in v1.
 
+_Technical note, 2026-12-23:_ the second playtest build adds one Harmony patch, so that orders placed through another mod's version of the Bills tab follow the machine's own rules.
+
 ## 5. Core Mechanic
 
 ### 5.1 Getting the machine
@@ -108,3 +110,14 @@ _Draft for review. Both the prices and the value ranges are defaults that the pl
 
 - 2026-12-18: Idea received and clarified with the customer. All gameplay questions answered (see section 5).
 - 2026-12-18: During sign-off, the customer asked for a mod option to include or exclude animals from the pool, by source (base game, DLC or mod) or one by one. Added to section 5.6.
+- 2026-12-23: Changes from the customer's playtest, agreed for this version:
+  - Creatures with no market value start switched off, and can be switched on in the mod options.
+  - A warning pop-up, once per colony, when the first machine is built.
+  - A mod option for how creatures arrive: neutral (default), stunned, a chance of stunned or enraged, or enraged. With the default, section 3's "no hostile animals from a draw" still holds, apart from creatures that attack by their own nature.
+  - A small mood buff for the colonist who pulls the lever.
+  - A compact bill menu on the machine for players whose mods add one.
+  - A pull counter for the colony.
+  - The buy-one-get-one chance is set per tier: Bronze 10%, Silver 7%, Gold 5%, Platinum 3%. This replaces the single 10% in section 5.5.
+  - New default prices: Bronze 100, Silver 1,000, Gold 2,500, Platinum 4,500.
+- 2026-12-23: Two more changes agreed for this version: sorting the animal list by tier in the mod options, or showing one tier at a time; and changing the stunned and enraged chances for each tier, shown only while that arrival choice is picked.
+- 2026-12-23: **Discount days** (planned for an update after release): now and then, every pull is 10%, 20% or, rarely, 30% off for one day, with a notification and a glowing paw on the machine.

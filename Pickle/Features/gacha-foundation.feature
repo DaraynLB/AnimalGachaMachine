@@ -38,15 +38,16 @@ Feature: Animal Gacha Machine - building it, the defaults and the animal pool
 
   # -------------------------------------------------------------------------------------------
   # Default numbers. These three lines are the only place in the tests that state the default
-  # prices, range starts and chances. If the open question about Platinum changes the defaults,
-  # change them here.
+  # prices, range starts and chances. Prices and second animal chances are the customer's from
+  # after the first playtest (C10, C11).
   # -------------------------------------------------------------------------------------------
-  @us3 @no-fixture
+  @us3 @no-fixture @p8
   Scenario: US3-1 - the default prices, tier ranges and lucky drop chances are the approved ones
     Given the gacha options are at their defaults
-    Then the default price per draw is 75 for Bronze, 200 for Silver, 450 for Gold and 1500 for Platinum
+    Then the default price per draw is 100 for Bronze, 1000 for Silver, 2500 for Gold and 4500 for Platinum
     And by default Silver starts at 150, Gold at 300 and Platinum at 1000
-    And by default the second animal chance is 10% and the golden token chance is 1%
+    And by default the second animal chance is 10% for Bronze, 7% for Silver, 5% for Gold and 3% for Platinum
+    And by default the golden token chance is 1%
 
   # -------------------------------------------------------------------------------------------
   # US1-9, FR-004, FR-006 - the pool is built from whatever is loaded

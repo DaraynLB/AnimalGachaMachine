@@ -78,7 +78,27 @@ Feature: Animal Gacha Machine - changing tiers, prices and chances
     And 1 free draws from the "Bronze" tier give 1 animals each
     Then 1 golden tokens are on the map
 
-  @us3 @master-save
+  # C10: each tier has its own second animal chance, and a draw uses its own tier's.
+  @us3 @master-save @p8
+  Scenario: US3-5 - changing one tier's second animal chance leaves the other tiers' as they were
+    # The Background sets every second animal chance to 0%. Start from the defaults, which differ
+    # by tier, so a change that spilled into another tier would show. Tokens stay off.
+    When I reset the gacha options to defaults
+    And the golden token chance is set to 0%
+    And the "Silver" second animal chance is set to 100%
+    Then the "Bronze" second animal chance is 10%
+    And the "Silver" second animal chance is 100%
+    And the "Gold" second animal chance is 5%
+    And the "Platinum" second animal chance is 3%
+    When the "Bronze" second animal chance is set to 0%
+    And the "Gold" second animal chance is set to 0%
+    And the "Platinum" second animal chance is set to 0%
+    Then 3 free draws from the "Silver" tier give 2 animals each
+    And 3 free draws from the "Bronze" tier give 1 animals each
+    And 3 free draws from the "Gold" tier give 1 animals each
+    And 3 free draws from the "Platinum" tier give 1 animals each
+
+  @us3 @master-save @p8
   Scenario: US3-6 - reset returns prices, ranges, chances, moves and pool choices to their defaults
     When the "Bronze" price is set to 10
     And the "Platinum" price is set to 20
@@ -92,14 +112,17 @@ Feature: Animal Gacha Machine - changing tiers, prices and chances
     And "Cougar" is included
     And each silver order asks for exactly its tier's price in silver
 
-  @us3 @master-save
+  @us3 @master-save @p8
   Scenario: SC-007 - prices, ranges and chances are still there after a restart
     When the "Bronze" price is set to 11
     And the "Silver" price is set to 12
     And the "Gold" price is set to 13
     And the "Platinum" price is set to 14
     And the "Silver" tier is set to start at 160
-    And the second animal chance is set to 25%
+    And the "Bronze" second animal chance is set to 25%
+    And the "Silver" second animal chance is set to 30%
+    And the "Gold" second animal chance is set to 35%
+    And the "Platinum" second animal chance is set to 40%
     And the golden token chance is set to 5%
     And I write the gacha options to a temporary file and read them back
     Then the "Bronze" price is 11
@@ -107,7 +130,10 @@ Feature: Animal Gacha Machine - changing tiers, prices and chances
     And the "Gold" price is 13
     And the "Platinum" price is 14
     And the "Silver" tier starts at 160
-    And the second animal chance is 25%
+    And the "Bronze" second animal chance is 25%
+    And the "Silver" second animal chance is 30%
+    And the "Gold" second animal chance is 35%
+    And the "Platinum" second animal chance is 40%
     And the golden token chance is 5%
 
   # Price 0 with no silver anywhere on the map, then back up again.

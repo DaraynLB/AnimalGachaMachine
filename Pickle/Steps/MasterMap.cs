@@ -17,7 +17,7 @@ namespace AnimalGachaMachine.Steps
     {
         public const string Name = "gacha-base";
         public const string PackageId = "daraynlb.animalgachamachine";
-        public const int DefinitionVersion = 1;
+        public const int DefinitionVersion = 2;
         public const int WorldSeed = 20261221;
 
         public static string WorldSeedString => WorldSeed.ToString(CultureInfo.InvariantCulture);

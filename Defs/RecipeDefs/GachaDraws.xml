@@ -20,7 +20,7 @@
 
   <RecipeDef ParentName="AGM_SilverDrawBase">
     <defName>AGM_Draw_Bronze</defName>
-    <label>Bronze tier draw (75 silver)</label>
+    <label>Bronze tier draw (100 silver)</label>
     <description>Pay silver and pull the lever for a random wild animal from the Bronze tier.</description>
     <displayPriority>0</displayPriority>
     <ingredients>
@@ -30,7 +30,7 @@
             <li>Silver</li>
           </thingDefs>
         </filter>
-        <count>75</count>
+        <count>100</count>
       </li>
     </ingredients>
     <modExtensions>
@@ -42,7 +42,7 @@
 
   <RecipeDef ParentName="AGM_SilverDrawBase">
     <defName>AGM_Draw_Silver</defName>
-    <label>Silver tier draw (200 silver)</label>
+    <label>Silver tier draw (1000 silver)</label>
     <description>Pay silver and pull the lever for a random wild animal from the Silver tier.</description>
     <displayPriority>1</displayPriority>
     <ingredients>
@@ -52,7 +52,7 @@
             <li>Silver</li>
           </thingDefs>
         </filter>
-        <count>200</count>
+        <count>1000</count>
       </li>
     </ingredients>
     <modExtensions>
@@ -64,7 +64,7 @@
 
   <RecipeDef ParentName="AGM_SilverDrawBase">
     <defName>AGM_Draw_Gold</defName>
-    <label>Gold tier draw (450 silver)</label>
+    <label>Gold tier draw (2500 silver)</label>
     <description>Pay silver and pull the lever for a random wild animal from the Gold tier.</description>
     <displayPriority>2</displayPriority>
     <ingredients>
@@ -74,7 +74,7 @@
             <li>Silver</li>
           </thingDefs>
         </filter>
-        <count>450</count>
+        <count>2500</count>
       </li>
     </ingredients>
     <modExtensions>
@@ -86,7 +86,7 @@
 
   <RecipeDef ParentName="AGM_SilverDrawBase">
     <defName>AGM_Draw_Platinum</defName>
-    <label>Platinum tier draw (1500 silver)</label>
+    <label>Platinum tier draw (4500 silver)</label>
     <description>Pay silver and pull the lever for a random wild animal from the Platinum tier.</description>
     <displayPriority>3</displayPriority>
     <ingredients>
@@ -96,7 +96,7 @@
             <li>Silver</li>
           </thingDefs>
         </filter>
-        <count>1500</count>
+        <count>4500</count>
       </li>
     </ingredients>
     <modExtensions>

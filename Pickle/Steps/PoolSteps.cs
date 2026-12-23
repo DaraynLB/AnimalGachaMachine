@@ -22,6 +22,12 @@ namespace AnimalGachaMachine.Steps
         private const string QuestOnlyAnimal = "AlphaThrumbo";
         private const string BossReason = "left out: a boss creature";
         private const string AttackReason = "left out: attacks colonists on sight";
+        private const string NoValueReason = "left out: no market value";
+
+        private static readonly string[] NamedAttackers =
+        {
+            "AvP_Parasite_Spawn", "AvP_Parasite_Lord", "AvP_Parasite_Prime"
+        };
 
         // The steps' own copy of R8's named bosses and boss setting names, so a slip in the
         // mod's lists shows.
@@ -174,8 +180,11 @@ namespace AnimalGachaMachine.Steps
                 CheckNames(ctx, special.Where(e => e.specialReasonKey == null || !e.specialReasonKey.CanTranslate()), "without a reason");
                 CheckNames(ctx, special.Where(e => !e.race.race.Dryad && IsBoss(e) && e.specialReasonKey != "AGM_Special_Boss"),
                     "a boss with another reason");
-                CheckNames(ctx, special.Where(e => !e.race.race.Dryad && !IsBoss(e) && e.race.defName != QuestOnlyAnimal && !HasAttackReason(e)),
+                List<PoolEntry> rest = special.Where(e => !e.race.race.Dryad && !IsBoss(e) && e.race.defName != QuestOnlyAnimal).ToList();
+                CheckNames(ctx, rest.Where(e => AttacksOnSight(e) && !HasAttackReason(e)),
                     "an attacker without the attack-on-sight reason");
+                CheckNames(ctx, rest.Where(e => !AttacksOnSight(e) && Reason(e) != NoValueReason),
+                    "a creature with no market value without that reason");
             });
         }
 
@@ -306,6 +315,78 @@ namespace AnimalGachaMachine.Steps
         }
 
         // ====================================================================================
+        // No market value (change C3)
+        // ====================================================================================
+
+        [Then("no market value listed on the race of {string} leaves it out for having no market value, and ticking it on includes it in the Bronze tier")]
+        public Task NoValueListed(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithMarketValue(ctx, animal, null, race => CheckNoValueThenTickOn(ctx, race)));
+        }
+
+        [Then("a market value of {int} listed on the race of {string} leaves it out for having no market value, and ticking it on includes it in the Bronze tier")]
+        public Task WorthlessValue(PickleContext ctx, int value, string animal)
+        {
+            return OnMain(() => WithMarketValue(ctx, animal, value, race => CheckNoValueThenTickOn(ctx, race)));
+        }
+
+        [Then("a market value of {int} listed on the race of {string} leaves it included")]
+        public Task ListedValue(PickleContext ctx, int value, string animal)
+        {
+            return OnMain(() => WithMarketValue(ctx, animal, value,
+                race => CheckIncludedWithoutReason(ctx, AnimalPool.EntryFor(race))));
+        }
+
+        [Then("no market value listed on the race of {string} is ticked on by Include All for the source {string}")]
+        public Task NoValueIncludeAll(PickleContext ctx, string animal, string source)
+        {
+            return OnMain(() => WithMarketValue(ctx, animal, null, race =>
+            {
+                CheckLeftOutForNoValue(ctx, AnimalPool.EntryFor(race));
+                ctx.Require(Source(ctx, source).Any(e => e.race == race), $"{animal} does not come from \"{source}\"");
+                Settings.SetSourceIncluded(source, true);
+                AnimalGachaMachineMod.ApplySettings();
+                PoolEntry entry = AnimalPool.EntryFor(race);
+                ctx.Assert(entry.included && AnimalPool.Included(entry.tier).Contains(entry), $"{animal} is still left out after Include All");
+            }));
+        }
+
+        [Then("a fake boss setting and no market value on the race of {string} leave it out as a boss creature")]
+        public Task WorthlessBoss(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithExtension(ctx, animal, false, new FakeBossExtension { boss = true },
+                _ => WithMarketValue(ctx, animal, null,
+                    race => CheckLeftOutAsBoss(ctx, AnimalPool.EntryFor(race)), requireIncluded: false)));
+        }
+
+        [Then("a fake creature comp that attacks on sight and no market value on the race of {string} leave it out for attacking on sight")]
+        public Task WorthlessAttacker(PickleContext ctx, string animal)
+        {
+            return OnMain(() => WithComp(ctx, animal, new FakeAttackProperties { alwaysHostile = true },
+                _ => WithMarketValue(ctx, animal, null,
+                    race => CheckLeftOutAsAttacker(ctx, AnimalPool.EntryFor(race)), requireIncluded: false)));
+        }
+
+        [Then("no animal from the game or a DLC is left out for having no market value")]
+        public Task GameAnimalsHaveValues(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                List<PoolEntry> worthless = AnimalPool.All.Where(e => Reason(e) == NoValueReason).ToList();
+                ctx.Attach("no-market-value", worthless.Count == 0
+                    ? "no animal is left out for having no market value"
+                    : string.Join("\n", worthless.Select(e => $"{e.race.defName} ({e.sourceId})")));
+                CheckNames(ctx, worthless.Where(e => e.race.modContentPack?.IsOfficialMod == true), "without a market value");
+            });
+        }
+
+        [Then("{string} is left out for having no market value")]
+        public Task LeftOutForNoValue(PickleContext ctx, string animal)
+        {
+            return OnMain(() => CheckLeftOutForNoValue(ctx, Entry(ctx, animal)));
+        }
+
+        // ====================================================================================
         // Orders of a tier
         // ====================================================================================
 
@@ -387,10 +468,7 @@ namespace AnimalGachaMachine.Steps
                     Building_GachaMachine machine = DrawSteps.Machine(ctx);
                     ctx.Require(GachaDraw.TryDraw(machine, Tier(ctx, tier), false, out DrawResult result), $"a free {tier} draw failed");
                     List<string> others = result.animals.Where(a => a.def != race).Select(a => a.def.defName).ToList();
-                    foreach (Pawn pawn in result.animals)
-                    {
-                        pawn.Destroy(DestroyMode.Vanish);
-                    }
+                    CommonSteps.RemoveDrawn(ctx, result.animals);
 
                     ctx.Assert(others.Count == 0, $"draw {done + 1} gave " + string.Join(", ", others));
                 });
@@ -411,12 +489,19 @@ namespace AnimalGachaMachine.Steps
             });
         }
 
-        /// <summary>The rules of research R8, worked out here rather than read from the reason.</summary>
+        /// <summary>The rules of research R8 and R16, worked out here rather than read from the reason.</summary>
         private static bool IsSpecialCase(PoolEntry entry) =>
-            entry.race.race.Dryad || IsBoss(entry) || entry.race.defName == QuestOnlyAnimal || AttacksOnSight(entry);
+            entry.race.race.Dryad || IsBoss(entry) || entry.race.defName == QuestOnlyAnimal || AttacksOnSight(entry)
+            || HasNoListedValue(entry);
+
+        private static bool HasNoListedValue(PoolEntry entry)
+        {
+            StatModifier listed = entry.race.statBases?.FirstOrDefault(m => m.stat == StatDefOf.MarketValue);
+            return listed == null || listed.value <= 0f;
+        }
 
         private static bool AttacksOnSight(PoolEntry entry) =>
-            entry.race.comps != null && entry.race.comps.Any(c => c != null
+            NamedAttackers.Contains(entry.race.defName) || entry.race.comps != null && entry.race.comps.Any(c => c != null
                 && (ValueOf(c, "alwaysHostile") is true
                     || ValueOf(c, "aggroRangeCells") is int cells && cells > 0
                     || ValueOf(c, "aggroRangeCells") is float distance && distance > 0f));
@@ -473,6 +558,57 @@ namespace AnimalGachaMachine.Steps
                 Settings.ResetToDefaults();
                 AnimalGachaMachineMod.ApplySettings();
             }
+        }
+
+        /// <summary>
+        /// Gives the animal's race another listed market value, or none when
+        /// <paramref name="value"/> is null, rebuilds the pool, runs the check and puts the race's
+        /// own list back, pass or fail. Main thread only, in one go.
+        /// </summary>
+        private static void WithMarketValue(PickleContext ctx, string animal, int? value, Action<ThingDef> check, bool requireIncluded = true)
+        {
+            PoolEntry entry = Entry(ctx, animal);
+            ctx.Require(!requireIncluded || entry.included && entry.specialReasonKey == null, $"{animal} is already left out or a special case");
+            ThingDef race = entry.race;
+            List<StatModifier> original = race.statBases;
+            try
+            {
+                List<StatModifier> changed = original?.Where(m => m.stat != StatDefOf.MarketValue).ToList() ?? new List<StatModifier>();
+                if (value.HasValue)
+                {
+                    changed.Add(new StatModifier { stat = StatDefOf.MarketValue, value = value.Value });
+                }
+
+                race.statBases = changed;
+                StatDefOf.MarketValue.Worker.TryClearCache();
+                AnimalGachaMachineMod.ApplySettings();
+                check(race);
+            }
+            finally
+            {
+                race.statBases = original;
+                StatDefOf.MarketValue.Worker.TryClearCache();
+                Settings.ResetToDefaults();
+                AnimalGachaMachineMod.ApplySettings();
+            }
+        }
+
+        private static void CheckLeftOutForNoValue(PickleContext ctx, PoolEntry entry)
+        {
+            string name = entry.race.defName;
+            ctx.Assert(!entry.included && !AnimalPool.Included(entry.tier).Contains(entry), $"{name} is included");
+            ctx.Assert(Reason(entry) == NoValueReason, $"{name} shows \"{Reason(entry)}\", not \"{NoValueReason}\"");
+        }
+
+        private static void CheckNoValueThenTickOn(PickleContext ctx, ThingDef race)
+        {
+            PoolEntry entry = AnimalPool.EntryFor(race);
+            CheckLeftOutForNoValue(ctx, entry);
+            Settings.SetIncluded(entry, true);
+            AnimalGachaMachineMod.ApplySettings();
+            entry = AnimalPool.EntryFor(race);
+            ctx.Assert(entry.included && entry.tier == GachaTier.Bronze && AnimalPool.Included(GachaTier.Bronze).Contains(entry),
+                $"{race.defName} is not in the Bronze tier after ticking it on ({entry.tier}, included: {entry.included})");
         }
 
         private static bool IsBoss(PoolEntry entry) =>

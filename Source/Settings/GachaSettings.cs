@@ -21,8 +21,9 @@ namespace AnimalGachaMachine
         private int silverStart = GachaDefaults.SilverStart;
         private int goldStart = GachaDefaults.GoldStart;
         private int platinumStart = GachaDefaults.PlatinumStart;
-        private float bogoChance = GachaDefaults.BogoChance;
+        private float[] bogoChances = (float[])GachaDefaults.BogoChances.Clone();
         private float tokenChance = GachaDefaults.TokenChance;
+        private ArrivalMode arrivalMode = GachaDefaults.ArrivalMode;
 
         /// <summary>Race defName to tier; only animals moved by hand.</summary>
         private Dictionary<string, GachaTier> tierMoves = new Dictionary<string, GachaTier>();
@@ -77,16 +78,25 @@ namespace AnimalGachaMachine
             }
         }
 
-        public float BogoChance
+        /// <summary>The chance that a draw from this tier gives a second animal.</summary>
+        public float BogoChanceOf(GachaTier tier) => bogoChances[(int)tier];
+
+        public void SetBogoChance(GachaTier tier, float chance)
         {
-            get => bogoChance;
-            set => bogoChance = ClampChance(value, GachaDefaults.BogoChance);
+            bogoChances[(int)tier] = ClampChance(chance, GachaDefaults.BogoChances[(int)tier]);
         }
 
         public float TokenChance
         {
             get => tokenChance;
             set => tokenChance = ClampChance(value, GachaDefaults.TokenChance);
+        }
+
+        /// <summary>How animals arrive.</summary>
+        public ArrivalMode ArrivalMode
+        {
+            get => arrivalMode;
+            set => arrivalMode = Enum.IsDefined(typeof(ArrivalMode), value) ? value : GachaDefaults.ArrivalMode;
         }
 
         // The pool shows these changes once it is rebuilt (AnimalGachaMachineMod.ApplySettings).
@@ -138,8 +148,9 @@ namespace AnimalGachaMachine
             silverStart = GachaDefaults.SilverStart;
             goldStart = GachaDefaults.GoldStart;
             platinumStart = GachaDefaults.PlatinumStart;
-            bogoChance = GachaDefaults.BogoChance;
+            bogoChances = (float[])GachaDefaults.BogoChances.Clone();
             tokenChance = GachaDefaults.TokenChance;
+            arrivalMode = GachaDefaults.ArrivalMode;
             tierMoves.Clear();
             includeOverrides.Clear();
         }
@@ -155,8 +166,21 @@ namespace AnimalGachaMachine
             Scribe_Values.Look(ref silverStart, "silverStart", GachaDefaults.SilverStart);
             Scribe_Values.Look(ref goldStart, "goldStart", GachaDefaults.GoldStart);
             Scribe_Values.Look(ref platinumStart, "platinumStart", GachaDefaults.PlatinumStart);
-            Scribe_Values.Look(ref bogoChance, "bogoChance", GachaDefaults.BogoChance);
+            for (int i = 0; i < TierCount; i++)
+            {
+                Scribe_Values.Look(ref bogoChances[i], "bogoChance" + (GachaTier)i, GachaDefaults.BogoChances[i]);
+            }
+
             Scribe_Values.Look(ref tokenChance, "tokenChance", GachaDefaults.TokenChance);
+
+            // Read as text, so a name this version doesn't know becomes the default without an error.
+            string savedArrival = arrivalMode.ToString();
+            Scribe_Values.Look(ref savedArrival, "arrivalMode", GachaDefaults.ArrivalMode.ToString());
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                ArrivalMode = Enum.TryParse(savedArrival, out ArrivalMode mode) ? mode : GachaDefaults.ArrivalMode;
+            }
+
             Scribe_Collections.Look(ref tierMoves, "tierMoves", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref includeOverrides, "includeOverrides", LookMode.Value, LookMode.Value);
 
@@ -171,11 +195,11 @@ namespace AnimalGachaMachine
             for (int i = 0; i < TierCount; i++)
             {
                 prices[i] = ClampPrice(prices[i]);
+                bogoChances[i] = ClampChance(bogoChances[i], GachaDefaults.BogoChances[i]);
             }
 
             silverStart = Mathf.Clamp(silverStart, 1, HighestStart);
             KeepStartsInOrder();
-            bogoChance = ClampChance(bogoChance, GachaDefaults.BogoChance);
             tokenChance = ClampChance(tokenChance, GachaDefaults.TokenChance);
             tierMoves ??= new Dictionary<string, GachaTier>();
             // A number that is no tier would be read past the end of the pool's lists.

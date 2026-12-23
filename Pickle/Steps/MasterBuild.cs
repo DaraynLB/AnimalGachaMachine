@@ -86,6 +86,15 @@ namespace AnimalGachaMachine.Steps
             ParkColonists(ctx, map);
             Clear(map, AreaRect, keepColonists: false);
             RemoveValuables(map);
+            MarkWarned(ctx);
+        }
+
+        /// <summary>So no gacha machine a scenario places opens the warning pop-up.</summary>
+        public static void MarkWarned(PickleContext ctx)
+        {
+            GachaRecord record = GachaRecord.Current;
+            ctx.Require(record != null, "no game is running");
+            record.WarningShown = true;
         }
 
         /// <summary>The start scenario drops silver; the draw tests count every piece on the map.</summary>

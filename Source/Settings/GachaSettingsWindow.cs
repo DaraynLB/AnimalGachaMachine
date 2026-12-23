@@ -118,11 +118,13 @@ namespace AnimalGachaMachine
             float y = rect.y;
             float priceX = rect.x + NameWidth;
             float startX = priceX + FieldWidth + ColumnGap;
-            float countX = startX + FieldWidth + ColumnGap;
+            float secondX = startX + FieldWidth + ColumnGap;
+            float countX = secondX + FieldWidth + ColumnGap;
 
             Text.Anchor = TextAnchor.LowerLeft;
             Widgets.Label(new Rect(priceX, y, FieldWidth, RowHeight), "AGM_Option_Price".Translate());
             Widgets.Label(new Rect(startX, y, FieldWidth, RowHeight), "AGM_Option_Start".Translate());
+            Widgets.Label(new Rect(secondX, y, FieldWidth, RowHeight), "AGM_Option_BogoChance".Translate());
             Text.Anchor = TextAnchor.UpperLeft;
             y += RowHeight + RowGap;
 
@@ -150,22 +152,22 @@ namespace AnimalGachaMachine
                         break;
                 }
 
+                // Shown and typed in whole percents; an untouched chance isn't written back.
+                NumberField(new Rect(secondX, y, FieldWidth, RowHeight), "second" + tier,
+                    Mathf.RoundToInt(settings.BogoChanceOf(tier) * 100f), settings,
+                    (s, value) => s.SetBogoChance(tier, value / 100f));
+
                 Label(new Rect(countX, y, rect.xMax - countX, RowHeight), "AGM_Option_Included".Translate(AnimalPool.Included(tier).Count));
                 y += RowHeight + RowGap;
             }
 
-            // FR-031: always shown, under the Platinum row.
-            Text.Font = GameFont.Tiny;
-            string note = "AGM_Option_PlatinumNote".Translate();
-            float noteHeight = Text.CalcHeight(note, rect.width);
-            GUI.color = Color.gray;
-            Widgets.Label(new Rect(rect.x, y, rect.width, noteHeight), note);
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
-            y += noteHeight + ColumnGap;
+            // FR-031: always shown, under the Platinum row. Then FR-038's note about values.
+            Note(rect, ref y, "AGM_Option_PlatinumNote".Translate());
+            Note(rect, ref y, "AGM_Option_UsualValueNote".Translate());
+            y += ColumnGap;
 
-            settings.BogoChance = ChanceRow(rect, ref y, "AGM_Option_BogoChance".Translate(), settings.BogoChance);
             settings.TokenChance = ChanceRow(rect, ref y, "AGM_Option_TokenChance".Translate(), settings.TokenChance);
+            ArrivalRow(rect, ref y, settings);
             y += ColumnGap;
 
             if (Widgets.ButtonText(new Rect(rect.x, y, ResetWidth, RowHeight), "AGM_Option_Reset".Translate()))
@@ -177,6 +179,45 @@ namespace AnimalGachaMachine
                     AnimalGachaMachineMod.ApplySettings();
                 }, true));
             }
+        }
+
+        /// <summary>The choice of how animals arrive, with the chances under it when it uses them.</summary>
+        private static void ArrivalRow(Rect rect, ref float y, GachaSettings settings)
+        {
+            Label(new Rect(rect.x, y, NameWidth, RowHeight), "AGM_Option_Arrival".Translate());
+            if (Widgets.ButtonText(new Rect(rect.x + NameWidth, y, SliderWidth, RowHeight), ArrivalName(settings.ArrivalMode)))
+            {
+                var options = new List<FloatMenuOption>();
+                foreach (ArrivalMode mode in (ArrivalMode[])Enum.GetValues(typeof(ArrivalMode)))
+                {
+                    options.Add(new FloatMenuOption(ArrivalName(mode), () => settings.ArrivalMode = mode));
+                }
+
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+
+            y += RowHeight + RowGap;
+            if (settings.ArrivalMode == ArrivalMode.Chance)
+            {
+                float[] chances = GachaDefaults.ArrivalChances;
+                Note(rect, ref y, "AGM_Option_ArrivalChances".Translate(
+                    chances[0].ToStringPercent(), chances[1].ToStringPercent(),
+                    chances[2].ToStringPercent(), chances[3].ToStringPercent()));
+            }
+        }
+
+        private static string ArrivalName(ArrivalMode mode) => ("AGM_ArrivalMode_" + mode).Translate();
+
+        /// <summary>A small grey line or two across the tab.</summary>
+        private static void Note(Rect rect, ref float y, string text)
+        {
+            Text.Font = GameFont.Tiny;
+            float height = Text.CalcHeight(text, rect.width);
+            GUI.color = Color.gray;
+            Widgets.Label(new Rect(rect.x, y, rect.width, height), text);
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            y += height;
         }
 
         private static void DrawAnimalsTab(Rect rect, GachaSettings settings)

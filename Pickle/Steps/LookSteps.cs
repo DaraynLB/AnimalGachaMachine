@@ -14,7 +14,7 @@ using static AnimalGachaMachine.Steps.CommonSteps;
 namespace AnimalGachaMachine.Steps
 {
     /// <summary>
-    /// Brings the game into each state Pickle/Features/looks.feature takes a picture of (task T044).
+    /// Brings the game into each state Pickle/Features/looks.feature takes a picture of (tasks T044 and T073).
     /// All game access is inside OnMain.
     /// </summary>
     [PickleSteps]
@@ -34,6 +34,10 @@ namespace AnimalGachaMachine.Steps
         private const int RowsAbove = 6;
 
         private static bool opened;
+
+        // The race whose market value is taken off for this scenario, and its own list of stats.
+        private static ThingDef swappedRace;
+        private static List<StatModifier> swappedStats;
 
         // ====================================================================================
         // Things on the map
@@ -225,6 +229,90 @@ namespace AnimalGachaMachine.Steps
             await ctx.WaitFrames(SettleFrames);
         }
 
+        [When("I scroll the options' animal list to {string}")]
+        public async Task ScrollToAnimal(PickleContext ctx, string animal)
+        {
+            await OnMain(() =>
+            {
+                ctx.Require(Find.WindowStack.Windows.OfType<UnsavedModSettingsDialog>().Any(), "the mod options are not open");
+                ThingDef race = RequireThingDef(ctx, animal);
+                ScrollTo(ctx, e => e.race == race, $"{animal} is not in the options' list");
+            });
+            await ctx.WaitFrames(SettleFrames);
+        }
+
+        /// <summary>
+        /// As the swap in PoolSteps, but lasting until the scenario ends, so the options can be
+        /// pictured with it.
+        /// </summary>
+        [Given("the race of {string} has no market value listed for this scenario")]
+        public Task NoMarketValue(PickleContext ctx, string animal)
+        {
+            return OnMain(() =>
+            {
+                ThingDef race = RequireThingDef(ctx, animal);
+                ctx.Require(swappedRace == null, "a market value is already taken off a race");
+                ctx.Require(race.statBases != null && race.statBases.Any(m => m.stat == StatDefOf.MarketValue),
+                    $"{animal} lists no market value to begin with");
+
+                swappedStats = race.statBases;
+                swappedRace = race;
+                race.statBases = race.statBases.Where(m => m.stat != StatDefOf.MarketValue).ToList();
+                StatDefOf.MarketValue.Worker.TryClearCache();
+                AnimalGachaMachineMod.ApplySettings();
+            });
+        }
+
+        [AfterScenario(null)]
+        public Task RestoreMarketValue(PickleContext ctx)
+        {
+            if (swappedRace == null)
+            {
+                return Task.CompletedTask;
+            }
+
+            return OnMain(() =>
+            {
+                swappedRace.statBases = swappedStats;
+                swappedRace = null;
+                swappedStats = null;
+                StatDefOf.MarketValue.Worker.TryClearCache();
+                AnimalGachaMachineMod.Settings.ResetToDefaults();
+                AnimalGachaMachineMod.ApplySettings();
+            });
+        }
+
+        // ====================================================================================
+        // The machine's panel and the colonist's needs
+        // ====================================================================================
+
+        [When("I select the gacha machine")]
+        public async Task SelectMachine(PickleContext ctx)
+        {
+            await OnMain(() =>
+            {
+                Select(DrawSteps.Machine(ctx));
+
+                // The panel itself, with no tab left open over it from before.
+                InspectPane().OpenTabType = null;
+            });
+            await ctx.WaitFrames(SettleFrames);
+        }
+
+        [When("I open the needs tab of {string}")]
+        public async Task OpenNeedsTab(PickleContext ctx, string name)
+        {
+            await OnMain(() =>
+            {
+                Pawn pawn = RequireMap(ctx).mapPawns.FreeColonistsSpawned.FirstOrDefault(p => p.LabelShort == name);
+                ctx.Require(pawn != null, $"there is no gacha worker \"{name}\"");
+                Select(pawn);
+                InspectTabBase tab = InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Needs));
+                ctx.Assert(tab is ITab_Pawn_Needs, "the needs tab did not open");
+            });
+            await ctx.WaitFrames(SettleFrames);
+        }
+
         // ====================================================================================
         // Cleaning up
         // ====================================================================================
@@ -254,6 +342,7 @@ namespace AnimalGachaMachine.Steps
 
                 if (Current.ProgramState == ProgramState.Playing)
                 {
+                    InspectPane().OpenTabType = null;
                     Find.Selector.ClearSelection();
                     Find.MainTabsRoot.EscapeCurrentTab(false);
                 }
@@ -263,6 +352,8 @@ namespace AnimalGachaMachine.Steps
         // ====================================================================================
         // Helpers (main thread)
         // ====================================================================================
+
+        private static IInspectPane InspectPane() => (IInspectPane)MainButtonDefOf.Inspect.TabWindow;
 
         private static void Select(Thing thing)
         {
@@ -311,14 +402,24 @@ namespace AnimalGachaMachine.Steps
         /// <summary>Scrolls the list so that an animal moved by hand, with its mark, is in sight.</summary>
         private static void ScrollToMovedAnimal(PickleContext ctx)
         {
+            ScrollTo(ctx, e => e.movedByHand, null);
+        }
+
+        /// <summary>
+        /// Scrolls the animal list to the first row that matches. No match fails with
+        /// <paramref name="missing"/>, or leaves the list at the top when that is null.
+        /// </summary>
+        private static void ScrollTo(PickleContext ctx, Predicate<PoolEntry> match, string missing)
+        {
             // Filter now: the window scrolls back to the top when it filters by itself.
             MethodInfo refresh = AccessTools.Method(typeof(GachaSettingsWindow), "RefreshRows");
             ctx.Require(refresh != null, "the options window's list can't be filled");
             refresh.Invoke(null, null);
 
             var rows = (List<PoolEntry>)OptionsField(ctx, "rows").GetValue(null);
-            int moved = rows.FindIndex(e => e.movedByHand);
-            OptionsField(ctx, "scrollPosition").SetValue(null, new Vector2(0f, Mathf.Max(0, moved - RowsAbove) * AnimalRowHeight));
+            int row = rows.FindIndex(match);
+            ctx.Require(row >= 0 || missing == null, missing);
+            OptionsField(ctx, "scrollPosition").SetValue(null, new Vector2(0f, Mathf.Max(0, row - RowsAbove) * AnimalRowHeight));
         }
 
         /// <summary>

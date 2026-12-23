@@ -54,6 +54,15 @@ namespace AnimalGachaMachine
             "IsekaiKobold_Queen"
         };
 
+        // Creatures of a mod that turn on colonists as soon as they appear, with nothing in their
+        // data saying so (research R16).
+        private static readonly HashSet<string> UnmarkedAttackers = new HashSet<string>
+        {
+            "AvP_Parasite_Spawn",
+            "AvP_Parasite_Lord",
+            "AvP_Parasite_Prime"
+        };
+
         // Names a mod extension may give its "this is a boss" setting.
         private static readonly string[] BossSettings = { "boss", "isBoss", "worldBoss" };
 
@@ -202,7 +211,22 @@ namespace AnimalGachaMachine
                 return "AGM_Special_QuestOnly";
             }
 
-            return AttacksOnSight(race) ? "AGM_Special_Attacks" : null;
+            if (UnmarkedAttackers.Contains(race.defName) || AttacksOnSight(race))
+            {
+                return "AGM_Special_Attacks";
+            }
+
+            return HasNoMarketValue(race) ? "AGM_Special_NoValue" : null;
+        }
+
+        /// <summary>
+        /// No value listed on the race itself, or 0 or less. The game shows a stand-in for an
+        /// unlisted value, which other mods can raise, so the shown value can't tell.
+        /// </summary>
+        private static bool HasNoMarketValue(ThingDef race)
+        {
+            return !race.StatBaseDefined(StatDefOf.MarketValue)
+                || race.statBases.GetStatValueFromList(StatDefOf.MarketValue, 0f) <= 0f;
         }
 
         /// <summary>

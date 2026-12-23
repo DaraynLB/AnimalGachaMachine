@@ -10,7 +10,7 @@ using Verse;
 namespace AnimalGachaMachine.Steps
 {
     /// <summary>An animal that wasn't on the map after the load, as it was first seen.</summary>
-    internal sealed class Arrival
+    internal sealed class ArrivedAnimal
     {
         public Pawn pawn;
         public IntVec3 cell;
@@ -29,8 +29,14 @@ namespace AnimalGachaMachine.Steps
 
         public int? notedSilver;
 
+        /// <summary>Whether the gacha warning was open after the last load, before dialogs were closed.</summary>
+        public bool? warningOpenAfterLoad;
+
         /// <summary>By thing ID, so dead or wandered animals still count.</summary>
-        public readonly Dictionary<int, Arrival> arrivals = new Dictionary<int, Arrival>();
+        public readonly Dictionary<int, ArrivedAnimal> arrivals = new Dictionary<int, ArrivedAnimal>();
+
+        /// <summary>The kind label of the last animal a step made vanish.</summary>
+        public string vanishedLabel;
 
         public static TestState For(PickleContext ctx)
         {
@@ -50,7 +56,7 @@ namespace AnimalGachaMachine.Steps
                     continue;
                 }
 
-                arrivals[pawn.thingIDNumber] = new Arrival
+                arrivals[pawn.thingIDNumber] = new ArrivedAnimal
                 {
                     pawn = pawn,
                     cell = pawn.Position,

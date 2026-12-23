@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -7,8 +9,9 @@ using Verse.Sound;
 namespace AnimalGachaMachine
 {
     /// <summary>
-    /// The orders tab. The vanilla one can't create our bill and hides what can't be ordered, so the
-    /// list is filled here; the bills themselves are drawn by the game.
+    /// The orders tab. The vanilla add list can't show an order greyed out with the reason it can't
+    /// be placed (a tier with no animals), so the list is filled here; the bills themselves are drawn
+    /// by the game.
     /// </summary>
     public class ITab_GachaDraws : ITab_Bills
     {
@@ -20,10 +23,28 @@ namespace AnimalGachaMachine
         private Vector2 scrollPosition;
         private Bill mouseoverBill;
 
+        /// <summary>Another mod has changed the game's Bills tab, so that one is shown instead.</summary>
+        private bool useGameTab;
+
         private Building_GachaMachine Machine => (Building_GachaMachine)SelThing;
+
+        public override void OnOpen()
+        {
+            base.OnOpen();
+
+            // Asked here and not every frame, because the lookup is slow.
+            MethodInfo fill = AccessTools.Method(typeof(ITab_Bills), "FillTab");
+            useGameTab = fill != null && Harmony.GetPatchInfo(fill)?.Owners.Count > 0;
+        }
 
         protected override void FillTab()
         {
+            if (useGameTab)
+            {
+                base.FillTab();
+                return;
+            }
+
             PlayerKnowledgeDatabase.KnowledgeDemonstrated(ConceptDefOf.BillsTab, KnowledgeAmount.FrameDisplayed);
             DoPasteButton(new Rect(size.x - 48f, 3f, PasteSize, PasteSize));
             Rect listing = new Rect(0f, 0f, size.x, size.y).ContractedBy(10f);
@@ -32,6 +53,12 @@ namespace AnimalGachaMachine
 
         public override void TabUpdate()
         {
+            if (useGameTab)
+            {
+                base.TabUpdate();
+                return;
+            }
+
             if (mouseoverBill != null)
             {
                 mouseoverBill.TryDrawIngredientSearchRadiusOnMap(Machine.Position);

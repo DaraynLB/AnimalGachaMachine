@@ -10,7 +10,8 @@ Names here are saved in players' games. Don't rename them after the first releas
 | `AGM_Draw_Bronze`, `_Silver`, `_Gold`, `_Platinum` | RecipeDef | one fixed ingredient: Silver, count = default price |
 | `AGM_TokenDraw_Bronze`, `_Silver`, `_Gold`, `_Platinum` | RecipeDef | one fixed ingredient: 1 `AGM_GoldenToken` |
 | `AGM_OperateGachaMachine` | WorkGiverDef | `WorkGiver_DoBill`, work type BasicWorker, `fixedBillGiverDefs` = every variant |
-| `AGM_GoldenToken` | ThingDef | item, category `ItemsMisc`, stack 25, market value 750, Sellable |
+| `AGM_GoldenToken` | ThingDef | item, category `ItemsMisc`, stack 25, market value 2250, Sellable |
+| `AGM_NotGambling` | ThoughtDef | `Thought_Memory`, `durationDays` 1, `stackLimit` 10, `stackedEffectMultiplier` 1, one stage with `baseMoodEffect` 1 (added 2026-12-23) |
 | `AGM_Sparkle` | FleckDef | our texture, base game shader |
 
 Every RecipeDef: `workerClass` `RecipeWorker_GachaDraw`, `ingredientValueGetterClass`

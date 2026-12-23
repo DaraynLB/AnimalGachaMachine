@@ -10,7 +10,8 @@ Feature: Animal Gacha Machine loads cleanly
 
   These scenarios need no save: they run at the main menu. Every phase runs this file, so it
   only checks what exists from the foundation phase on. The defs that arrive later are checked in
-  gacha-us1-draw.feature (silver draws, sparkle) and gacha-us2-lucky.feature (golden token).
+  gacha-us1-draw.feature (silver draws, sparkle), gacha-us2-lucky.feature (golden token) and
+  gacha-p09-record.feature (the AGM_NotGambling mood memory).
 
   @smoke @no-fixture
   Scenario: the mod loads after Harmony

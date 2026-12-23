@@ -26,6 +26,25 @@
   <AGM_Letter_JackpotText>The gacha machine gave you {0} and {1} ({2} tier), and a golden token. Use it at the machine for a free draw from any tier.</AGM_Letter_JackpotText>
   <AGM_Message_Jammed>The gacha machine jammed. The payment was returned.</AGM_Message_Jammed>
 
+  <!-- How an animal arrived. {0} is the animal, {1} the tier. -->
+  <AGM_Message_DrawStunned>{0} came out of the gacha machine ({1} tier), stunned for a moment.</AGM_Message_DrawStunned>
+  <AGM_Message_DrawEnraged>{0} came out of the gacha machine ({1} tier), and it's enraged!</AGM_Message_DrawEnraged>
+  <AGM_Arrival_Stunned>{0} is stunned for a moment.</AGM_Arrival_Stunned>
+  <AGM_Arrival_Enraged>Careful: {0} is enraged!</AGM_Arrival_Enraged>
+
+  <!-- A prize that vanished. {0} is the one that vanished, {1} the new one, {2} the tier. -->
+  <AGM_Message_Replaced>{0} vanished as soon as it came out. The gacha machine gave you {1} instead ({2} tier).</AGM_Message_Replaced>
+  <AGM_Message_VanishedReturned>{0} vanished as soon as it came out, and the gacha machine had nothing to replace it. The payment was returned.</AGM_Message_VanishedReturned>
+  <AGM_Message_VanishedLost>{0} vanished as soon as it came out, and the gacha machine had nothing to replace it.</AGM_Message_VanishedLost>
+
+  <!-- Machine panel. {0} is a count of pulls in this colony. -->
+  <AGM_Panel_Pulls>Pulls in this colony: {0}</AGM_Panel_Pulls>
+  <AGM_Panel_SinceToken>Pulls since the last golden token: {0}</AGM_Panel_SinceToken>
+
+  <!-- The pop-up when a colony's first machine is finished. The text is the customer's own. -->
+  <AGM_Warning_Title>Gacha machine</AGM_Warning_Title>
+  <AGM_Warning_Text>It is highly recommended to look over the list of creatures the machine pulls from in the mod options menu before playing. Not all mod authors include prices on their creatures, the mod cannot account for every creature and every mod, and it is entirely possible a rather nasty surprise could come out if you are not careful. You can also adjust the price of each tier there to suit your mod list. Selection and pricing may vary! All purchases are final! No refunds.</AGM_Warning_Text>
+
   <!-- Mod options -->
   <AGM_Tab_Tiers>Tiers and chances</AGM_Tab_Tiers>
   <AGM_Tab_Animals>Animals</AGM_Tab_Animals>
@@ -33,8 +52,15 @@
   <AGM_Option_Start>Market value from</AGM_Option_Start>
   <AGM_Option_PlatinumNote>With the default settings, the thrumbo is the only animal from the game itself in Platinum. You can move other animals there on the Animals tab.</AGM_Option_PlatinumNote>
   <AGM_Option_Included>Animals included: {0}</AGM_Option_Included>
-  <AGM_Option_BogoChance>Second animal chance</AGM_Option_BogoChance>
+  <AGM_Option_BogoChance>Second animal (%)</AGM_Option_BogoChance>
+  <AGM_Option_UsualValueNote>Tiers go by the usual value of each kind of animal. The one you get can be worth more or less, depending on its age and health.</AGM_Option_UsualValueNote>
   <AGM_Option_TokenChance>Golden token chance</AGM_Option_TokenChance>
+  <AGM_Option_Arrival>Animals arrive</AGM_Option_Arrival>
+  <AGM_ArrivalMode_Neutral>Neutral</AGM_ArrivalMode_Neutral>
+  <AGM_ArrivalMode_Stunned>Stunned</AGM_ArrivalMode_Stunned>
+  <AGM_ArrivalMode_Chance>A chance of stunned or enraged</AGM_ArrivalMode_Chance>
+  <AGM_ArrivalMode_Enraged>Enraged</AGM_ArrivalMode_Enraged>
+  <AGM_Option_ArrivalChances>Enraged: Bronze {0}, Silver {1}, Gold {2}, Platinum {3}. Stunned: the same again.</AGM_Option_ArrivalChances>
   <AGM_Option_Reset>Reset to defaults</AGM_Option_Reset>
   <AGM_Option_ResetConfirm>Put every gacha machine option back to its default? This also forgets moved and excluded animals.</AGM_Option_ResetConfirm>
   <AGM_Option_Source>Source</AGM_Option_Source>
@@ -54,5 +80,6 @@
   <AGM_Special_Boss>left out: a boss creature</AGM_Special_Boss>
   <AGM_Special_QuestOnly>left out: appears only in its own quest</AGM_Special_QuestOnly>
   <AGM_Special_Attacks>left out: attacks colonists on sight</AGM_Special_Attacks>
+  <AGM_Special_NoValue>left out: no market value</AGM_Special_NoValue>
 
 </LanguageData>
