@@ -60,12 +60,12 @@ The customer asked for these while playing the first test version, and the owner
 
 - C3: a creature with no market value listed, or a listed value of 0, is a special case: off by default, with its reason shown, and the player can tick it on (FR-022, research.md R16).
 - C5: a warning pop-up, once per colony, when the first machine is built. Its text is the customer's own (FR-032).
-- C6: a mod option for how animals arrive: neutral (default), stunned, a chance of stunned or enraged, or enraged. Stunned lasts 7.77 seconds at normal speed. "Enraged" is the game's manhunter state (FR-033). The chances (Bronze 5%, Silver 10%, Gold 15%, Platinum 20% for enraged, and the same again for stunned) are our suggestion, sent to her as question 18. They are only numbers, so her answer can change them later.
+- C6: a mod option for how animals arrive: neutral (default), stunned, a chance of stunned or enraged, or enraged. Stunned lasts 7.77 seconds at normal speed. "Enraged" is the game's manhunter state (FR-033). The chances (Bronze 5%, Silver 10%, Gold 15%, Platinum 20% for enraged, and the same again for stunned) were our suggestion; she confirmed them (question 18).
 - C7: +1 mood for the colonist who pulls the lever, up to +10, each fading after one day (FR-034).
 - C8: a mod that replaces the game's Bills tab also works on the machine (FR-035).
 - C9: a pull counter for the whole colony, shown when the machine is selected (FR-036). It starts at 0 in this version, so earlier pulls aren't counted.
 - C10: the buy-one-get-one chance is set per tier: Bronze 10%, Silver 7%, Gold 5%, Platinum 3%. The golden token stays at 1% for every tier (FR-013, FR-021).
-- C11: new default prices: Bronze 100, Silver 1,000, Gold 2,500, Platinum 4,500. The golden token is worth 2,250, still half a Platinum draw. The value ranges stay as they are; question 17 asks how many animals each tier has in her game.
+- C11: new default prices: Bronze 100, Silver 1,000, Gold 2,500, Platinum 4,500. The golden token is worth 2,250, still half a Platinum draw. The value ranges stay as they are; her counts (question 17) show Silver has the second most animals of the four tiers, so a small tier isn't why she saw repeats.
 
 Bugs found in the playtest:
 
