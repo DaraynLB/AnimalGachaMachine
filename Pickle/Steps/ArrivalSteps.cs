@@ -94,7 +94,8 @@ namespace AnimalGachaMachine.Steps
         [Then("every new animal is in the manhunter state")]
         public Task AllManhunters(PickleContext ctx)
         {
-            return ForEveryAnimal(ctx, p => ctx.Assert(p.MentalStateDef == MentalStateDefOf.Manhunter,
+            // Manhunter, or a mod's own aggressive state in its place.
+            return ForEveryAnimal(ctx, p => ctx.Assert(p.InAggroMentalState,
                 $"{p.def.defName} is in the state {p.MentalStateDef?.defName ?? "none"}"));
         }
 
@@ -195,7 +196,7 @@ namespace AnimalGachaMachine.Steps
                         for (int i = 0; i < result.animals.Count; i++)
                         {
                             Pawn pawn = result.animals[i];
-                            Arrival real = pawn.MentalStateDef == MentalStateDefOf.Manhunter ? Arrival.Enraged
+                            Arrival real = pawn.InAggroMentalState ? Arrival.Enraged
                                 : pawn.stances.stunner.Stunned ? Arrival.Stunned
                                 : Arrival.Neutral;
                             ctx.Assert(result.arrivals[i] == real, $"{pawn.def.defName} is {real}, reported {result.arrivals[i]}");

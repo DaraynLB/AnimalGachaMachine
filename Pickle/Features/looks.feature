@@ -203,9 +203,11 @@ Feature: Animal Gacha Machine - look states
   Scenario: Look - a stunned animal and its message
     Given a gacha machine stands at (100, 100)
     And the arrival option is set to "Stunned"
+    # A thrumbo, so the game's "STUN" label doesn't cover the whole animal.
+    And only "Thrumbo" is included in its tier
     When I move the camera to (100, 100)
     And I zoom the camera to 8 cells
-    And a free "Bronze" draw happens at the machine
+    And a free "Platinum" draw happens at the machine
     # The sparkles last about 90 ticks and hide the animal; the stun lasts 466.
     And the game runs for 120 ticks
     Then every new animal is stunned

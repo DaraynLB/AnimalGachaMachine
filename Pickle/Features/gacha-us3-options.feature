@@ -164,7 +164,13 @@ Feature: Animal Gacha Machine - changing tiers, prices and chances
     When the "Bronze" enraged chance is set to 100%
     Then the "Bronze" enraged chance is 70%
     And the "Bronze" stunned chance is 30%
+    # Gold starts at its default of 15% each, so 90% stunned is cut down to 85%.
     When the "Gold" stunned chance is set to 90%
+    Then the "Gold" stunned chance is 85%
+    And the "Gold" enraged chance is 15%
+    # With enraged out of the way 90% fits, and it's then enraged that is cut down.
+    When the "Gold" enraged chance is set to 0%
+    And the "Gold" stunned chance is set to 90%
     And the "Gold" enraged chance is set to 90%
     Then the "Gold" stunned chance is 90%
     And the "Gold" enraged chance is 10%

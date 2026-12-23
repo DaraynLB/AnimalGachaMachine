@@ -81,7 +81,8 @@ namespace AnimalGachaMachine
                 return animal.stances?.stunner?.Stunned == true ? Arrival.Stunned : Arrival.Neutral;
             }
 
-            return animal.MentalStateDef == MentalStateDefOf.Manhunter ? Arrival.Enraged : Arrival.Neutral;
+            // Some mods put their animals in an aggressive state of their own in place of Manhunter.
+            return animal.InAggroMentalState ? Arrival.Enraged : Arrival.Neutral;
         }
     }
 }
