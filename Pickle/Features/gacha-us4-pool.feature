@@ -12,8 +12,9 @@ Feature: Animal Gacha Machine - choosing which animals are in the pool
     And a gacha machine stands at (100, 100)
 
   # Also the special case edge: dryads, bosses (vanilla and modded, change request C1), creatures
-  # their mod makes attack on sight (question 16) and the alpha thrumbo, for whichever are loaded.
-  @us4 @edge @master-save
+  # their mod makes attack on sight (question 16), the alpha thrumbo and creatures with no market
+  # value (C3), for whichever are loaded.
+  @us4 @edge @master-save @p8
   Scenario: US4-1 - by default every animal is included, except the special cases, which say why
     Then every animal that is not a special case is included
     And every special case animal loaded is left out, with its reason shown
@@ -119,7 +120,7 @@ Feature: Animal Gacha Machine - choosing which animals are in the pool
     And 1 golden tokens are on the map
     When I include "Cougar" in the pool
     Then both "Gold" draws can be ordered
-    And I let the game run until 2 new animals have come out of the machine, at most 6000 ticks
+    And I let the game run until 2 new animals have come out of the machine, at most 12000 ticks
     And every new animal is a "Cougar"
     And exactly 1 times the "Gold" price in silver has been used up
     And no golden token is on the map

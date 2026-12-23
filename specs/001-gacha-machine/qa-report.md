@@ -1,6 +1,10 @@
 # QA report: Animal Gacha Machine v1 tests
 
-Written from the spec before any code. Nothing has been run.
+Written from the spec before any code. Run results are in tasks.md.
+
+The tests for the second playtest build (phases 8 to 12) were added on 2026-12-23, before that code;
+none of them has been run. See [Second playtest build](#second-playtest-build-phases-8-to-12).
+Where it differs from the first-build sections below, it replaces them.
 
 ## Feature files and phases
 
@@ -370,14 +374,238 @@ true bool, or a field named `aggroRangeCells` that is a number above 0 (int or f
 "The attack-on-sight reason" means: the reason shown is "left out: attacks colonists on sight"
 (`AGM_Special_Attacks`).
 
-## If question 15 changes the numbers
+## Where the default numbers are stated
 
-Only these lines in `gacha-foundation.feature` change:
-- line 47: the Gold (450) and Platinum (1500) prices
-- line 48: the Platinum start (1000), if it moves (the suggestion is 600)
+- `gacha-foundation.feature` "US3-1": prices, range starts, second animal chances, token chance.
+- `gacha-us2-lucky.feature` "US2-4" (roll bounds per tier) and "US2-8" (token value 2250).
+- `gacha-us3-options.feature` "US3-5" (the chances the other tiers keep).
+- `gacha-p10-arrivals.feature` "US5-9": the arrival roll bounds (question 18 may change them).
 
-Every other test compares with the configured price. The token's value of 750 (us2 "US2-8") is not
-part of question 15, unless the team changes it to stay below the new Platinum price.
+Every other test compares with the configured price.
+
+## Second playtest build (phases 8 to 12)
+
+### How to run one phase
+
+One `-Filter` run per file. Each new file has its phase tag at the top (`@p8` to `@p11`). Changed
+scenarios in older files carry `@p8`.
+
+| Phase (task) | Run |
+|---|---|
+| 8 (T056, T057) | `gacha-p08-pool`, `gacha-foundation`, `gacha-us1-draw`, `gacha-us2-lucky`, `gacha-us3-options`, `gacha-us4-pool`, `loads-cleanly` |
+| 9 (T062) | `gacha-p09-record`, `gacha-us1-draw`, `loads-cleanly` |
+| 10 (T067) | `gacha-p10-arrivals`, `gacha-us1-draw`, `gacha-us2-lucky`, `gacha-edge`, `loads-cleanly` |
+| 11 (T071) | `gacha-p11-billtab`, `gacha-us4-pool`, `looks.feature:54`, `looks.feature:63`, `looks.feature:74`, `loads-cleanly` |
+| 12 (T073, T076) | `@looks`, then everything |
+
+`gacha-us1-draw` in phase 8 includes T057's Platinum payment ("US1-3", nine stacks). Phase 10
+scenarios also check pulls and mood, so they need phase 9; phase 11's need phases 8 and 9. The new
+`@looks` scenarios fail until their step code (T073).
+
+`AGM_NotGambling` is checked in `gacha-p09-record`, not in `loads-cleanly`, because `loads-cleanly`
+runs in phase 8 too.
+
+### Coverage
+
+| Spec | Scenario |
+|---|---|
+| C3, FR-022 | p08: not listed, 0, listed 1 stays in, Include All, boss and attacker reasons win, nothing in the game or DLCs; us4 "US4-1" (needs the step update) |
+| C3, three named attackers | not in Pickle (their mod isn't in the test list): T068, manual M12 |
+| C10, FR-013, FR-021 | foundation "US3-1"; us2 "US2-4"; us3 "US3-5" (two), "SC-007" |
+| C11 | foundation "US3-1"; us1 "US1-3" (Platinum); us2 "US2-8" (token 2250) |
+| US5-1, FR-032 | p09 "US5-1" (two) |
+| US5-2 | p09 "US5-2" |
+| US5-3, FR-034 | p09 "US5-3" (four, with the memory's def) |
+| US5-4 | p09 "US5-4" (two) |
+| US5-5, FR-036 | p09 "US5-5" (three) |
+| US5-6, FR-033 | p10 "US5-6" (two); us1 "US1-3" |
+| US5-7 | p10 "US5-7" (three) |
+| US5-8 | p10 "US5-8" (two) |
+| US5-9 | p10 "US5-9" (three) |
+| US5-10, FR-037 | p10 "US5-10" (four) |
+| US5-11 | p10 "US5-11" (four) |
+| US5-12 | p10 "US5-12" (four) |
+| US5-13, FR-035 | p11 "US5-13" (six); the real mod: T072, manual M14 |
+| US5-14 | p11 "US5-14" (two) |
+| FR-038 | looks "options-tiers-and-chances", manual M13 |
+
+Not covered by any test:
+
+- the game refusing the enraged state (R20: the animal is neutral and the text doesn't claim otherwise);
+  code review;
+- an old `bogoChance` in a settings file being ignored (R23); that build was never released;
+- an arrival option applied to a golden token draw in particular (same path as a silver draw);
+- a machine finished in god mode (the same spawn path the test uses), and one of another faction.
+
+### Look states added
+
+| State | `@looks` screenshot |
+|---|---|
+| Warning pop-up | `warning-popup` |
+| Machine panel with pull counts | `panel-pull-counts` |
+| Mood in the colonist's Needs tab | `mood-needs-tab` |
+| Stunned animal and message | `arrival-stunned` |
+| Enraged animal and message | `arrival-enraged` |
+| Options: third arrival choice and its line of chances | `options-arrival-chance` |
+| Options: second animal column, usual-value note | `options-tiers-and-chances` (existing) |
+| Options: creature left out for no market value | `options-animals-no-market-value` |
+| Orders with the new prices | `orders-add-list` (existing) |
+| Another mod's Bills tab | manual: T072 with the real mod (a stand-in draws nothing to look at) |
+| Lucky letter with the stunned or enraged lines | checked as text; the letter isn't opened |
+
+### Custom steps, phase 8 (T056)
+
+Changed (the step project won't compile against the new settings until these are done):
+
+| Step | Change |
+|---|---|
+| `both lucky drop chances are set to {int}%`, `the second animal chance is set to {int}%` | Set all four tiers. |
+| `by default the second animal chance is {int}% and the golden token chance is {int}%` | Replaced by the two below; delete. |
+| `the second animal chance is {int}%` | No longer used; delete. |
+| `over {int} lucky rolls a second animal comes up ...` | Replaced by the per-tier step below (`RollLucky(settings, tier)`). |
+| `every gacha option is at its default` | Compare `BogoChanceOf(tier)` for all four. |
+| `every animal that is not a special case is included`, `every special case animal loaded is left out, with its reason shown` | Add to the steps' own rule, without reading `specialReasonKey`: no `MarketValue` in `race.statBases`, or a listed value of 0 or less; and the names `AvP_Parasite_Spawn`, `AvP_Parasite_Lord`, `AvP_Parasite_Prime` (attack reason). Reasons in the order dryad, boss, alpha thrumbo, attacks on sight, no market value. |
+
+New:
+
+| Step | Must do or assert |
+|---|---|
+| `by default the second animal chance is {int}% for Bronze, {int}% for Silver, {int}% for Gold and {int}% for Platinum` | `BogoChanceOf` after reset. |
+| `by default the golden token chance is {int}%` | |
+| `the {string} second animal chance is set to {int}%` / `the {string} second animal chance is {int}%` | `SetBogoChance` (and apply) / `BogoChanceOf`. |
+| `over {int} lucky rolls in the {string} tier a second animal comes up {int} to {int} times and a golden token {int} to {int} times` | Bounds inclusive; attach counts. |
+| `no market value listed on the race of {string} leaves it out for having no market value, and ticking it on includes it in the Bronze tier` | In one `OnMain` with try/finally: remove the `MarketValue` entry from `race.statBases`, clear the game's cached value for that stat, apply. Assert not included, reason "left out: no market value"; tick on, apply, included and in `Included(Bronze)`. Finally: restore the entry and the cache, `ResetToDefaults()`, apply. Require first that the animal is included with no reason. |
+| `a market value of {int} listed on the race of {string} leaves it out for having no market value, and ticking it on includes it in the Bronze tier` | As above, setting the listed value. |
+| `a market value of {int} listed on the race of {string} leaves it included` | Same swap; included, in its tier, no reason. |
+| `no market value listed on the race of {string} is ticked on by Include All for the source {string}` | Left out, then `SetSourceIncluded(source, true)`, included. Same finally. |
+| `a fake boss setting and no market value on the race of {string} leave it out as a boss creature` | Both together; boss reason. |
+| `a fake creature comp that attacks on sight and no market value on the race of {string} leave it out for attacking on sight` | Both together; attack reason. |
+| `no animal from the game or a DLC is left out for having no market value` | No entry whose source is the base game or a DLC has the no-value reason. Attach every entry that has it, from any source. |
+| `{string} is left out for having no market value` | For real-mod checks: excluded with that reason. No scenario here uses it; optional. |
+
+### Custom steps, phase 9 (T062)
+
+Changed, **first**, or the pop-up pauses every existing scenario:
+
+| Step or code | Change |
+|---|---|
+| `the loaded map matches the master test map definition` | Set `GachaRecord.Current.WarningShown = true`. This is what keeps all existing scenarios working: it runs after every load and before any machine is placed. (`the gacha options are at their defaults` can't do it: it runs before the load, with no game.) |
+| `MasterBuild` (master save build) | Set `WarningShown = true` before saving, and bump `MasterMap.DefinitionVersion` to 2 so the master is rebuilt. |
+| `I save and reload the game` | Before `CloseDialogs`, remember whether the gacha warning was open after the load. Otherwise closing dialogs hides a wrong pop-up. |
+
+New:
+
+| Step | Must do or assert |
+|---|---|
+| `this colony has not been warned about the gacha machine` | `WarningShown = false`. |
+| `this colony is still not marked as warned` | `WarningShown` is false. |
+| `the gacha warning is open, titled {string}, with the customer's text and one OK button` | A `Dialog_MessageBox` with that title; body equals the step's own copy of the text in contracts/ui-and-text.md, word for word; only button A, the game's OK; `WarningShown` true. |
+| `no gacha warning is open` / `I close the gacha warning` / `no gacha warning popped up while the save loaded` | |
+| `{string} completes the gacha machine frame at \({int}, {int})` | `Frame.CompleteConstruction(colonist)`. |
+| `the gambling memory is called {string} and described {string}` | `AGM_NotGambling`'s stage label and description. |
+| `the gambling memory gives {int} mood, stacks to {int} and lasts {int} day` | `baseMoodEffect`, `stackLimit`, `durationDays`; `stackedEffectMultiplier` 1. |
+| `{string} has {int} gambling memories giving {int} mood` | Count of `AGM_NotGambling` memories and their total mood offset on that colonist. |
+| `no colonist other than {string} has a gambling memory` | |
+| `I make the oldest gambling memory of {string} {int} ticks older` | Add to that memory's `age`. |
+| `the colony has made {int} pulls, {int} since the last golden token` | `GachaRecord.Current`. |
+| `the panel of the gacha machine at \({int}, {int}) shows {int} pulls and {int} since the last golden token` | `GetInspectString()` has "Pulls in this colony: N" and "Pulls since the last golden token: N", with no blank line. |
+
+Close an open warning after each scenario (`AfterScenario`).
+
+### Custom steps, phase 10 (T067)
+
+**Rename the steps' `Arrival` class** (`TestState.cs`): inside `AnimalGachaMachine.Steps` it hides the
+mod's new `Arrival` enum.
+
+"The new animal" is the recorded arrival with the highest thing ID that is still spawned, so it is the
+second of a lucky pair and the latest replacement. Record new arrivals before acting on it.
+
+| Step | Must do or assert |
+|---|---|
+| `every gacha option is at its default` (changed) | Also the arrival option is Neutral. |
+| `the arrival option is set to {string}` / `the arrival option is {string}` | `Neutral`, `Stunned`, `Chance`, `Enraged`; set and apply / check. |
+| `every new animal is stunned` / `no new animal is stunned` / `the new animal is stunned` | `stances.stunner.Stunned`. |
+| `every new animal has {int} ticks of stun left` | Exactly that many, before any tick. |
+| `no new animal has moved` | Still on the cell it was first seen. |
+| `every new animal is in the manhunter state` | `MentalStateDef == Manhunter`. |
+| `a message says the new animal came from the {string} tier stunned` | "... ({TIER} tier), stunned for a moment." |
+| `a warning message says the new animal came from the {string} tier enraged` | "... ({TIER} tier), and it's enraged!", message type the game's small threat. |
+| `the lucky letter says of every new animal that it is stunned` / `... is enraged` | One line per animal: "{ANIMAL} is stunned for a moment." / "Careful: {ANIMAL} is enraged!". Count lines, as two animals may be the same kind. |
+| `over {int} arrival rolls in the {string} tier with the option {string} an animal is enraged {int} to {int} times and stunned {int} to {int} times` | `ArrivalRoll.Roll`; bounds inclusive; attach counts. |
+| `{int} free lucky draws from the {string} tier report each animal's own arrival, and in some the two differ` | Per draw: `arrivals` has one entry per animal matching its real state; at least one draw has two different entries. Remove the animals. |
+| `the new animal removes itself without dying` | `Destroy(DestroyMode.Vanish)`. Keep its kind label for the message checks. |
+| `the new animal dies` | `Kill`. |
+| `the new animal is moved {int} cells away from the machine` | Set position, stays spawned. |
+| `the new animal is taken off the map without being destroyed` | `DeSpawn`. |
+| `the new animal is within {int} cells of the machine` | |
+| `the replacement is a different kind of animal from the {string} tier` | Latest against the one before. |
+| `every new animal is a different kind` | All recorded arrivals have different races. |
+| `a message says the vanished animal was replaced by the new one from the {string} tier` | "{OLD} vanished as soon as it came out. The gacha machine gave you {NEW} instead ({TIER} tier)." |
+| `the message about the replacement says that it is stunned` | The same message, then "{NEW} is stunned for a moment." |
+| `a message says the last vanished animal could not be replaced and the payment was returned` | "{ANIMAL} vanished as soon as it came out, and the gacha machine had nothing to replace it. The payment was returned." |
+| `a message says the free vanished animal could not be replaced` | The same without the last sentence, and no "payment was returned" message. |
+| `no message says a gacha animal vanished` | No message containing "vanished as soon as it came out". |
+
+The existing "free draws" steps destroy the animals they make. From this phase the mod watches those,
+and would replace them if ticks ran afterwards in the same scenario. No scenario does that today.
+
+### Custom steps, phase 11 (T071)
+
+| Step | Must do or assert |
+|---|---|
+| `another mod has replaced the game's Bills tab` | Harmony prefix on `ITab_Bills.FillTab` (own Harmony ID) that records the selected thing and skips the original. Patch before the tab is opened. Take it off and close the tab in an `AfterScenario`, pass or fail. |
+| `the other mod's Bills tab was drawn for the gacha machine` | The prefix ran with the machine selected (wait frames for the tab to draw). |
+| `the gacha orders tab draws nothing of its own` / `the gacha orders tab draws the mod's own list` | Read, by reflection, what `ITab_GachaDraws` decided in `OnOpen`. |
+| `another mod orders a {string} draw at the machine` / `another mod orders a golden token {string} draw at the machine` | `machine.billStack.AddBill(BillUtility.MakeNewBill(recipe))`. |
+| `the order is a gacha draw order` | The machine's one order is a `Bill_GachaDraw`. |
+| `a bill the game makes for the recipe {string} is not a gacha draw order` | `MakeNewBill` for that recipe is not a `Bill_GachaDraw`. |
+
+### Custom steps, phase 12 (T073)
+
+| Step | Must do |
+|---|---|
+| `the race of {string} has no market value listed for this scenario` | As the phase 8 swap, restored in an `AfterScenario`. |
+| `I scroll the options' animal list to {string}` | |
+| `I select the gacha machine` | Select it with the inspect pane open. |
+| `I open the needs tab of {string}` | Select the colonist and open the Needs tab. |
+
+The other steps in the new look scenarios come from phases 9 and 10. Extend the existing clean-up to
+close the warning and the inspect tabs.
+
+### Fixtures
+
+No new saved fixture. `gacha-base` is still built by the steps, and rebuilt once in phase 9. The old
+"existing colony with a machine" (US5-2) is made inside the scenario. The stand-in Bills tab patch and
+the market value swaps live in the step code.
+
+### Manual checks added (RimWorld 1.7)
+
+12. **M12** With the creature mod that had the attackers switched on, open the options, Animals tab:
+    those creatures are unticked. Creatures with no price say "left out: no market value". Tick one on
+    and check it can come out.
+13. **M13** Open the options. Each tier has its own second animal box, the arrival choice works with
+    the mouse, the chances line shows only for the third choice, the note about usual values is there,
+    and nothing needs scrolling. Change a second animal number, close, restart: it is kept.
+14. **M14** With your bill menu mod on, open the machine's Bills tab, with that mod's switch on and
+    then off. Add an order both ways and watch a colonist do it.
+15. **M15** Build your first machine in an old colony: the warning appears and reads well. Load the
+    save again: it doesn't come back.
+16. **M16** Set animals to arrive stunned, then enraged, and draw with a colonist. The stunned animal
+    stands still for a few seconds. The enraged one attacks, and calms down in time.
+17. **M17** Do a few draws and look at the colonist's mood: "It's not gambling" is listed, with its
+    description, and the number goes up with each draw.
+
+### Ambiguities (second playtest build)
+
+1. **A draw whose payment is returned:** does it still count as a pull, and does the colonist keep the
+   mood? The spec only says a replacement isn't a new pull. The tests assert neither.
+2. **After the third replacement vanishes:** R17 and the data model say at most 3 replacements, and
+   that the payment returns when nothing can replace the animal. The tests read the cap as the second
+   case, so the payment is returned.
+3. **Spec US5-11 speaks of the paid animal.** For a golden token draw the tests expect the token back
+   (R17, "the same payment").
+4. **Enraged and stunned chances** are a suggestion until question 18 is answered (p10 "US5-9").
+5. contracts/test-hooks.md has no way to read which list the Bills tab draws; the step uses reflection.
 
 ## Ambiguities and contradictions
 

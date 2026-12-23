@@ -43,15 +43,15 @@ Feature: Animal Gacha Machine - drawing an animal
     And a message names the new animal and says it came from the "Bronze" tier
     And no gacha letter was sent
 
-  # A Platinum price is more than one stack of silver (research R6).
-  @us1 @master-save
+  # A Platinum price is more than one stack of silver (research R6): nine stacks at 4,500 (R23).
+  @us1 @master-save @p8
   Scenario: US1-3 - a Platinum draw gathers several stacks of silver and uses up exactly the price
     Given a gacha worker "Hal" stands at (100, 96)
     And the "Platinum" price in silver lies near the machine
     And 100 silver lies near the machine
     And I note the silver on the map
     When I order a "Platinum" draw at the machine
-    And I let the game run until 1 new animals have come out of the machine, at most 6000 ticks
+    And I let the game run until 1 new animals have come out of the machine, at most 12000 ticks
     Then exactly 1 times the "Platinum" price in silver has been used up
     And every new animal is from the "Platinum" tier
     And every new animal is wild, not tame and not hostile
