@@ -238,3 +238,113 @@ too, and a creature that is also a boss keeps the boss reason.
   Rescue Statue's working setup. All game access goes through `OnMain(...)`. Chances are tested with
   the options at 0% and 100%, and with 1,000 rolls through the test hooks, without spawning 1,000
   animals.
+
+---
+
+# After the first playtest (2026-12-23)
+
+Vanilla behaviour below was read from the game's code; "measured" was seen in the running game with
+the mods involved. Nothing of the new design has been run yet.
+
+## R16. No market value, and three more attackers (C3)
+
+- **Finding (measured)**: the game shows a stand-in (1 silver) for a creature with no value listed,
+  and other mods can raise it, so the shown value can't tell "worth little" from "nobody set one".
+- **Decision**: the rule reads the race's own data. A race is a special case when
+  `StatBaseDefined(StatDefOf.MarketValue)` is false, or the listed number is 0 or less. Inherited
+  values count as listed, because XML inheritance is resolved before the defs are read.
+- **Order of reasons**: dryad, boss, own quest, attacks on sight, then no market value, so the more
+  useful reason wins. The base game and DLCs have no other animal without a value than the dryads.
+  **Verify** with all DLCs.
+- **Named attackers**: `AvP_Parasite_Spawn`, `AvP_Parasite_Lord`, `AvP_Parasite_Prime` start a frenzy
+  on their first tick (measured for two; the third shares their base) and nothing in their data says
+  so. They join the documented names in the code, with the attack-on-sight reason.
+- **Not done**: treating a kind whose default faction is a permanent enemy as an attacker. Today it
+  would only add creatures this rule already catches, and the game's insects belong to such a faction
+  while the customer wants them in the pool.
+
+## R17. A prize that vanishes (bug)
+
+- **Finding (measured)**: some modded summoned creatures destroy themselves 8 to 10 ticks after they
+  appear, without dying and without an error. Our check right after spawning passes, so the draw
+  counted and the letter named an animal that was gone.
+- **Decision**: watch each drawn animal for **60 ticks**. If it is `Destroyed` and not `Dead`, pick
+  another from the same tier, leaving out the kinds that already vanished in this draw, spawn it the
+  normal way (arrival option included), and post a message naming both. The replacement is watched
+  too, up to 3 replacements. No new lucky rolls, no new pull counted, no second mood boost.
+- **Nothing left to give**: if it stood for the paid animal, put the same payment back beside the
+  machine; if it was the free second animal, only say so.
+- **Only `Destroyed` counts.** A creature that is not spawned for a while (carried, or latched on to
+  someone) or has died isn't replaced.
+- **Announce at once, correct later**: the message or letter still comes with the animal. Holding it
+  back for a second would delay every draw for a rare case.
+- **Not saved**: a save made inside that one second loses the watch. The cost is one missing
+  replacement; saving references to pawns that may be gone would risk load errors.
+
+## R18. One record per colony (C5, C9)
+
+- **Decision**: `GachaRecord : GameComponent` saves `totalPulls`, `pullsSinceToken` and
+  `warningShown`, and holds R17's watch list (not saved). The game adds missing game components when
+  a save is loaded, so existing colonies get one with zeros.
+- **Ticking**: `GameComponentTick` returns at once when nothing is watched.
+- **Removing the mod**: the game drops the unknown component with its usual message.
+
+## R19. The warning pop-up (C5)
+
+- **Decision**: `Building_GachaMachine.SpawnSetup`, when not loading, the machine is the player's,
+  the game is being played, and `warningShown` is false: set it and open a `Dialog_MessageBox`. This
+  covers machines built by colonists and in god mode.
+- **Effect on tests**: the window pauses the game. The test set-up marks the warning as shown for
+  every scenario that isn't about it, the master save build included.
+
+## R20. How animals arrive (C6)
+
+- **Stunned**: `pawn.stances.stunner.StunFor(466, null, addBattleLog: false)`. 7.77 seconds × 60.
+- **Enraged**: `MentalStateDefOf.Manhunter`, `forced` and `forceWake`. It is the game's own state for
+  an animal that attacks people and wears off by itself. If the game refuses, the animal is neutral
+  and the text doesn't claim otherwise. `Berserk` is meant for people; `ManhunterPermanent` never
+  ends; both rejected.
+- **Chance**: one roll per animal: below the tier's chance is enraged, below twice the chance is
+  stunned, otherwise neutral. The numbers live in `GachaDefaults` and are shown in the options, not
+  adjustable (the customer asked for the choice of four).
+- **Default neutral** keeps constitution IV ("never hostile"); the other three are the player's
+  choice, agreed with the customer and the owner.
+
+## R21. The mood boost (C7)
+
+- **Decision**: a ThoughtDef `AGM_NotGambling`, a plain `Thought_Memory`: `durationDays` 1,
+  `stackLimit` 10, `stackedEffectMultiplier` 1, `baseMoodEffect` 1. Each memory ages by itself, and at
+  10 the game renews the oldest. Given to the bill doer once the draw succeeded, null-safe all the
+  way (a worker from another mod may have no mood).
+
+## R22. Bills tab mods (C8), and the first Harmony patch
+
+- **Finding (read from such a mod)**: it hooks a prefix into `ITab_Bills.FillTab` and draws its own
+  window and switch there. Our tab overrides `FillTab` without calling the base, so the hook never
+  runs. The same mod widens the size every `ITab_Bills` starts with, which our list then fills: that
+  is why our window was so wide. Orders made there come from `BillUtility.MakeNewBill`, which gives a
+  plain `Bill_Production`.
+- **Tab**: when it opens, `ITab_GachaDraws` asks Harmony whether anyone has patched
+  `ITab_Bills.FillTab`. If so, `FillTab` and `TabUpdate` call the base and draw nothing of ours; no
+  mod is named. Otherwise nothing changes. Asked in `OnOpen`, not every frame, because the lookup is
+  slow.
+- **Orders**: one postfix on `BillUtility.MakeNewBill`: for a recipe with `GachaDrawExtension` the
+  result becomes a `Bill_GachaDraw`. **Why a patch** (constitution II): the method picks the class
+  from fixed recipe flags and offers no extension point. Swapping the bill after it was added was
+  rejected, because the other mod already holds on to the first one. Applied by hand with
+  `AccessTools` and a null check, one warning if it fails, from `Startup`.
+- **Limit**: that mod's list shows an empty tier like any other order. It can be placed there, waits,
+  spends nothing and shows our reason.
+- **Verify** with the real mod in the `agm-bill-menu` setup (not in this repo), its switch on and off.
+- **Not solved**: a panel in the customer's game that shows ten times the silver price. The price
+  taken is right, and the mod that draws it isn't known.
+
+## R23. Prices, chances and the token (C10, C11)
+
+- **Decision**: new numbers in `GachaDefaults`; the XML defaults follow. `BogoChances` is an array by
+  tier, saved as `bogoChanceBronze` and so on. The old single `bogoChance` in a playtester's settings
+  file is ignored: that build was never released.
+- **Token value 2,250**: half a Platinum draw, as before. At 1% it adds about 22 silver to a 100
+  silver draw, so it can't be farmed.
+- **Large payments**: a Platinum draw is now nine stacks of silver. The game looks through 200 cells
+  around the interaction spot for room, so they fit in the open. **Verify** with a real colonist.

@@ -33,6 +33,12 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 | 3.1 options window | Manual M4 |
 | 3.2 to 3.6 option changes | Pickle through the settings |
 | 4.1 to 4.7 pool choices | Pickle through the settings. Manual M4: the window |
+| 5.1, 5.2 warning pop-up | Pickle: first machine, second machine, after a load. `@looks`: the window |
+| 5.3 to 5.5 mood and counter | Pickle: real colonist and bill; save and load. `@looks`: the panel |
+| 5.6 to 5.9 arrival option | Pickle: each choice, then 1,000 rolls. `@looks`: stunned, enraged |
+| 5.10 to 5.12 vanished prize | Pickle: the step removes the animal itself |
+| 5.13, 5.14 Bills tab mods | Pickle: a stand-in patch on the game's tab. With the real mod: the `agm-bill-menu` setup, outside this repo |
+| No market value (C3) | Pickle: listed, not listed, 0. With real creature mods: the `agm-playtest-bugs` setup, outside this repo |
 | Edge: removed stone mod | Pickle: ask the converter for an unknown variant name. Manual M5 |
 | Edge: price 0, both lucky drops, machine destroyed mid-draw, boundary value | Pickle |
 | Edge: options naming an animal that isn't loaded, special cases left out, ranges kept in order | Pickle through the settings |
@@ -54,4 +60,7 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 ## Look states for `@looks`
 
 The machine idle, a normal draw's sparkle, a lucky draw's effect, the golden token on the ground,
-the orders tab with an empty tier, and the build menu entry.
+the orders tab with an empty tier, and the build menu entry. Added for the second playtest build: the
+warning pop-up, the machine's panel with the pull counts, a stunned and an enraged animal with their
+messages, the Tiers and chances tab with the third arrival choice picked, the Animals tab with a
+creature left out for having no market value, and the mood in the colonist's Needs tab.

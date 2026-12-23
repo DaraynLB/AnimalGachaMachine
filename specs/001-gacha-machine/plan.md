@@ -128,6 +128,33 @@ separate, so the shipped DLL has no test code.
 
 Art can start as soon as tasks exist; the texture paths are in the tree above.
 
+## Second playtest build (added 2026-12-23)
+
+Built on the branch `playtest-2`, from `main` after the first playtest. Input: spec.md, Clarifications
+"after the first playtest"; decisions R16 to R23. It changes or adds:
+
+```text
+Defs/ThoughtDefs/NotGambling.xml             # new
+Source/GachaRecord.cs                        # new: GameComponent (R17, R18)
+Source/Machine/Arrival.cs                    # new: the two enums, the roll, applying it (R20)
+Source/Machine/DrawBillPatch.cs              # new: postfix on BillUtility.MakeNewBill (R22)
+GachaDefaults, GachaSettings, GachaSettingsWindow, AnimalPool, GachaDraw, RecipeWorker_GachaDraw,
+Building_GachaMachine, ITab_GachaDraws, Startup, GachaDefOf; recipe, token and Keyed XML
+```
+
+Order: numbers and pool, then the colony record and what hangs on it, then what comes out of the
+machine, then the Bills tab. Each phase can be tested by itself.
+
+Constitution check for this round:
+
+| Principle | Assessment |
+|---|---|
+| II. Content First, Patch Last | **PASS, first patch**: one postfix, because the method that creates bills has no extension point (R22). Null-checked, one warning. |
+| III. Faithful to the Approved PRD | **PASS**: the changed numbers and additions are the customer's, agreed by the owner, and noted in the PRD (2026-12-23). Constitution III still quotes the first 10% chance; the PRD is what counts. |
+| IV. Every Animal, Fairly Drawn | **PASS**: arrivals are neutral by default; only the player can choose otherwise. A vanished prize is replaced or paid back, which this principle asks for. Three more documented names (R16). |
+| V. Save-Safe and Quiet | **PASS**: a game component with three saved values, added to old saves by the game. It ticks, but returns at once unless an animal was drawn in the last second. |
+| VI. Tested In Game | **PASS (planned)**: quickstart.md maps the new scenarios; the QA Analyst writes the tests before code. |
+
 ## Complexity Tracking
 
-*No entries: the Constitution Check found no violations.*
+*No entries: the Constitution Checks found no violations.*

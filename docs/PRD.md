@@ -32,6 +32,8 @@ A magic vending machine that dispenses a random animal. You pick a tier (Bronze,
 
 _Technical note, 2026-12-21:_ the vending machine look needs no DLC: the ancient vending machine is a base game object. The machine has new art of our own, a cleaned-up, working version of it (the customer's choice; see the v1 spec), so the question about it in section 9 is settled. The mod targets `net10.0` and Harmony 3.0, and adds no Harmony patches in v1.
 
+_Technical note, 2026-12-23:_ the second playtest build adds one Harmony patch, so that orders placed through another mod's version of the Bills tab follow the machine's own rules.
+
 ## 5. Core Mechanic
 
 ### 5.1 Getting the machine

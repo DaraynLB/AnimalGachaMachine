@@ -176,8 +176,71 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 
 ---
 
+# Second playtest build (added 2026-12-23, branch `playtest-2`)
+
+Input: spec.md, Clarifications "after the first playtest" and User Story 5; research.md R16 to R23.
+The rules at the top still apply, except that R22's one Harmony patch is allowed. The QA Analyst
+updates the tests **before** phase 8 starts: new scenarios for User Story 5 and C3, and the existing
+ones whose numbers or steps change (default prices and chances, the token's value, `RollLucky` and
+`BogoChance` by tier). Each phase runs only its own scenarios, the existing files it touches, and
+`loads-cleanly`.
+
+## Phase 8: Prices, chances and the pool (C3, C10, C11)
+
+**Goal**: the new default numbers, a second animal chance per tier, and creatures with no market value
+off by default.
+
+- [ ] T052 [US3] In `Source/GachaDefaults.cs`, the new prices and `BogoChances` by tier. The same prices in `Defs/RecipeDefs/GachaDraws.xml` (labels and counts), and market value 2250 in `Defs/ThingDefs_Items/GoldenToken.xml` (R23).
+- [ ] T053 [US3] In `Source/Settings/GachaSettings.cs`, replace `BogoChance` with `BogoChanceOf(tier)` and `SetBogoChance(tier, chance)`, saved per tier as in R23, reset and repaired like the other options. `GachaDraw.RollLucky(settings, tier)` uses the draw's tier.
+- [ ] T054 [US3] In `Source/Settings/GachaSettingsWindow.cs`, the "Second animal (%)" column in place of the old slider, and the note about usual values (FR-038, contracts/ui-and-text.md). Leave room for the arrival choice (T066).
+- [ ] T055 [US4] In `Source/Pool/AnimalPool.cs`, the "no market value" special case, read from the race's own data, and the three named attackers, in the order of reasons in R16. New reason text in the Keyed file.
+- [ ] T056 Update and add the step code for this phase in `Pickle/Steps/` as qa-report.md says. Build, run this phase's scenarios plus `gacha-foundation`, `gacha-us2-lucky`, `gacha-us3-options`, `gacha-us4-pool` and `loads-cleanly`, and record the results here. **Verify** (R16): with all DLCs only the dryads have no market value.
+- [ ] T057 **Verify** (R23): run the Platinum payment scenario (US1-3) at 4,500: nine stacks are gathered and exactly the price is used up.
+
+**Checkpoint**: open the draft PR.
+
+## Phase 9: The colony record: warning, mood and counter (C5, C7, C9)
+
+**Goal**: the pop-up on the first machine, +1 mood for the puller, and the pull counts.
+
+- [ ] T058 [US5] Create `Source/GachaRecord.cs` (R18; data-model.md "GachaRecord", the watch list comes in T063) with `Current`, null-safe when no game is running.
+- [ ] T059 [US5] In `Source/Machine/GachaDraw.cs`, count a successful draw once in the record. In `Source/Machine/Building_GachaMachine.cs`, add the two lines to the inspect text (no blank lines, or the game complains).
+- [ ] T060 [US5] In `Source/Machine/Building_GachaMachine.cs`, the first-machine pop-up (R19), with the customer's text word for word in the Keyed file.
+- [ ] T061 [US5] Create `Defs/ThoughtDefs/NotGambling.xml` (R21, contracts/defs-contract.md), add it to `Source/GachaDefOf.cs`, and give it to the colonist in `RecipeWorker_GachaDraw.Deliver` after a successful draw.
+- [ ] T062 [US5] Step code as qa-report.md says. First make the shared set-up and the master save build mark the warning as shown, or the pop-up pauses every existing scenario. Build, run this phase's scenarios plus `gacha-us1-draw` and `loads-cleanly`, and record the results here.
+
+## Phase 10: What comes out: vanished prizes and arrivals (playtest bug, C6)
+
+**Goal**: the player always has the prize the text named, and can choose how animals arrive.
+
+- [ ] T063 [US5] In `Source/GachaRecord.cs` and `Source/Machine/GachaDraw.cs`, watch, replace and pay back as R17 says. Reuse the draw's own picking and spawning, leaving out the kinds that vanished. `RecipeWorker_GachaDraw.Deliver` passes on what was paid (def and count) before it is used up. If the machine is gone, return the payment at the animal's last cell instead of drawing again.
+- [ ] T064 [US5] Create `Source/Machine/Arrival.cs` (data-model.md "ArrivalMode and Arrival", R20): `ArrivalRoll.Roll(mode, tier)` and applying the result to a spawned animal. A refused enraged state counts as neutral. Used for first, second and replacement animals; fill `DrawResult.arrivals`.
+- [ ] T065 [US5] In `Source/Machine/GachaDraw.cs`, the stunned and enraged texts and the vanished-prize messages (contracts/ui-and-text.md "Results").
+- [ ] T066 [US5] `ArrivalMode` in `Source/Settings/GachaSettings.cs` (saved, reset, repaired) and the choice with its line of chances in `Source/Settings/GachaSettingsWindow.cs`.
+- [ ] T067 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us1-draw`, `gacha-us2-lucky`, `gacha-edge` and `loads-cleanly`, and record the results here.
+- [ ] T068 [US5] Lead Developer: run the real creature check in the `agm-playtest-bugs` setup (outside this repo): a creature that removes itself, ticked on, is replaced; the reported attackers are off by default. Record the results here without naming the mods.
+
+## Phase 11: Bills tab mods (C8)
+
+**Goal**: a mod that replaces the game's Bills tab works on the machine, and its orders follow our rules.
+
+- [ ] T069 [US5] Create `Source/Machine/DrawBillPatch.cs` and apply it from `Source/Startup.cs` (R22): the postfix on `BillUtility.MakeNewBill`, null-checked, one warning if it can't be applied.
+- [ ] T070 [US5] In `Source/Machine/ITab_GachaDraws.cs`, hand `FillTab` and `TabUpdate` to the base when `ITab_Bills.FillTab` is patched, asked in `OnOpen` (R22).
+- [ ] T071 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool` (empty tier), the orders `@looks` states and `loads-cleanly`, and record the results here.
+- [ ] T072 [US5] Lead Developer: run the real-mod check in the `agm-bill-menu` setup (outside this repo), with that mod's switch on and off: the compact window and the switch show, an order placed there is a `Bill_GachaDraw`, and an empty tier's order waits with its reason. Look at the screenshots. Record the results here.
+
+## Phase 12: Finish
+
+- [ ] T073 Step code for the new look states in `Pickle/Steps/LookSteps.cs` (quickstart.md).
+- [ ] T074 [P] Update `README.md` for the arrival option and the new special case.
+- [ ] T075 Code and security review, fixes, then every scenario and `loads-cleanly` with the base game only and with all DLCs. Record the results here and merge.
+- [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
+
+---
+
 ## Dependencies & Execution Order
 
+- **Second playtest build**: phase 8, 9, 10, 11, 12 in that order. T063 needs T058; T064 and T066 can be built side by side.
 - **Setup → Foundational → US1**, strictly in that order.
 - **US2** needs US1's `TryDraw`, bill and recipe worker.
 - **US3** needs US1. T031 shows both chances, which only have an effect after US2.
