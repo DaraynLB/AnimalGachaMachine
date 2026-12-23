@@ -122,6 +122,8 @@ namespace AnimalGachaMachine.Steps
                 Map map = RequireMap(ctx);
                 // The storyteller's comps come back on every load.
                 MasterBuild.QuietTheGame();
+                // The warning pop-up pauses the game; only its own scenarios ask for it again.
+                MasterBuild.MarkWarned(ctx);
                 List<string> problems = MasterBuild.CheckMap(map);
                 ctx.Require(problems.Count == 0, "the loaded map does not match the master test map definition:\n" + string.Join("\n", problems));
             });
@@ -331,7 +333,12 @@ namespace AnimalGachaMachine.Steps
             }
 
             await ctx.WaitFrames(10);
-            await OnMain(MasterBuild.CloseDialogs);
+            await OnMain(() =>
+            {
+                // Looked at before the dialogs are closed, or a wrong pop-up would go unseen.
+                TestState.For(ctx).warningOpenAfterLoad = RecordSteps.Warnings().Count > 0;
+                MasterBuild.CloseDialogs();
+            });
             return null;
         }
 

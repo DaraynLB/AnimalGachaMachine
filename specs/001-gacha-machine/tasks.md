@@ -203,10 +203,10 @@ off by default.
 
 **Goal**: the pop-up on the first machine, +1 mood for the puller, and the pull counts.
 
-- [ ] T058 [US5] Create `Source/GachaRecord.cs` (R18; data-model.md "GachaRecord", the watch list comes in T063) with `Current`, null-safe when no game is running.
-- [ ] T059 [US5] In `Source/Machine/GachaDraw.cs`, count a successful draw once in the record. In `Source/Machine/Building_GachaMachine.cs`, add the two lines to the inspect text (no blank lines, or the game complains).
-- [ ] T060 [US5] In `Source/Machine/Building_GachaMachine.cs`, the first-machine pop-up (R19), with the customer's text word for word in the Keyed file.
-- [ ] T061 [US5] Create `Defs/ThoughtDefs/NotGambling.xml` (R21, contracts/defs-contract.md), add it to `Source/GachaDefOf.cs`, and give it to the colonist in `RecipeWorker_GachaDraw.Deliver` after a successful draw.
+- [x] T058 [US5] Create `Source/GachaRecord.cs` (R18; data-model.md "GachaRecord", the watch list comes in T063) with `Current`, null-safe when no game is running.
+- [x] T059 [US5] In `Source/Machine/GachaDraw.cs`, count a successful draw once in the record. In `Source/Machine/Building_GachaMachine.cs`, add the two lines to the inspect text (no blank lines, or the game complains).
+- [x] T060 [US5] In `Source/Machine/Building_GachaMachine.cs`, the first-machine pop-up (R19), with the customer's text word for word in the Keyed file.
+- [x] T061 [US5] Create `Defs/ThoughtDefs/NotGambling.xml` (R21, contracts/defs-contract.md), add it to `Source/GachaDefOf.cs`, and give it to the colonist in `RecipeWorker_GachaDraw.Deliver` after a successful draw.
 - [ ] T062 [US5] Step code as qa-report.md says. First make the shared set-up and the master save build mark the warning as shown, or the pop-up pauses every existing scenario. Build, run this phase's scenarios plus `gacha-us1-draw` and `loads-cleanly`, and record the results here.
 
 ## Phase 10: What comes out: vanished prizes and arrivals (playtest bug, C6)

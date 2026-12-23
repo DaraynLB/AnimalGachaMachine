@@ -29,6 +29,9 @@ namespace AnimalGachaMachine.Steps
 
         public int? notedSilver;
 
+        /// <summary>Whether the gacha warning was open after the last load, before dialogs were closed.</summary>
+        public bool? warningOpenAfterLoad;
+
         /// <summary>By thing ID, so dead or wandered animals still count.</summary>
         public readonly Dictionary<int, Arrival> arrivals = new Dictionary<int, Arrival>();
 

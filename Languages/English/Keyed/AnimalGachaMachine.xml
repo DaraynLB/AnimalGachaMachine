@@ -26,6 +26,14 @@
   <AGM_Letter_JackpotText>The gacha machine gave you {0} and {1} ({2} tier), and a golden token. Use it at the machine for a free draw from any tier.</AGM_Letter_JackpotText>
   <AGM_Message_Jammed>The gacha machine jammed. The payment was returned.</AGM_Message_Jammed>
 
+  <!-- Machine panel. {0} is a count of pulls in this colony. -->
+  <AGM_Panel_Pulls>Pulls in this colony: {0}</AGM_Panel_Pulls>
+  <AGM_Panel_SinceToken>Pulls since the last golden token: {0}</AGM_Panel_SinceToken>
+
+  <!-- The pop-up when a colony's first machine is finished. The text is the customer's own. -->
+  <AGM_Warning_Title>Gacha machine</AGM_Warning_Title>
+  <AGM_Warning_Text>It is highly recommended to look over the list of creatures the machine pulls from in the mod options menu before playing. Not all mod authors include prices on their creatures, the mod cannot account for every creature and every mod, and it is entirely possible a rather nasty surprise could come out if you are not careful. You can also adjust the price of each tier there to suit your mod list. Selection and pricing may vary! All purchases are final! No refunds.</AGM_Warning_Text>
+
   <!-- Mod options -->
   <AGM_Tab_Tiers>Tiers and chances</AGM_Tab_Tiers>
   <AGM_Tab_Animals>Animals</AGM_Tab_Animals>

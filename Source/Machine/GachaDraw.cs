@@ -108,6 +108,9 @@ namespace AnimalGachaMachine
                 result.token = DropToken(machine);
             }
 
+            // One lever pull is one pull, however many animals came out.
+            GachaRecord.Current?.CountPull(result.token != null);
+
             if (result.animals.Count > 1 || result.token != null)
             {
                 ShowLucky(result);

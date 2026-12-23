@@ -19,6 +19,7 @@ namespace AnimalGachaMachine
         public static RecipeDef AGM_TokenDraw_Platinum;
         public static ThingDef AGM_GoldenToken;
         public static FleckDef AGM_Sparkle;
+        public static ThoughtDef AGM_NotGambling;
 
         /// <summary>The base game's sound for a lucky draw.</summary>
         public static SoundDef Quest_Succeded;
