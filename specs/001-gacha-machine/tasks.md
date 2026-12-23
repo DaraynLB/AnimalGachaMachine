@@ -250,7 +250,21 @@ enraged follows the tier" (Platinum 152 enraged, 217 stunned in 1,000 rolls; all
 run's two other failures were a temporary scenario left in the deployed mod folder, since deleted.
 Rerun of `gacha-p10-arrivals.feature` with all DLCs: 28/29, US5-9 again (Platinum 223 enraged, 156
 stunned, report `2026-12-23_161302`). The other Platinum samples of these runs are 185 to 216, and the
-roll is `Rand.Range(0, 100)` against the tier's number. Not merged until this is settled.
+roll is `Rand.Range(0, 100)` against the tier's number. Not merged until this was settled.
+
+**Settled** (2026-12-23): the roll is right and the test's bounds were too narrow. A temporary probe
+in the game with all DLCs, once inside US5-9 itself, rolled Platinum 3 x 2,000 batches of 1,000: means 199
+to 200, standard deviation 12.3 to 12.9 (independent rolls give 200 and 12.65), 2 to 6 batches of 2,000
+outside 160 to 242, and nothing patches the game's random numbers. A correct build failed the scenario in
+about 0.5% of runs. Two failures in a row is still very unlikely, and no other cause was found. The QA
+Analyst confirmed the test was wrong: US5-9, US5-16 and US2-4 now use 10,000 rolls with bounds of 5
+standard deviations, a stricter check of the percentages. If one of them fails again, treat it as real.
+
+**Full runs after that**: all DLCs 151/151 (report `2026-12-23_165007`); base game only 150/151 (report
+`2026-12-23_170426`), where US1-4 drew no baby in 300 squirrels (the known 1.5% chance, R9 above). That step now
+draws until it has seen all four, at most 1,000; `gacha-us1-draw.feature` then 15/15 with all DLCs (report
+`2026-12-23_172142`) and with the base game only (`2026-12-23_172421`). Both full runs also list one failure
+from the leftover temporary probe scenario in the deployed mod folder; it isn't in the repo.
 
 ## Phase 14: Look check and second playtest build
 

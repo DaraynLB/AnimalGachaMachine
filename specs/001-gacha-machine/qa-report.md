@@ -223,7 +223,7 @@ Add `Pickle/Fixtures/` to `.gitignore`.
 | `each silver order asks for exactly its tier's price in silver` | For a bill of each recipe, the ingredient count required of Silver (`CountRequiredOfFor`) equals the price. |
 | `only {string} is included in its tier` | Exclude every other entry of that animal's tier via `includeOverrides`, include this one. |
 | `{int} free draws from the {string} tier all give a wild, calm animal of that tier` | |
-| `{int} free draws from the {string} tier give both genders, babies and adults` | Over the run: a male, a female, at least one in the race's first life stage and one in its last. |
+| `at most {int} free draws from the {string} tier give both genders, babies and adults` | Over the run: a male, a female, at least one in the race's first life stage and one in its last. |
 
 ### T029: `LuckySteps.cs`
 
