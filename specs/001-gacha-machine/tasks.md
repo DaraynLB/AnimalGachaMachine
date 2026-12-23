@@ -244,6 +244,14 @@ off by default.
 - [x] T079 [US5] `Source/Settings/GachaSettingsWindow.cs`: the eight number boxes, shown only in the chance mode (FR-040), replacing the fixed line of percentages.
 - [x] T080 [US5] Step code, build, run the options, arrivals and pool scenarios, the options `@looks` states and `loads-cleanly`; record the results here. **Run** 2026-12-23: us4-pool 20/20 (report `2026-12-23_154246`), p10-arrivals 29/29 (`2026-12-23_154416`), loads-cleanly 5/5 (`2026-12-23_154625`), all of `looks.feature` 24/24 (`2026-12-23_154643`), us3-options 15/16 (`2026-12-23_154117`). The one us3-options failure was a test fault (it expected 90% where FR-040 cuts to 85%), since fixed by the QA Analyst: us3-options 16/16 (`2026-12-23_154938`). `looks.feature` then 23/24 (`2026-12-23_155055`): a modded animal ended up in its addon's own state (`HitoMonsterHunterPermanent`) instead of Manhunter, so the message had no enraged warning; `Arrival.Apply` and the manhunter step now accept any aggressive state. After that: p10-arrivals 29/29 (`2026-12-23_155551`), loads-cleanly 5/5 (`2026-12-23_155753`), `looks.feature:217` 1/1 (`2026-12-23_155810`; the animal is drawn at random, so this does not show that the same creature was drawn again).
 
+**Full runs on the branch** (2026-12-23): base game only 151/151 (report `2026-12-23_161504`). All DLCs
+(report `2026-12-23_160406`): every committed scenario passed except US5-9 "a chance of stunned or
+enraged follows the tier" (Platinum 152 enraged, 217 stunned in 1,000 rolls; allowed 160 to 242). The
+run's two other failures were a temporary scenario left in the deployed mod folder, since deleted.
+Rerun of `gacha-p10-arrivals.feature` with all DLCs: 28/29, US5-9 again (Platinum 223 enraged, 156
+stunned, report `2026-12-23_161302`). The other Platinum samples of these runs are 185 to 216, and the
+roll is `Rand.Range(0, 100)` against the tier's number. Not merged until this is settled.
+
 ## Phase 14: Look check and second playtest build
 
 - [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
