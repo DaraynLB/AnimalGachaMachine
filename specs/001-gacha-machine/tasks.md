@@ -268,7 +268,7 @@ from the leftover temporary probe scenario in the deployed mod folder; it isn't 
 
 ## Phase 14: Look check and second playtest build
 
-- [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
+- [x] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build. **Look check** (2026-12-23): 24 states, all match the approved art and the spec; `@looks` 24/24 (report `2026-12-23_172840`). The second playtest build was then uploaded to the unlisted playtest item.
 
 ---
 
