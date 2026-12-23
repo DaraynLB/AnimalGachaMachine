@@ -231,8 +231,8 @@ off by default.
 
 ## Phase 12: Finish
 
-- [ ] T073 Step code for the new look states in `Pickle/Steps/LookSteps.cs` (quickstart.md).
-- [ ] T074 [P] Update `README.md` for the arrival option and the new special case.
+- [x] T073 Step code for the new look states in `Pickle/Steps/LookSteps.cs` (quickstart.md). **Done** 2026-12-23: `@looks` 20/20 pass (report `2026-12-23_112436`).
+- [x] T074 [P] Update `README.md` for the arrival option and the new special case.
 - [ ] T075 Code and security review, fixes, then every scenario and `loads-cleanly` with the base game only and with all DLCs. Record the results here and merge.
 - [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
 
