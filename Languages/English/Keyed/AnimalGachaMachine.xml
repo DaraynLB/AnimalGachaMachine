@@ -60,7 +60,8 @@
   <AGM_ArrivalMode_Stunned>Stunned</AGM_ArrivalMode_Stunned>
   <AGM_ArrivalMode_Chance>A chance of stunned or enraged</AGM_ArrivalMode_Chance>
   <AGM_ArrivalMode_Enraged>Enraged</AGM_ArrivalMode_Enraged>
-  <AGM_Option_ArrivalChances>Enraged: Bronze {0}, Silver {1}, Gold {2}, Platinum {3}. Stunned: the same again.</AGM_Option_ArrivalChances>
+  <AGM_Option_EnragedChance>Enraged (%)</AGM_Option_EnragedChance>
+  <AGM_Option_StunnedChance>Stunned (%)</AGM_Option_StunnedChance>
   <AGM_Option_Reset>Reset to defaults</AGM_Option_Reset>
   <AGM_Option_ResetConfirm>Put every gacha machine option back to its default? This also forgets moved and excluded animals.</AGM_Option_ResetConfirm>
   <AGM_Option_Source>Source</AGM_Option_Source>
@@ -68,6 +69,12 @@
   <AGM_Option_IncludeAll>Include All</AGM_Option_IncludeAll>
   <AGM_Option_ExcludeAll>Exclude All</AGM_Option_ExcludeAll>
   <AGM_Option_Search>Search by name</AGM_Option_Search>
+  <!-- The buttons over the animal list; {0} is what is picked. -->
+  <AGM_Option_Sort>Sort: {0}</AGM_Option_Sort>
+  <AGM_Option_SortBySource>by mod and name</AGM_Option_SortBySource>
+  <AGM_Option_SortByTier>by tier</AGM_Option_SortByTier>
+  <AGM_Option_TierFilter>Tier: {0}</AGM_Option_TierFilter>
+  <AGM_Option_AllTiers>All</AGM_Option_AllTiers>
   <AGM_Option_BaseGame>Base game</AGM_Option_BaseGame>
   <AGM_Option_Auto>Auto</AGM_Option_Auto>
   <!-- The tier button of an animal not moved by hand; {0} is the tier its value gives. -->

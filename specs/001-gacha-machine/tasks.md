@@ -91,7 +91,7 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 - [x] T023 [US1] Build, run the US1 scenarios plus `loads-cleanly`, and record the results here. **Verify**: a Platinum draw gathers three stacks of silver on the floor and charges exactly the price (R6); babies and both genders come out (R9, which also says what to do if no babies come out).
   - **Results (2026-12-21)**: `gacha-us1-draw` and `loads-cleanly` pass 20 of 20 (report `2026-12-21_172831`). The first run had 19 of 20: the destroyed-machine step counted the 125 silver the game leaves behind from the building itself (test step fixed in f601616; the mod was not at fault).
   - **Verify R6 (checked in part)**: a Platinum draw uses up exactly the price from several stacks. Not checked: how the stacks look gathered on the floor.
-  - **Verify R9 (checked)**: the game's own age roll can't give some babies (squirrel), so the mod picks an even age from 0 to life expectancy. Babies and both genders came out in 300 draws. Only about 1.4% of squirrels are babies, so the 300-draw scenario can fail by chance about 1.6% of the time.
+  - **Verify R9 (checked)**: the game's own age roll can't give some babies (squirrel), so the mod picks an even age from 0 to life expectancy. Babies and both genders came out in 300 draws. Only about 1.4% of squirrels are babies, so the 300-draw scenario can fail by chance about 1.6% of the time. Fixed 2026-12-23 by drawing until all have been seen, at most 1,000 draws.
 
 **Checkpoint**: the mod is playable: build, pay, pull, animal.
 
@@ -234,6 +234,40 @@ off by default.
 - [x] T073 Step code for the new look states in `Pickle/Steps/LookSteps.cs` (quickstart.md). **Done** 2026-12-23: `@looks` 20/20 pass (report `2026-12-23_112436`).
 - [x] T074 [P] Update `README.md` for the arrival option and the new special case.
 - [x] T075 Code and security review, fixes, then every scenario and `loads-cleanly` with the base game only and with all DLCs. Record the results here and merge. **Review done** 2026-12-23: code review approve, security review no issues; minor fixes in 9d855b4 (p10-arrivals 22/22, us2-lucky 9/9, loads-cleanly 5/5). **Full runs** 2026-12-23: 129/129 with all DLCs (report `2026-12-23_152027`) and with the base game only (report `2026-12-23_152744`). Merged in PR #3. C13 and C14 (approved 2026-12-23) follow on their own branch before T076.
+
+## Phase 13: Options window additions (C13, C14)
+
+**Goal**: sort and filter the animal list by tier; change the stunned and enraged chances.
+
+- [x] T077 [US5] `Source/Settings/GachaSettingsWindow.cs`: a "Sort" button (by mod and name, or by tier) and a "Tier" filter on the Animals tab (FR-039). Include All and Exclude All are unchanged.
+- [x] T078 [US5] `Source/Settings/GachaSettings.cs`: per-tier enraged and stunned chances (defaults `GachaDefaults.ArrivalChances`), saved, reset and repaired; together at most 100% per tier. `Source/Machine/Arrival.cs` uses them.
+- [x] T079 [US5] `Source/Settings/GachaSettingsWindow.cs`: the eight number boxes, shown only in the chance mode (FR-040), replacing the fixed line of percentages.
+- [x] T080 [US5] Step code, build, run the options, arrivals and pool scenarios, the options `@looks` states and `loads-cleanly`; record the results here. **Run** 2026-12-23: us4-pool 20/20 (report `2026-12-23_154246`), p10-arrivals 29/29 (`2026-12-23_154416`), loads-cleanly 5/5 (`2026-12-23_154625`), all of `looks.feature` 24/24 (`2026-12-23_154643`), us3-options 15/16 (`2026-12-23_154117`). The one us3-options failure was a test fault (it expected 90% where FR-040 cuts to 85%), since fixed by the QA Analyst: us3-options 16/16 (`2026-12-23_154938`). `looks.feature` then 23/24 (`2026-12-23_155055`): a modded animal ended up in its addon's own state (`HitoMonsterHunterPermanent`) instead of Manhunter, so the message had no enraged warning; `Arrival.Apply` and the manhunter step now accept any aggressive state. After that: p10-arrivals 29/29 (`2026-12-23_155551`), loads-cleanly 5/5 (`2026-12-23_155753`), `looks.feature:217` 1/1 (`2026-12-23_155810`; the animal is drawn at random, so this does not show that the same creature was drawn again).
+
+**Full runs on the branch** (2026-12-23): base game only 151/151 (report `2026-12-23_161504`). All DLCs
+(report `2026-12-23_160406`): every committed scenario passed except US5-9 "a chance of stunned or
+enraged follows the tier" (Platinum 152 enraged, 217 stunned in 1,000 rolls; allowed 160 to 242). The
+run's two other failures were a temporary scenario left in the deployed mod folder, since deleted.
+Rerun of `gacha-p10-arrivals.feature` with all DLCs: 28/29, US5-9 again (Platinum 223 enraged, 156
+stunned, report `2026-12-23_161302`). The other Platinum samples of these runs are 185 to 216, and the
+roll is `Rand.Range(0, 100)` against the tier's number. Not merged until this was settled.
+
+**Settled** (2026-12-23): the roll is right and the test's bounds were too narrow. A temporary probe
+in the game with all DLCs, once inside US5-9 itself, rolled Platinum 3 x 2,000 batches of 1,000: means 199
+to 200, standard deviation 12.3 to 12.9 (independent rolls give 200 and 12.65), 2 to 6 batches of 2,000
+outside 160 to 242, and nothing patches the game's random numbers. A correct build failed the scenario in
+about 0.5% of runs. Two failures in a row is still very unlikely, and no other cause was found. The QA
+Analyst confirmed the test was wrong: US5-9, US5-16 and US2-4 now use 10,000 rolls with bounds of 5
+standard deviations, a stricter check of the percentages. If one of them fails again, treat it as real.
+
+**Full runs after that**: all DLCs 151/151 (report `2026-12-23_165007`); base game only 150/151 (report
+`2026-12-23_170426`), where US1-4 drew no baby in 300 squirrels (the known 1.5% chance, R9 above). That step now
+draws until it has seen all four, at most 1,000; `gacha-us1-draw.feature` then 15/15 with all DLCs (report
+`2026-12-23_172142`) and with the base game only (`2026-12-23_172421`). Both full runs also list one failure
+from the leftover temporary probe scenario in the deployed mod folder; it isn't in the repo.
+
+## Phase 14: Look check and second playtest build
+
 - [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
 
 ---

@@ -70,14 +70,15 @@ Feature: Animal Gacha Machine - how animals arrive, and prizes that vanish
     And every new animal is in the manhunter state
     And the lucky letter says of every new animal that it is enraged
 
-  # FR-033: enraged by tier, and stunned equally often. The numbers are ours until question 18 is
-  # answered; if it changes them, change these four lines. Bounds are over three standard deviations.
+  # FR-033: the default chances (confirmed by the customer, question 18): enraged by tier, and
+  # stunned equally often. Bounds are 5 standard deviations over 10,000 rolls, so a correct build
+  # fails this by chance less than once in 100,000 runs.
   @us5 @c6 @master-save
   Scenario: US5-9 - a chance of stunned or enraged follows the tier
-    Then over 1000 arrival rolls in the "Bronze" tier with the option "Chance" an animal is enraged 25 to 80 times and stunned 25 to 80 times
-    And over 1000 arrival rolls in the "Silver" tier with the option "Chance" an animal is enraged 70 to 132 times and stunned 70 to 132 times
-    And over 1000 arrival rolls in the "Gold" tier with the option "Chance" an animal is enraged 112 to 190 times and stunned 112 to 190 times
-    And over 1000 arrival rolls in the "Platinum" tier with the option "Chance" an animal is enraged 160 to 242 times and stunned 160 to 242 times
+    Then over 10000 arrival rolls in the "Bronze" tier with the option "Chance" an animal is enraged 391 to 609 times and stunned 391 to 609 times
+    And over 10000 arrival rolls in the "Silver" tier with the option "Chance" an animal is enraged 850 to 1150 times and stunned 850 to 1150 times
+    And over 10000 arrival rolls in the "Gold" tier with the option "Chance" an animal is enraged 1321 to 1679 times and stunned 1321 to 1679 times
+    And over 10000 arrival rolls in the "Platinum" tier with the option "Chance" an animal is enraged 1800 to 2200 times and stunned 1800 to 2200 times
 
   @us5 @c6 @edge @master-save
   Scenario: US5-9 - the other three choices are never left to chance
@@ -90,6 +91,63 @@ Feature: Animal Gacha Machine - how animals arrive, and prizes that vanish
     Given the arrival option is set to "Chance"
     And the second animal chance is set to 100%
     Then 100 free lucky draws from the "Bronze" tier report each animal's own arrival, and in some the two differ
+
+  # -------------------------------------------------------------------------------------------
+  # C14, FR-040, US5-16: draws use the player's own chances
+  # -------------------------------------------------------------------------------------------
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - a tier's own numbers are used and the other tiers keep theirs
+    Given the "Bronze" stunned chance is set to 0%
+    And the "Bronze" enraged chance is set to 100%
+    Then over 1000 arrival rolls in the "Bronze" tier with the option "Chance" an animal is enraged 1000 to 1000 times and stunned 0 to 0 times
+    And over 10000 arrival rolls in the "Silver" tier with the option "Chance" an animal is enraged 850 to 1150 times and stunned 850 to 1150 times
+    And over 10000 arrival rolls in the "Gold" tier with the option "Chance" an animal is enraged 1321 to 1679 times and stunned 1321 to 1679 times
+    And over 10000 arrival rolls in the "Platinum" tier with the option "Chance" an animal is enraged 1800 to 2200 times and stunned 1800 to 2200 times
+
+  # Enraged and stunned have their own numbers. Bounds are 5 standard deviations over 10,000 rolls.
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - different enraged and stunned numbers each come out as often as set
+    Given the "Silver" enraged chance is set to 30%
+    And the "Silver" stunned chance is set to 50%
+    Then over 10000 arrival rolls in the "Silver" tier with the option "Chance" an animal is enraged 2770 to 3230 times and stunned 4750 to 5250 times
+
+  @us5 @c14 @edge @master-save @p13
+  Scenario: US5-16 - two numbers that make 100 leave no animal neutral
+    Given the "Gold" enraged chance is set to 60%
+    And the "Gold" stunned chance is set to 40%
+    Then over 10000 arrival rolls in the "Gold" tier with the option "Chance" an animal is enraged 5755 to 6245 times and stunned 3755 to 4245 times
+    And over 1000 arrival rolls in the "Gold" tier with the option "Chance" no animal is neutral
+
+  @us5 @c14 @edge @master-save @p13
+  Scenario: US5-16 - with both numbers at 0 every animal is neutral
+    Given the "Platinum" enraged chance is set to 0%
+    And the "Platinum" stunned chance is set to 0%
+    Then over 1000 arrival rolls in the "Platinum" tier with the option "Chance" an animal is enraged 0 to 0 times and stunned 0 to 0 times
+
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - a real draw uses the tier's enraged number
+    Given the arrival option is set to "Chance"
+    And the "Bronze" stunned chance is set to 0%
+    And the "Bronze" enraged chance is set to 100%
+    When a free "Bronze" draw happens at the machine
+    Then every new animal is in the manhunter state
+    And a warning message says the new animal came from the "Bronze" tier enraged
+
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - a real draw uses the tier's stunned number
+    Given the arrival option is set to "Chance"
+    And the "Gold" enraged chance is set to 0%
+    And the "Gold" stunned chance is set to 100%
+    When a free "Gold" draw happens at the machine
+    Then every new animal is stunned
+    And a message says the new animal came from the "Gold" tier stunned
+
+  @us5 @c14 @edge @master-save @p13
+  Scenario: US5-16 - the other three arrival options ignore the numbers
+    Given the "Bronze" stunned chance is set to 0%
+    And the "Bronze" enraged chance is set to 100%
+    Then over 1000 arrival rolls in the "Bronze" tier with the option "Neutral" an animal is enraged 0 to 0 times and stunned 0 to 0 times
+    And over 1000 arrival rolls in the "Bronze" tier with the option "Stunned" an animal is enraged 0 to 0 times and stunned 1000 to 1000 times
 
   @us5 @c6 @edge @master-save
   Scenario: US5-6 - the arrival choice is kept after a restart, and reset returns it to neutral

@@ -61,6 +61,8 @@ The customer asked for these while playing the first test version, and the owner
 - C3: a creature with no market value listed, or a listed value of 0, is a special case: off by default, with its reason shown, and the player can tick it on (FR-022, research.md R16).
 - C5: a warning pop-up, once per colony, when the first machine is built. Its text is the customer's own (FR-032).
 - C6: a mod option for how animals arrive: neutral (default), stunned, a chance of stunned or enraged, or enraged. Stunned lasts 7.77 seconds at normal speed. "Enraged" is the game's manhunter state (FR-033). The chances (Bronze 5%, Silver 10%, Gold 15%, Platinum 20% for enraged, and the same again for stunned) were our suggestion; she confirmed them (question 18).
+- C13 (added 2026-12-23): the Animals tab can be sorted by tier and can show one tier at a time (FR-039).
+- C14 (added 2026-12-23): the player can change the stunned and enraged chances of each tier. They show only while the arrival option is "a chance of stunned or enraged". Enraged and stunned have their own numbers, and a tier's two together can't exceed 100% (FR-040).
 - C7: +1 mood for the colonist who pulls the lever, up to +10, each fading after one day (FR-034).
 - C8: a mod that replaces the game's Bills tab also works on the machine (FR-035).
 - C9: a pull counter for the whole colony, shown when the machine is selected (FR-036). It starts at 0 in this version, so earlier pulls aren't counted.
@@ -186,12 +188,14 @@ The player is warned once about the machine's surprises, gets a small mood boost
 6. **Given** the arrival option is "neutral" (the default), **When** draws are made, **Then** animals arrive as in Story 1, scenario 4.
 7. **Given** the option is "stunned", **When** a draw finishes, **Then** every animal it gives can't move or act for 7.77 seconds (466 ticks), then behaves normally, and the text says it is stunned.
 8. **Given** the option is "enraged", **When** a draw finishes, **Then** every animal it gives is in the manhunter state, and the text warns the player.
-9. **Given** the option is "a chance of stunned or enraged", **When** many draws are made in a tier, **Then** animals arrive enraged about 5% (Bronze), 10% (Silver), 15% (Gold) or 20% (Platinum) of the time, stunned equally often, and otherwise neutral; each animal of a lucky draw is rolled by itself.
+9. **Given** the option is "a chance of stunned or enraged", **When** many draws are made in a tier, **Then** animals arrive enraged about 5% (Bronze), 10% (Silver), 15% (Gold) or 20% (Platinum) of the time, stunned equally often, and otherwise neutral; each animal of a lucky draw is rolled by itself. These are the defaults; scenario 16 covers the player's own numbers.
 10. **Given** a drawn animal removes itself without dying within 60 ticks, **When** that happens, **Then** another animal from the same tier, of a different kind, appears by the machine at no cost, and a message names both.
 11. **Given** the paid animal vanished and nothing in the tier can replace it, **When** the machine gives up, **Then** the payment is returned beside the machine and a message says so.
 12. **Given** a drawn animal dies or walks away within 60 ticks, **When** that happens, **Then** nothing is replaced.
 13. **Given** a mod that replaces the game's Bills tab, **When** the player opens the machine's Bills tab, **Then** that mod's window and its switch are shown, and orders added there behave like ours: an empty tier's order waits with the reason, and a failed draw costs nothing.
 14. **Given** no such mod, **When** the player opens the Bills tab, **Then** it looks and works as before.
+15. **Given** the Animals tab, **When** the player switches Sort to "by tier", **Then** the list runs Bronze to Platinum, keeping the usual order (by mod, then name) inside each tier. Picking one tier in the Tier filter shows only that tier's animals, together with the source and search filters. Include All and Exclude All still act on the whole picked source.
+16. **Given** the arrival option is "a chance of stunned or enraged", **When** the player changes a tier's enraged or stunned chance, **Then** draws from that tier use the new number, other tiers are unchanged, the two never add up to more than 100%, the numbers are kept after a restart, and "Reset to defaults" brings back 5, 10, 15 and 20% for both. With any other arrival option the number boxes are not shown.
 
 ---
 
@@ -260,12 +264,14 @@ The player is warned once about the machine's surprises, gets a small mood boost
 **After the first playtest (added 2026-12-23)**
 
 - **FR-032**: The first machine finished in a colony MUST show the warning pop-up in contracts/ui-and-text.md, once per colony. It MUST NOT appear when a save is loaded.
-- **FR-033**: The options MUST let the player choose how animals arrive: neutral (default), stunned, a chance of stunned or enraged by tier, or enraged. It applies to every animal the machine gives, and the message or letter MUST say when one is stunned or enraged.
+- **FR-033**: The options MUST let the player choose how animals arrive: neutral (default), stunned, a chance of stunned or enraged by tier, or enraged. It applies to every animal the machine gives, and the message or letter MUST say when one is stunned or enraged. A mod's own aggressive mental state counts as enraged.
 - **FR-034**: A finished draw MUST give the colonist who pulled the lever, and nobody else, the "It's not gambling" memory: +1 mood, up to +10, each lasting one day.
 - **FR-035**: When another mod changes the game's Bills tab, the machine MUST show that version of the tab. Draw orders created by any mod MUST follow the same rules as ours.
 - **FR-036**: The machine's panel MUST show the colony's total pulls and the pulls since the last golden token. Both MUST be saved with the colony.
 - **FR-037**: An animal that disappears without dying within 60 ticks of a draw MUST be replaced as in Story 5, scenarios 10 and 11, with a message naming what the player really has.
 - **FR-038**: The options MUST show a small note that tiers go by a kind's usual value, and the animal you get can be worth more or less.
+- **FR-039**: The Animals tab MUST offer sorting by tier or by source and name, and a filter showing one tier or all of them. Neither choice is saved or reset with the options.
+- **FR-040**: While the arrival option is "a chance of stunned or enraged", the options MUST show eight whole-percent number boxes (enraged and stunned for each tier). Each is 0 to 100, a tier's two MUST NOT add up to more than 100 (the one being set is cut down to fit), and they are saved and reset with the other options. A saved pair over 100% keeps enraged and cuts stunned.
 
 **Robustness**
 
@@ -289,7 +295,7 @@ The player is warned once about the machine's surprises, gets a small mood boost
 - **SC-001**: The mod loads with zero errors or warnings in the dev console with the base game only, and with DLCs and at least one animal mod active.
 - **SC-002**: A new colony can build the machine with no research for exactly the listed cost.
 - **SC-003**: 100% of finished draws charge exactly the tier price (or one token), produce an animal from the chosen tier that is wild, not tame and not hostile, and show the sparkles and message; 0% of interrupted draws charge anything.
-- **SC-004**: Over 1,000 draws per tier at default settings, buy-one-get-one happens on 7–13% of Bronze, 4.5–9.5% of Silver, 3–7.5% of Gold and 1.3–5% of Platinum draws, and a golden token drops on 0.2–2% of draws.
+- **SC-004**: Over 1,000 draws per tier at default settings, buy-one-get-one happens on 7–13% of Bronze, 4.5–9.5% of Silver, 3–7.5% of Gold and 1.3–5% of Platinum draws, and a golden token drops on 0.2–2% of draws. The test checks this over 10,000 rolls per tier with tighter bounds, so a correct build doesn't fail by bad luck.
 - **SC-005**: Over many draws from one tier, both babies and adults of both genders come out.
 - **SC-006**: 0 excluded animals come out over 500 draws from a tier that contains excluded animals, and an animal ticked back on after Exclude All does come out.
 - **SC-007**: Every option change (prices, ranges, chances, tier moves, pool) is visible in the next draw without restarting the game, and is still there after a restart.

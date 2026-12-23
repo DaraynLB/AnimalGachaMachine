@@ -306,8 +306,8 @@ A returned payment also delays the order by 600 ticks.
   and the text doesn't claim otherwise. `Berserk` is meant for people; `ManhunterPermanent` never
   ends; both rejected.
 - **Chance**: one roll per animal: below the tier's chance is enraged, below twice the chance is
-  stunned, otherwise neutral. The numbers live in `GachaDefaults` and are shown in the options, not
-  adjustable (the customer asked for the choice of four).
+  stunned, otherwise neutral. The default numbers live in `GachaDefaults`; the player can change
+  them in the options (C14, FR-040).
 - **Default neutral** keeps constitution IV ("never hostile"); the other three are the player's
   choice, agreed with the customer and the owner.
 

@@ -94,7 +94,8 @@ namespace AnimalGachaMachine.Steps
         [Then("every new animal is in the manhunter state")]
         public Task AllManhunters(PickleContext ctx)
         {
-            return ForEveryAnimal(ctx, p => ctx.Assert(p.MentalStateDef == MentalStateDefOf.Manhunter,
+            // Manhunter, or a mod's own aggressive state in its place.
+            return ForEveryAnimal(ctx, p => ctx.Assert(p.InAggroMentalState,
                 $"{p.def.defName} is in the state {p.MentalStateDef?.defName ?? "none"}"));
         }
 
@@ -157,6 +158,27 @@ namespace AnimalGachaMachine.Steps
             });
         }
 
+        [Then("over {int} arrival rolls in the {string} tier with the option {string} no animal is neutral")]
+        public Task NoNeutral(PickleContext ctx, int rolls, string tier, string mode)
+        {
+            return OnMain(() =>
+            {
+                GachaTier t = Tier(ctx, tier);
+                ArrivalMode option = Mode(ctx, mode);
+                for (int i = 0; i < rolls; i++)
+                {
+                    ctx.Assert(ArrivalRoll.Roll(option, t) != Arrival.Neutral, $"roll {i + 1} was neutral");
+                }
+            });
+        }
+
+        [When("I move the camera to the new animal")]
+        public async Task CameraToAnimal(PickleContext ctx)
+        {
+            await OnMain(() => Find.CameraDriver.JumpToCurrentMapLoc(NewAnimal(ctx).Position));
+            await ctx.WaitFrames(5);
+        }
+
         [Then("{int} free lucky draws from the {string} tier report each animal's own arrival, and in some the two differ", TimeoutSeconds = 300)]
         public async Task LuckyArrivals(PickleContext ctx, int count, string tier)
         {
@@ -174,7 +196,7 @@ namespace AnimalGachaMachine.Steps
                         for (int i = 0; i < result.animals.Count; i++)
                         {
                             Pawn pawn = result.animals[i];
-                            Arrival real = pawn.MentalStateDef == MentalStateDefOf.Manhunter ? Arrival.Enraged
+                            Arrival real = pawn.InAggroMentalState ? Arrival.Enraged
                                 : pawn.stances.stunner.Stunned ? Arrival.Stunned
                                 : Arrival.Neutral;
                             ctx.Assert(result.arrivals[i] == real, $"{pawn.def.defName} is {real}, reported {result.arrivals[i]}");

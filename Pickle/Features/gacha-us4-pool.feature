@@ -134,6 +134,69 @@ Feature: Animal Gacha Machine - choosing which animals are in the pool
     And "Squirrel" is not included
     And "Thrumbo" is not included
 
+  # -------------------------------------------------------------------------------------------
+  # C13, FR-039, User Story 5 scenario 15: sorting and filtering the Animals tab's list. "The
+  # usual order" is the pool's own (by mod, then name). The list holds excluded animals too. The
+  # buttons themselves are in looks.feature and the manual checks.
+  # -------------------------------------------------------------------------------------------
+  @us5 @c13 @master-save @p13
+  Scenario: US5-15 - the list starts by mod and name with every tier, and sorting by tier runs Bronze to Platinum
+    Then the animal list shows every animal in the pool in the usual order
+    When I set the animal list's sort to "by tier"
+    Then the animal list shows every animal in the pool from Bronze to Platinum, in the usual order inside each tier
+    When I set the animal list's sort to "by mod and name"
+    Then the animal list shows every animal in the pool in the usual order
+
+  @us5 @c13 @master-save @p13
+  Scenario: US5-15 - the tier filter shows only the picked tier's animals, in either sort
+    Given I exclude "Cougar" from the pool
+    When I set the animal list's tier filter to "Gold"
+    Then the animal list shows exactly the animals of the "Gold" tier, in the usual order
+    And the animal list includes "Cougar"
+    And the animal list does not include "Squirrel"
+    When I set the animal list's sort to "by tier"
+    Then the animal list shows exactly the animals of the "Gold" tier, in the usual order
+    When I set the animal list's tier filter to "Bronze"
+    Then the animal list shows exactly the animals of the "Bronze" tier, in the usual order
+    When I set the animal list's tier filter to "All"
+    Then the animal list shows every animal in the pool from Bronze to Platinum, in the usual order inside each tier
+
+  @us5 @c13 @master-save @p13
+  Scenario: US5-15 - the tier filter works together with the source and search filters
+    When I set the animal list's source to "ludeon.rimworld"
+    And I set the animal list's tier filter to "Gold"
+    And I search the animal list for "cou"
+    Then the animal list shows exactly the "Gold" animals from the source "ludeon.rimworld" whose name contains "cou"
+    And the animal list includes "Cougar"
+    When I set the animal list's tier filter to "Bronze"
+    Then the animal list does not include "Cougar"
+
+  @us5 @c13 @edge @master-save @p13
+  Scenario: US5-15 - an animal moved by hand is sorted and filtered by the tier it is in now
+    Given I set the animal list's tier filter to "Bronze"
+    And the animal list includes "Squirrel"
+    When "Squirrel" is moved to the "Platinum" tier by hand
+    Then the animal list does not include "Squirrel"
+    When I set the animal list's tier filter to "Platinum"
+    Then the animal list includes "Squirrel"
+    When I set the animal list's tier filter to "All"
+    And I set the animal list's sort to "by tier"
+    Then the animal list shows every animal in the pool from Bronze to Platinum, in the usual order inside each tier
+
+  # Include All and Exclude All act on the whole picked source, whatever the list shows.
+  @us5 @c13 @master-save @p13
+  Scenario: US5-15 - Exclude All and Include All still act on the whole source while a tier and a search are set
+    Given I set the animal list's source to "ludeon.rimworld"
+    And I set the animal list's sort to "by tier"
+    And I set the animal list's tier filter to "Gold"
+    And I search the animal list for "cou"
+    When I press Exclude All on the Animals tab
+    Then no animal from the source "ludeon.rimworld" is included
+    And no pool choice was changed for an animal from another source than "ludeon.rimworld"
+    When I press Include All on the Animals tab
+    Then every animal from the source "ludeon.rimworld" is included
+    And no pool choice was changed for an animal from another source than "ludeon.rimworld"
+
   @us4 @edge @master-save
   Scenario: Edge - options naming an animal that isn't loaded are ignored quietly and kept
     Given the options exclude and move to "Platinum" an animal that isn't loaded
