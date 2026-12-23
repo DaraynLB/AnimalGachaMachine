@@ -613,6 +613,94 @@ and the mood stays. 2 and 3: as the tests read them.
 4. **Enraged and stunned chances** are a suggestion until question 18 is answered (p10 "US5-9").
 5. contracts/test-hooks.md has no way to read which list the Bills tab draws; the step uses reflection.
 
+## Options window additions (phase 13: C13, C14)
+
+### Coverage
+
+| Spec | Scenario |
+|---|---|
+| US5-15, FR-039: sort by tier, and back | us4 "US5-15" (first) |
+| US5-15, FR-039: tier filter, with source and search | us4 "US5-15" (tier filter; with source and search; moved by hand) |
+| US5-15: Include All and Exclude All unchanged | us4 "US5-15" (last) |
+| US5-16, FR-040: defaults, one number at a time, 100 limit, 0 to 100, kept, reset | us3 "US5-16" (six) |
+| US5-16: draws use the new numbers, other tiers unchanged | p10 "US5-16" (seven) |
+| US5-16, FR-040: boxes only in the chance mode | looks "options-arrival-chance", "options-arrival-enraged-no-boxes", "options-tiers-and-chances"; manual M19 |
+
+`loads-cleanly` is unchanged: these two add no defs or textures.
+
+Not covered by any test: typing in the eight boxes and pressing the Sort and Tier buttons with the
+mouse (M18, M19); a settings file edited by hand so that a tier's two numbers exceed 100 (T078's
+repair: code review).
+
+Run for T080: `gacha-us3-options`, `gacha-p10-arrivals`, `gacha-us4-pool`, `loads-cleanly`, and the
+`@looks` states below.
+
+### Look states added or changed
+
+| State | `@looks` screenshot |
+|---|---|
+| Animals tab, default (Sort and Tier buttons) | `options-animals` (existing) |
+| Animals tab sorted by tier | `options-animals-by-tier`, `options-animals-by-tier-bronze-to-silver` |
+| Animals tab, one tier filtered | `options-animals-gold-only` |
+| Chance mode: eight boxes, default numbers | `options-arrival-chance` (changed) |
+| Another arrival option: no boxes | `options-arrival-enraged-no-boxes`, `options-tiers-and-chances` (neutral) |
+| Stunned and enraged animals | `arrival-stunned`, `arrival-enraged` (changed: the sparkles covered the animal) |
+
+The options pictures now reset to defaults first, so they no longer show 0% lucky chances.
+
+### Custom steps (T080)
+
+Changed:
+
+| Step or code | Change |
+|---|---|
+| `every gacha option is at its default` | Also all eight arrival chances against `GachaDefaults.ArrivalChances`. |
+| `I open the gacha mod options on the {string} tab` | Also put the new sort and tier filter back to their defaults. |
+| `RefreshRows` (mod code, used by the list steps) | A changed sort or tier filter must count as a changed filter, and a pool change must refill the list. |
+| Clean-up after each scenario | Put the list's source, search, sort and tier filter back, also when no window was opened. |
+
+New. "The list" is `GachaSettingsWindow`'s filtered rows, read after `RefreshRows`; the window need
+not be open. Expected rows are worked out in the step from `AnimalPool.All`, excluded animals included.
+
+| Step | Must do or assert |
+|---|---|
+| `I set the animal list's sort to {string}` | `by tier` or `by mod and name`. Wait a few frames when the window is open. |
+| `I set the animal list's tier filter to {string}` | `All`, `Bronze`, `Silver`, `Gold`, `Platinum`. Same wait. |
+| `I set the animal list's source to {string}` | Set the window's source filter (and its label) to that source ID. |
+| `I search the animal list for {string}` | Set the search text. |
+| `the animal list shows every animal in the pool in the usual order` | Same entries, same order as `AnimalPool.All`. |
+| `the animal list shows every animal in the pool from Bronze to Platinum, in the usual order inside each tier` | `AnimalPool.All` stably ordered by `tier`. |
+| `the animal list shows exactly the animals of the {string} tier, in the usual order` | All sources, no search. Require at least one row. |
+| `the animal list shows exactly the {string} animals from the source {string} whose name contains {string}` | All three filters, case ignored. Require at least one row. |
+| `the animal list includes {string}` / `the animal list does not include {string}` | By race defName. |
+| `I press Exclude All on the Animals tab` / `I press Include All on the Animals tab` | Run the same code the button runs, with the list's state as it is, then apply. Calling `SetSourceIncluded` from the step would not test the button: move the button's action into a method both can call. |
+| `no pool choice was changed for an animal from another source than {string}` | Every key in `IncludeOverrides` belongs to that source. |
+| `I scroll the options' animal list to the first {string} animal` | First row of that tier, as the existing scroll step does it. |
+| `the {string} enraged chance is set to {int}%` / `the {string} stunned chance is set to {int}%` | The setter the box uses (it does the cutting to fit, not the window), then apply. Pass the number as given, also 150 and -5. |
+| `the {string} enraged chance is {int}%` / `the {string} stunned chance is {int}%` | |
+| `the enraged chances are {int}% for Bronze, {int}% for Silver, {int}% for Gold and {int}% for Platinum` / `the stunned chances are ...` | All four. |
+| `over {int} arrival rolls in the {string} tier with the option {string} no animal is neutral` | `ArrivalRoll.Roll` never returns `Neutral`. |
+| `I move the camera to the new animal` | Jump to the last new animal still spawned; wait a few frames. |
+
+The existing step `over {int} arrival rolls ...` must roll with the saved chances, not the defaults.
+
+### Manual checks added (RimWorld 1.7)
+
+18. **M18** Options, Animals tab: press Sort and Tier with the mouse. Each button says what is
+    picked, the list jumps to the top, and with all your mods on it still scrolls smoothly.
+19. **M19** Options, pick "A chance of stunned or enraged": eight boxes appear. Type 70 for a tier's
+    enraged and 50 for its stunned, then click elsewhere: the second becomes 30. Pick another arrival
+    option: the boxes go. Pick the chance option again: your numbers are still there. Restart the game:
+    still there.
+20. **M20** Type a number in a box and close the window without clicking elsewhere: it is kept.
+
+### Ambiguities (phase 13)
+
+1. FR-039 doesn't say whether the Sort and Tier choices are kept after closing the window or
+   restarting, or whether "Reset to defaults" changes them. Not tested.
+2. FR-040 says the number "being set" is cut down. For a hand-edited settings file, where neither is
+   being set, it doesn't say which of the two gives way. Not tested.
+
 ## Ambiguities and contradictions
 
 **Lead Developer, 2026-12-21, all settled:** 1, 5 and 6 are in the spec's Clarifications (the tests

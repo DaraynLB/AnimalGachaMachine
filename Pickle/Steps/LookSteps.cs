@@ -218,6 +218,8 @@ namespace AnimalGachaMachine.Steps
                 tab.SetValue(null, Enum.Parse(tab.FieldType, animals ? "Animals" : "Tiers"));
                 OptionsField(ctx, "sourceFilter").SetValue(null, null);
                 OptionsField(ctx, "search").SetValue(null, "");
+                OptionsField(ctx, "sortByTier").SetValue(null, false);
+                OptionsField(ctx, "tierFilter").SetValue(null, null);
                 if (animals)
                 {
                     ScrollToMovedAnimal(ctx);
@@ -237,6 +239,18 @@ namespace AnimalGachaMachine.Steps
                 ctx.Require(Find.WindowStack.Windows.OfType<UnsavedModSettingsDialog>().Any(), "the mod options are not open");
                 ThingDef race = RequireThingDef(ctx, animal);
                 ScrollTo(ctx, e => e.race == race, $"{animal} is not in the options' list");
+            });
+            await ctx.WaitFrames(SettleFrames);
+        }
+
+        [When("I scroll the options' animal list to the first {string} animal")]
+        public async Task ScrollToTier(PickleContext ctx, string tier)
+        {
+            await OnMain(() =>
+            {
+                ctx.Require(Find.WindowStack.Windows.OfType<UnsavedModSettingsDialog>().Any(), "the mod options are not open");
+                ctx.Require(Enum.TryParse(tier, out GachaTier wanted), $"there is no tier \"{tier}\"");
+                ScrollTo(ctx, e => e.tier == wanted, $"no {tier} animal is in the options' list");
             });
             await ctx.WaitFrames(SettleFrames);
         }

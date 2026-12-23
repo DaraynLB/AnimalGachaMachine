@@ -240,6 +240,13 @@ namespace AnimalGachaMachine.Steps
 
                 ctx.Assert(Near(Settings.TokenChance, GachaDefaults.TokenChance), $"the golden token chance is {Settings.TokenChance}");
                 ctx.Assert(Settings.ArrivalMode == ArrivalMode.Neutral, $"the arrival option is {Settings.ArrivalMode}");
+                foreach (GachaTier tier in Tiers)
+                {
+                    int percent = (int)Math.Round(GachaDefaults.ArrivalChances[(int)tier] * 100f);
+                    ctx.Assert(Settings.EnragedPercentOf(tier) == percent && Settings.StunnedPercentOf(tier) == percent,
+                        $"the {tier} arrival chances are {Settings.EnragedPercentOf(tier)}% enraged and {Settings.StunnedPercentOf(tier)}% stunned");
+                }
+
                 ctx.Assert(Settings.TierMoves.Count == 0, "still moved: " + string.Join(", ", Settings.TierMoves.Keys));
                 ctx.Assert(Settings.IncludeOverrides.Count == 0, "still chosen: " + string.Join(", ", Settings.IncludeOverrides.Keys));
             });

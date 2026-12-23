@@ -234,6 +234,18 @@ off by default.
 - [x] T073 Step code for the new look states in `Pickle/Steps/LookSteps.cs` (quickstart.md). **Done** 2026-12-23: `@looks` 20/20 pass (report `2026-12-23_112436`).
 - [x] T074 [P] Update `README.md` for the arrival option and the new special case.
 - [x] T075 Code and security review, fixes, then every scenario and `loads-cleanly` with the base game only and with all DLCs. Record the results here and merge. **Review done** 2026-12-23: code review approve, security review no issues; minor fixes in 9d855b4 (p10-arrivals 22/22, us2-lucky 9/9, loads-cleanly 5/5). **Full runs** 2026-12-23: 129/129 with all DLCs (report `2026-12-23_152027`) and with the base game only (report `2026-12-23_152744`). Merged in PR #3. C13 and C14 (approved 2026-12-23) follow on their own branch before T076.
+
+## Phase 13: Options window additions (C13, C14)
+
+**Goal**: sort and filter the animal list by tier; change the stunned and enraged chances.
+
+- [x] T077 [US5] `Source/Settings/GachaSettingsWindow.cs`: a "Sort" button (by mod and name, or by tier) and a "Tier" filter on the Animals tab (FR-039). Include All and Exclude All are unchanged.
+- [x] T078 [US5] `Source/Settings/GachaSettings.cs`: per-tier enraged and stunned chances (defaults `GachaDefaults.ArrivalChances`), saved, reset and repaired; together at most 100% per tier. `Source/Machine/Arrival.cs` uses them.
+- [x] T079 [US5] `Source/Settings/GachaSettingsWindow.cs`: the eight number boxes, shown only in the chance mode (FR-040), replacing the fixed line of percentages.
+- [ ] T080 [US5] Step code, build, run the options, arrivals and pool scenarios, the options `@looks` states and `loads-cleanly`; record the results here. **Run** 2026-12-23: us4-pool 20/20 (report `2026-12-23_154246`), p10-arrivals 29/29 (`2026-12-23_154416`), loads-cleanly 5/5 (`2026-12-23_154625`), all of `looks.feature` 24/24 (`2026-12-23_154643`), us3-options 15/16 (`2026-12-23_154117`). Open: "a tier's two chances never add up to more than 100" sets Gold stunned to 90% while Gold enraged is still 15% and expects 90%; FR-040 cuts it to 85%, which is what the mod does. The test needs the QA Analyst.
+
+## Phase 14: Look check and second playtest build
+
 - [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
 
 ---

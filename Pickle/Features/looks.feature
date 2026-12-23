@@ -112,17 +112,44 @@ Feature: Animal Gacha Machine - look states
     And the game runs for 5 ticks
     Then I take a screenshot "golden-token"
 
+  # The options pictures reset first: the Background turns the lucky chances off, and these show
+  # what the player sees by default.
   @looks @master-save
   Scenario: Look - the mod options, tiers and chances tab
+    Given I reset the gacha options to defaults
     When I open the gacha mod options on the "Tiers and chances" tab
     Then I take a screenshot "options-tiers-and-chances"
 
   # With one animal moved by hand, so its mark shows.
   @looks @master-save
   Scenario: Look - the mod options, animals tab
-    Given "Squirrel" is moved to the "Gold" tier by hand
+    Given I reset the gacha options to defaults
+    And "Squirrel" is moved to the "Gold" tier by hand
     When I open the gacha mod options on the "Animals" tab
     Then I take a screenshot "options-animals"
+
+  # C13. The list is set after the window opens, as opening it clears the list's filters.
+  @looks @master-save @p13
+  Scenario: Look - the animals tab sorted by tier, top of the list
+    When I open the gacha mod options on the "Animals" tab
+    And I set the animal list's sort to "by tier"
+    Then the animal list shows every animal in the pool from Bronze to Platinum, in the usual order inside each tier
+    And I take a screenshot "options-animals-by-tier"
+
+  @looks @master-save @p13
+  Scenario: Look - the animals tab sorted by tier, where Bronze turns into Silver
+    When I open the gacha mod options on the "Animals" tab
+    And I set the animal list's sort to "by tier"
+    And I scroll the options' animal list to the first "Silver" animal
+    Then I take a screenshot "options-animals-by-tier-bronze-to-silver"
+
+  @looks @master-save @p13
+  Scenario: Look - the animals tab with one tier filtered
+    Given "Squirrel" is moved to the "Gold" tier by hand
+    When I open the gacha mod options on the "Animals" tab
+    And I set the animal list's tier filter to "Gold"
+    Then the animal list shows exactly the animals of the "Gold" tier, in the usual order
+    And I take a screenshot "options-animals-gold-only"
 
   # -------------------------------------------------------------------------------------------
   # Second playtest build. The phase tag says from when a scenario can pass (step code: T073).
@@ -179,7 +206,8 @@ Feature: Animal Gacha Machine - look states
     When I move the camera to (100, 100)
     And I zoom the camera to 8 cells
     And a free "Bronze" draw happens at the machine
-    And the game runs for 10 ticks
+    # The sparkles last about 90 ticks and hide the animal; the stun lasts 466.
+    And the game runs for 120 ticks
     Then every new animal is stunned
     And I take a screenshot "arrival-stunned"
 
@@ -190,12 +218,25 @@ Feature: Animal Gacha Machine - look states
     When I move the camera to (100, 100)
     And I zoom the camera to 8 cells
     And a free "Bronze" draw happens at the machine
-    And the game runs for 10 ticks
+    # As above. An enraged animal runs off in that time, so the camera follows it.
+    And the game runs for 120 ticks
+    And I move the camera to the new animal
     Then every new animal is in the manhunter state
     And I take a screenshot "arrival-enraged"
 
-  @looks @master-save @p10
+  # The eight boxes, with their default numbers (C14).
+  @looks @master-save @p13
   Scenario: Look - the mod options with the chance of stunned or enraged picked
-    Given the arrival option is set to "Chance"
+    Given I reset the gacha options to defaults
+    And the arrival option is set to "Chance"
     When I open the gacha mod options on the "Tiers and chances" tab
-    Then I take a screenshot "options-arrival-chance"
+    Then the enraged chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+    And the stunned chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+    And I take a screenshot "options-arrival-chance"
+
+  @looks @master-save @p13
+  Scenario: Look - the mod options with enraged picked, no number boxes
+    Given I reset the gacha options to defaults
+    And the arrival option is set to "Enraged"
+    When I open the gacha mod options on the "Tiers and chances" tab
+    Then I take a screenshot "options-arrival-enraged-no-boxes"

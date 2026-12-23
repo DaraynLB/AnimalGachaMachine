@@ -136,6 +136,78 @@ Feature: Animal Gacha Machine - changing tiers, prices and chances
     And the "Platinum" second animal chance is 40%
     And the golden token chance is 5%
 
+  # -------------------------------------------------------------------------------------------
+  # C14, FR-040, User Story 5 scenario 16: the stunned and enraged chances of each tier. Draws
+  # with these numbers are in gacha-p10-arrivals; the eight boxes are in looks.feature.
+  # -------------------------------------------------------------------------------------------
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - by default the enraged and stunned chances are 5, 10, 15 and 20% for both
+    Then the enraged chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+    And the stunned chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - changing one number leaves the other seven as they were
+    When the "Silver" enraged chance is set to 42%
+    Then the enraged chances are 5% for Bronze, 42% for Silver, 15% for Gold and 20% for Platinum
+    And the stunned chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+    When the "Gold" stunned chance is set to 0%
+    Then the enraged chances are 5% for Bronze, 42% for Silver, 15% for Gold and 20% for Platinum
+    And the stunned chances are 5% for Bronze, 10% for Silver, 0% for Gold and 20% for Platinum
+
+  # The number being set is the one cut down; the other keeps its value.
+  @us5 @c14 @edge @master-save @p13
+  Scenario: US5-16 - a tier's two chances never add up to more than 100
+    When the "Bronze" enraged chance is set to 70%
+    And the "Bronze" stunned chance is set to 50%
+    Then the "Bronze" enraged chance is 70%
+    And the "Bronze" stunned chance is 30%
+    When the "Bronze" enraged chance is set to 100%
+    Then the "Bronze" enraged chance is 70%
+    And the "Bronze" stunned chance is 30%
+    When the "Gold" stunned chance is set to 90%
+    And the "Gold" enraged chance is set to 90%
+    Then the "Gold" stunned chance is 90%
+    And the "Gold" enraged chance is 10%
+
+  @us5 @c14 @edge @master-save @p13
+  Scenario: US5-16 - each chance stays between 0 and 100
+    When the "Platinum" stunned chance is set to 0%
+    And the "Platinum" enraged chance is set to 150%
+    Then the "Platinum" enraged chance is 100%
+    And the "Platinum" stunned chance is 0%
+    When the "Platinum" stunned chance is set to 1%
+    Then the "Platinum" stunned chance is 0%
+    When the "Platinum" enraged chance is set to -5%
+    Then the "Platinum" enraged chance is 0%
+
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - the numbers are kept when another arrival option is picked and after a restart
+    Given the arrival option is set to "Chance"
+    When the "Bronze" enraged chance is set to 1%
+    And the "Bronze" stunned chance is set to 2%
+    And the "Silver" enraged chance is set to 33%
+    And the "Silver" stunned chance is set to 44%
+    And the "Gold" enraged chance is set to 0%
+    And the "Gold" stunned chance is set to 100%
+    And the "Platinum" enraged chance is set to 60%
+    And the "Platinum" stunned chance is set to 40%
+    And the arrival option is set to "Neutral"
+    And the arrival option is set to "Chance"
+    And I write the gacha options to a temporary file and read them back
+    Then the enraged chances are 1% for Bronze, 33% for Silver, 0% for Gold and 60% for Platinum
+    And the stunned chances are 2% for Bronze, 44% for Silver, 100% for Gold and 40% for Platinum
+
+  @us5 @c14 @master-save @p13
+  Scenario: US5-16 - reset to defaults brings back 5, 10, 15 and 20% for both
+    When the "Bronze" enraged chance is set to 50%
+    And the "Silver" stunned chance is set to 60%
+    And the "Gold" enraged chance is set to 0%
+    And the "Platinum" stunned chance is set to 80%
+    And I reset the gacha options to defaults
+    Then the enraged chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+    And the stunned chances are 5% for Bronze, 10% for Silver, 15% for Gold and 20% for Platinum
+    And every gacha option is at its default
+
   # Price 0 with no silver anywhere on the map, then back up again.
   @us3 @edge @master-save
   Scenario: Edge - a price of 0 makes the tier's draws free, and raising it charges again

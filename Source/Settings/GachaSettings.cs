@@ -25,6 +25,10 @@ namespace AnimalGachaMachine
         private float tokenChance = GachaDefaults.TokenChance;
         private ArrivalMode arrivalMode = GachaDefaults.ArrivalMode;
 
+        // Whole percents, used by ArrivalMode.Chance. A tier's two never add up to more than 100.
+        private int[] enragedPercents = DefaultArrivalPercents();
+        private int[] stunnedPercents = DefaultArrivalPercents();
+
         /// <summary>Race defName to tier; only animals moved by hand.</summary>
         private Dictionary<string, GachaTier> tierMoves = new Dictionary<string, GachaTier>();
 
@@ -99,6 +103,22 @@ namespace AnimalGachaMachine
             set => arrivalMode = Enum.IsDefined(typeof(ArrivalMode), value) ? value : GachaDefaults.ArrivalMode;
         }
 
+        public int EnragedPercentOf(GachaTier tier) => enragedPercents[(int)tier];
+
+        public int StunnedPercentOf(GachaTier tier) => stunnedPercents[(int)tier];
+
+        /// <summary>Cut down to fit beside the tier's stunned chance.</summary>
+        public void SetEnragedPercent(GachaTier tier, int percent)
+        {
+            enragedPercents[(int)tier] = Mathf.Clamp(percent, 0, 100 - stunnedPercents[(int)tier]);
+        }
+
+        /// <summary>Cut down to fit beside the tier's enraged chance.</summary>
+        public void SetStunnedPercent(GachaTier tier, int percent)
+        {
+            stunnedPercents[(int)tier] = Mathf.Clamp(percent, 0, 100 - enragedPercents[(int)tier]);
+        }
+
         // The pool shows these changes once it is rebuilt (AnimalGachaMachineMod.ApplySettings).
 
         /// <summary>Puts an animal in a tier by hand. It stays there whatever the ranges are.</summary>
@@ -151,6 +171,8 @@ namespace AnimalGachaMachine
             bogoChances = (float[])GachaDefaults.BogoChances.Clone();
             tokenChance = GachaDefaults.TokenChance;
             arrivalMode = GachaDefaults.ArrivalMode;
+            enragedPercents = DefaultArrivalPercents();
+            stunnedPercents = DefaultArrivalPercents();
             tierMoves.Clear();
             includeOverrides.Clear();
         }
@@ -181,6 +203,13 @@ namespace AnimalGachaMachine
                 ArrivalMode = Enum.TryParse(savedArrival, out ArrivalMode mode) ? mode : GachaDefaults.ArrivalMode;
             }
 
+            for (int i = 0; i < TierCount; i++)
+            {
+                int byDefault = DefaultArrivalPercent(i);
+                Scribe_Values.Look(ref enragedPercents[i], "enragedPercent" + (GachaTier)i, byDefault);
+                Scribe_Values.Look(ref stunnedPercents[i], "stunnedPercent" + (GachaTier)i, byDefault);
+            }
+
             Scribe_Collections.Look(ref tierMoves, "tierMoves", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref includeOverrides, "includeOverrides", LookMode.Value, LookMode.Value);
 
@@ -196,6 +225,10 @@ namespace AnimalGachaMachine
             {
                 prices[i] = ClampPrice(prices[i]);
                 bogoChances[i] = ClampChance(bogoChances[i], GachaDefaults.BogoChances[i]);
+
+                // A hand-edited pair over 100 keeps enraged and cuts stunned.
+                enragedPercents[i] = Mathf.Clamp(enragedPercents[i], 0, 100);
+                stunnedPercents[i] = Mathf.Clamp(stunnedPercents[i], 0, 100 - enragedPercents[i]);
             }
 
             silverStart = Mathf.Clamp(silverStart, 1, HighestStart);
@@ -211,6 +244,19 @@ namespace AnimalGachaMachine
         {
             goldStart = Mathf.Clamp(goldStart, silverStart + 1, HighestStart + 1);
             platinumStart = Mathf.Clamp(platinumStart, goldStart + 1, HighestStart + 2);
+        }
+
+        private static int DefaultArrivalPercent(int tier) => Mathf.RoundToInt(GachaDefaults.ArrivalChances[tier] * 100f);
+
+        private static int[] DefaultArrivalPercents()
+        {
+            var percents = new int[TierCount];
+            for (int i = 0; i < TierCount; i++)
+            {
+                percents[i] = DefaultArrivalPercent(i);
+            }
+
+            return percents;
         }
 
         private static int ClampPrice(int price) => Mathf.Clamp(price, GachaDefaults.MinPrice, GachaDefaults.MaxPrice);

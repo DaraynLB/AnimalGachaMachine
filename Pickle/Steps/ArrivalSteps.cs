@@ -157,6 +157,27 @@ namespace AnimalGachaMachine.Steps
             });
         }
 
+        [Then("over {int} arrival rolls in the {string} tier with the option {string} no animal is neutral")]
+        public Task NoNeutral(PickleContext ctx, int rolls, string tier, string mode)
+        {
+            return OnMain(() =>
+            {
+                GachaTier t = Tier(ctx, tier);
+                ArrivalMode option = Mode(ctx, mode);
+                for (int i = 0; i < rolls; i++)
+                {
+                    ctx.Assert(ArrivalRoll.Roll(option, t) != Arrival.Neutral, $"roll {i + 1} was neutral");
+                }
+            });
+        }
+
+        [When("I move the camera to the new animal")]
+        public async Task CameraToAnimal(PickleContext ctx)
+        {
+            await OnMain(() => Find.CameraDriver.JumpToCurrentMapLoc(NewAnimal(ctx).Position));
+            await ctx.WaitFrames(5);
+        }
+
         [Then("{int} free lucky draws from the {string} tier report each animal's own arrival, and in some the two differ", TimeoutSeconds = 300)]
         public async Task LuckyArrivals(PickleContext ctx, int count, string tier)
         {

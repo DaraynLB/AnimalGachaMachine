@@ -34,11 +34,12 @@ namespace AnimalGachaMachine
                 case ArrivalMode.Enraged:
                     return Arrival.Enraged;
                 case ArrivalMode.Chance:
-                    // Below the tier's chance is enraged, the same width above it is stunned.
-                    float chance = GachaDefaults.ArrivalChances[(int)tier];
-                    float roll = Rand.Value;
-                    return roll < chance ? Arrival.Enraged
-                        : roll < chance * 2f ? Arrival.Stunned
+                    // Below the tier's enraged chance is enraged, its stunned chance above that is stunned.
+                    GachaSettings settings = AnimalGachaMachineMod.Settings;
+                    int enraged = settings.EnragedPercentOf(tier);
+                    int roll = Rand.Range(0, 100);
+                    return roll < enraged ? Arrival.Enraged
+                        : roll < enraged + settings.StunnedPercentOf(tier) ? Arrival.Stunned
                         : Arrival.Neutral;
                 default:
                     return Arrival.Neutral;

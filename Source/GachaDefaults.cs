@@ -19,7 +19,7 @@ namespace AnimalGachaMachine
         public const ArrivalMode ArrivalMode = AnimalGachaMachine.ArrivalMode.Neutral;
 
         /// <summary>
-        /// In "chance" mode, the chance of arriving enraged and, the same again, of arriving stunned,
+        /// In "chance" mode, the default chance of arriving enraged and, the same again, of arriving stunned,
         /// indexed by <see cref="GachaTier"/>. Never write to it.
         /// </summary>
         public static readonly float[] ArrivalChances = { 0.05f, 0.10f, 0.15f, 0.20f };

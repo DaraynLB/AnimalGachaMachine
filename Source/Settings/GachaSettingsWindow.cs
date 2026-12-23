@@ -38,6 +38,9 @@ namespace AnimalGachaMachine
         private const float TierButtonWidth = 150f;
         private const float MovedWidth = 100f;
         private const float CellGap = 6f;
+        private const float SortWidth = 180f;
+        private const float TierFilterWidth = 130f;
+        private const float PercentWidth = 100f;
 
         private static readonly GachaTier[] Tiers = (GachaTier[])Enum.GetValues(typeof(GachaTier));
 
@@ -53,6 +56,8 @@ namespace AnimalGachaMachine
         private static string sourceFilter;
         private static string sourceFilterLabel;
         private static string search = "";
+        private static bool sortByTier;
+        private static GachaTier? tierFilter;
         private static Vector2 scrollPosition;
 
         // The filtered list, and what it was made from.
@@ -60,6 +65,8 @@ namespace AnimalGachaMachine
         private static int rowsVersion = -1;
         private static string rowsSource;
         private static string rowsSearch;
+        private static bool rowsSortByTier;
+        private static GachaTier? rowsTier;
 
         // The one field being typed in, what it says, and where the number goes.
         private static string editingField;
@@ -181,7 +188,7 @@ namespace AnimalGachaMachine
             }
         }
 
-        /// <summary>The choice of how animals arrive, with the chances under it when it uses them.</summary>
+        /// <summary>The choice of how animals arrive, with each tier's chances under it when it uses them.</summary>
         private static void ArrivalRow(Rect rect, ref float y, GachaSettings settings)
         {
             Label(new Rect(rect.x, y, NameWidth, RowHeight), "AGM_Option_Arrival".Translate());
@@ -199,11 +206,41 @@ namespace AnimalGachaMachine
             y += RowHeight + RowGap;
             if (settings.ArrivalMode == ArrivalMode.Chance)
             {
-                float[] chances = GachaDefaults.ArrivalChances;
-                Note(rect, ref y, "AGM_Option_ArrivalChances".Translate(
-                    chances[0].ToStringPercent(), chances[1].ToStringPercent(),
-                    chances[2].ToStringPercent(), chances[3].ToStringPercent()));
+                ArrivalChanceRows(rect, ref y, settings);
             }
+        }
+
+        /// <summary>One column for each tier: its enraged and its stunned chance.</summary>
+        private static void ArrivalChanceRows(Rect rect, ref float y, GachaSettings settings)
+        {
+            float x = rect.x + NameWidth;
+            foreach (GachaTier tier in Tiers)
+            {
+                Label(new Rect(x, y, PercentWidth, RowHeight), tier.Label());
+                x += PercentWidth + ColumnGap;
+            }
+
+            y += RowHeight;
+            Label(new Rect(rect.x, y, NameWidth, RowHeight), "AGM_Option_EnragedChance".Translate());
+            x = rect.x + NameWidth;
+            foreach (GachaTier tier in Tiers)
+            {
+                NumberField(new Rect(x, y, PercentWidth, RowHeight), "enraged" + tier, settings.EnragedPercentOf(tier), settings,
+                    (s, value) => s.SetEnragedPercent(tier, value));
+                x += PercentWidth + ColumnGap;
+            }
+
+            y += RowHeight + RowGap;
+            Label(new Rect(rect.x, y, NameWidth, RowHeight), "AGM_Option_StunnedChance".Translate());
+            x = rect.x + NameWidth;
+            foreach (GachaTier tier in Tiers)
+            {
+                NumberField(new Rect(x, y, PercentWidth, RowHeight), "stunned" + tier, settings.StunnedPercentOf(tier), settings,
+                    (s, value) => s.SetStunnedPercent(tier, value));
+                x += PercentWidth + ColumnGap;
+            }
+
+            y += RowHeight + RowGap;
         }
 
         private static string ArrivalName(ArrivalMode mode) => ("AGM_ArrivalMode_" + mode).Translate();
@@ -235,21 +272,34 @@ namespace AnimalGachaMachine
             }
 
             x += SourceWidth + ColumnGap;
-            string source = sourceFilter;
-            if (Button(new Rect(x, y, ButtonWidth, RowHeight), "AGM_Option_IncludeAll".Translate(), source != null))
+            bool picked = sourceFilter != null;
+            if (Button(new Rect(x, y, ButtonWidth, RowHeight), "AGM_Option_IncludeAll".Translate(), picked))
             {
-                change = () => settings.SetSourceIncluded(source, true);
+                change = () => SetPickedSourceIncluded(settings, true);
             }
 
             x += ButtonWidth + CellGap;
-            if (Button(new Rect(x, y, ButtonWidth, RowHeight), "AGM_Option_ExcludeAll".Translate(), source != null))
+            if (Button(new Rect(x, y, ButtonWidth, RowHeight), "AGM_Option_ExcludeAll".Translate(), picked))
             {
-                change = () => settings.SetSourceIncluded(source, false);
+                change = () => SetPickedSourceIncluded(settings, false);
             }
 
             y += RowHeight + RowGap;
             Label(new Rect(rect.x, y, NameWidth, RowHeight), "AGM_Option_Search".Translate());
             search = Widgets.TextField(new Rect(rect.x + NameWidth, y, SourceWidth, RowHeight), search);
+
+            x = rect.x + NameWidth + SourceWidth + ColumnGap;
+            if (Widgets.ButtonText(new Rect(x, y, SortWidth, RowHeight), "AGM_Option_Sort".Translate(SortName(sortByTier))))
+            {
+                Find.WindowStack.Add(new FloatMenu(SortOptions()));
+            }
+
+            x += SortWidth + CellGap;
+            if (Widgets.ButtonText(new Rect(x, y, TierFilterWidth, RowHeight), "AGM_Option_TierFilter".Translate(TierFilterName(tierFilter))))
+            {
+                Find.WindowStack.Add(new FloatMenu(TierFilterOptions()));
+            }
+
             y += RowHeight + ColumnGap / 2f;
 
             RefreshRows();
@@ -371,6 +421,47 @@ namespace AnimalGachaMachine
             return options;
         }
 
+        /// <summary>
+        /// What Include All and Exclude All do: the whole picked source, whatever the search and the
+        /// tier filter show. Nothing with all sources.
+        /// </summary>
+        private static void SetPickedSourceIncluded(GachaSettings settings, bool included)
+        {
+            if (sourceFilter != null)
+            {
+                settings.SetSourceIncluded(sourceFilter, included);
+            }
+        }
+
+        private static string SortName(bool byTier) =>
+            (byTier ? "AGM_Option_SortByTier" : "AGM_Option_SortBySource").Translate();
+
+        private static List<FloatMenuOption> SortOptions()
+        {
+            return new List<FloatMenuOption>
+            {
+                new FloatMenuOption(SortName(false), () => sortByTier = false),
+                new FloatMenuOption(SortName(true), () => sortByTier = true)
+            };
+        }
+
+        private static string TierFilterName(GachaTier? tier) =>
+            tier?.Label() ?? "AGM_Option_AllTiers".Translate().ToString();
+
+        private static List<FloatMenuOption> TierFilterOptions()
+        {
+            var options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption(TierFilterName(null), () => tierFilter = null)
+            };
+            foreach (GachaTier tier in Tiers)
+            {
+                options.Add(new FloatMenuOption(tier.Label(), () => tierFilter = tier));
+            }
+
+            return options;
+        }
+
         private static List<FloatMenuOption> TierOptions(PoolEntry animal, GachaSettings settings)
         {
             var options = new List<FloatMenuOption>
@@ -393,10 +484,11 @@ namespace AnimalGachaMachine
             return options;
         }
 
-        /// <summary>Filters again when the pool, the source or the search has changed.</summary>
+        /// <summary>Filters and sorts again when the pool or a choice above the list has changed.</summary>
         private static void RefreshRows()
         {
-            bool filterChanged = rowsSource != sourceFilter || rowsSearch != search;
+            bool filterChanged = rowsSource != sourceFilter || rowsSearch != search
+                || rowsSortByTier != sortByTier || rowsTier != tierFilter;
             if (!filterChanged && rowsVersion == AnimalPool.Version)
             {
                 return;
@@ -410,11 +502,21 @@ namespace AnimalGachaMachine
             rowsVersion = AnimalPool.Version;
             rowsSource = sourceFilter;
             rowsSearch = search;
+            rowsSortByTier = sortByTier;
+            rowsTier = tierFilter;
             string wanted = search.Trim();
             rows.Clear();
             rows.AddRange(AnimalPool.All.Where(e =>
                 (sourceFilter == null || e.sourceId == sourceFilter)
+                && (tierFilter == null || e.tier == tierFilter)
                 && (e.race.label ?? e.race.defName).IndexOf(wanted, StringComparison.CurrentCultureIgnoreCase) >= 0));
+            if (sortByTier)
+            {
+                // A stable sort, so the pool's order stays inside each tier.
+                List<PoolEntry> byTier = rows.OrderBy(e => e.tier).ToList();
+                rows.Clear();
+                rows.AddRange(byTier);
+            }
         }
 
         private static void Label(Rect rect, string text)
