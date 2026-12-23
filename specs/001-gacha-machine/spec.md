@@ -77,6 +77,9 @@ Settled in the plan for this round:
 
 - Q: Does C3 also cover creatures the game shows as worth 1 silver? → A: Yes. That is the game's stand-in when nothing is listed, so the rule reads what the creature's own data lists, not the value shown. Question 19 asks the customer about one mod whose creatures this switches off; until she answers, they are off like the rest.
 - Q: What if a prize vanishes and nothing in the tier can replace it? → A: If it was the paid animal, the payment is returned. A free second animal is just lost, and the message says so.
+- Q: Does a draw still count as a pull when its prize vanished and the payment was returned? → A: Yes. The lever was pulled and the lucky chances were rolled, so the pull counts and the colonist keeps the mood. Only a jammed or interrupted draw changes neither.
+- Q: What if the third replacement vanishes too? → A: The machine stops there and treats it as having nothing to replace it: the payment is returned for the paid animal, and only a message for a free one.
+- Q: What if a prize of a draw that cost nothing (a price of 0) can't be replaced? → A: There is no payment to return, so the message leaves that sentence out.
 - Q: With a mod that replaces the Bills tab, is an empty tier still greyed out with its reason? → A: Not in that mod's list, which we don't draw. The order can be placed there, but it waits, spends nothing and shows the reason, as FR-024 already asks of placed orders.
 
 ## User Scenarios & Testing *(mandatory)*

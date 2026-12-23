@@ -242,6 +242,7 @@ namespace AnimalGachaMachine.Steps
                 }
 
                 ctx.Assert(Near(Settings.TokenChance, GachaDefaults.TokenChance), $"the golden token chance is {Settings.TokenChance}");
+                ctx.Assert(Settings.ArrivalMode == ArrivalMode.Neutral, $"the arrival option is {Settings.ArrivalMode}");
                 ctx.Assert(Settings.TierMoves.Count == 0, "still moved: " + string.Join(", ", Settings.TierMoves.Keys));
                 ctx.Assert(Settings.IncludeOverrides.Count == 0, "still chosen: " + string.Join(", ", Settings.IncludeOverrides.Keys));
             });

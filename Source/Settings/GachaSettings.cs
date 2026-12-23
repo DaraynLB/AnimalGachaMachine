@@ -23,6 +23,7 @@ namespace AnimalGachaMachine
         private int platinumStart = GachaDefaults.PlatinumStart;
         private float[] bogoChances = (float[])GachaDefaults.BogoChances.Clone();
         private float tokenChance = GachaDefaults.TokenChance;
+        private ArrivalMode arrivalMode = GachaDefaults.ArrivalMode;
 
         /// <summary>Race defName to tier; only animals moved by hand.</summary>
         private Dictionary<string, GachaTier> tierMoves = new Dictionary<string, GachaTier>();
@@ -91,6 +92,13 @@ namespace AnimalGachaMachine
             set => tokenChance = ClampChance(value, GachaDefaults.TokenChance);
         }
 
+        /// <summary>How animals arrive.</summary>
+        public ArrivalMode ArrivalMode
+        {
+            get => arrivalMode;
+            set => arrivalMode = Enum.IsDefined(typeof(ArrivalMode), value) ? value : GachaDefaults.ArrivalMode;
+        }
+
         // The pool shows these changes once it is rebuilt (AnimalGachaMachineMod.ApplySettings).
 
         /// <summary>Puts an animal in a tier by hand. It stays there whatever the ranges are.</summary>
@@ -142,6 +150,7 @@ namespace AnimalGachaMachine
             platinumStart = GachaDefaults.PlatinumStart;
             bogoChances = (float[])GachaDefaults.BogoChances.Clone();
             tokenChance = GachaDefaults.TokenChance;
+            arrivalMode = GachaDefaults.ArrivalMode;
             tierMoves.Clear();
             includeOverrides.Clear();
         }
@@ -163,6 +172,15 @@ namespace AnimalGachaMachine
             }
 
             Scribe_Values.Look(ref tokenChance, "tokenChance", GachaDefaults.TokenChance);
+
+            // Read as text, so a name this version doesn't know becomes the default without an error.
+            string savedArrival = arrivalMode.ToString();
+            Scribe_Values.Look(ref savedArrival, "arrivalMode", GachaDefaults.ArrivalMode.ToString());
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                ArrivalMode = Enum.TryParse(savedArrival, out ArrivalMode mode) ? mode : GachaDefaults.ArrivalMode;
+            }
+
             Scribe_Collections.Look(ref tierMoves, "tierMoves", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref includeOverrides, "includeOverrides", LookMode.Value, LookMode.Value);
 

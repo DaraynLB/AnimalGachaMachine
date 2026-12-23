@@ -16,6 +16,23 @@ namespace AnimalGachaMachine
 
         public const float TokenChance = 0.01f;
 
+        public const ArrivalMode ArrivalMode = AnimalGachaMachine.ArrivalMode.Neutral;
+
+        /// <summary>
+        /// In "chance" mode, the chance of arriving enraged and, the same again, of arriving stunned,
+        /// indexed by <see cref="GachaTier"/>. Never write to it.
+        /// </summary>
+        public static readonly float[] ArrivalChances = { 0.05f, 0.10f, 0.15f, 0.20f };
+
+        /// <summary>7.77 seconds at normal speed.</summary>
+        public const int StunTicks = 466;
+
+        /// <summary>How long a drawn animal is watched in case it vanishes.</summary>
+        public const int VanishWatchTicks = 60;
+
+        /// <summary>For one prize.</summary>
+        public const int MaxReplacements = 3;
+
         public const int MinPrice = 0;
         public const int MaxPrice = 100000;
 

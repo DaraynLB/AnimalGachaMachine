@@ -213,10 +213,10 @@ off by default.
 
 **Goal**: the player always has the prize the text named, and can choose how animals arrive.
 
-- [ ] T063 [US5] In `Source/GachaRecord.cs` and `Source/Machine/GachaDraw.cs`, watch, replace and pay back as R17 says. Reuse the draw's own picking and spawning, leaving out the kinds that vanished. `RecipeWorker_GachaDraw.Deliver` passes on what was paid (def and count) before it is used up. If the machine is gone, return the payment at the animal's last cell instead of drawing again.
-- [ ] T064 [US5] Create `Source/Machine/Arrival.cs` (data-model.md "ArrivalMode and Arrival", R20): `ArrivalRoll.Roll(mode, tier)` and applying the result to a spawned animal. A refused enraged state counts as neutral. Used for first, second and replacement animals; fill `DrawResult.arrivals`.
-- [ ] T065 [US5] In `Source/Machine/GachaDraw.cs`, the stunned and enraged texts and the vanished-prize messages (contracts/ui-and-text.md "Results").
-- [ ] T066 [US5] `ArrivalMode` in `Source/Settings/GachaSettings.cs` (saved, reset, repaired) and the choice with its line of chances in `Source/Settings/GachaSettingsWindow.cs`.
+- [x] T063 [US5] In `Source/GachaRecord.cs` and `Source/Machine/GachaDraw.cs`, watch, replace and pay back as R17 says. Reuse the draw's own picking and spawning, leaving out the kinds that vanished. `RecipeWorker_GachaDraw.Deliver` passes on what was paid (def and count) before it is used up. If the machine is gone, return the payment at the animal's last cell instead of drawing again.
+- [x] T064 [US5] Create `Source/Machine/Arrival.cs` (data-model.md "ArrivalMode and Arrival", R20): `ArrivalRoll.Roll(mode, tier)` and applying the result to a spawned animal. A refused enraged state counts as neutral. Used for first, second and replacement animals; fill `DrawResult.arrivals`.
+- [x] T065 [US5] In `Source/Machine/GachaDraw.cs`, the stunned and enraged texts and the vanished-prize messages (contracts/ui-and-text.md "Results").
+- [x] T066 [US5] `ArrivalMode` in `Source/Settings/GachaSettings.cs` (saved, reset, repaired) and the choice with its line of chances in `Source/Settings/GachaSettingsWindow.cs`.
 - [ ] T067 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us1-draw`, `gacha-us2-lucky`, `gacha-edge` and `loads-cleanly`, and record the results here.
 - [ ] T068 [US5] Lead Developer: run the real creature check in the `agm-playtest-bugs` setup (outside this repo): a creature that removes itself, ticked on, is replaced; the reported attackers are off by default. Record the results here without naming the mods.
 

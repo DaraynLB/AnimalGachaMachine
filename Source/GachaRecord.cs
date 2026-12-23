@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Verse;
 
 namespace AnimalGachaMachine
@@ -11,6 +13,9 @@ namespace AnimalGachaMachine
         private int totalPulls;
         private int pullsSinceToken;
         private bool warningShown;
+
+        // Not saved: a save made within that one second only loses a replacement.
+        private readonly List<WatchedPrize> watched = new List<WatchedPrize>();
 
         public GachaRecord(Game game)
         {
@@ -35,6 +40,70 @@ namespace AnimalGachaMachine
         {
             totalPulls++;
             pullsSinceToken = droppedToken ? 0 : pullsSinceToken + 1;
+        }
+
+        internal void Watch(WatchedPrize prize)
+        {
+            prize.watchUntilTick = Find.TickManager.TicksGame + GachaDefaults.VanishWatchTicks;
+            watched.Add(prize);
+        }
+
+        public override void GameComponentTick()
+        {
+            if (watched.Count == 0)
+            {
+                return;
+            }
+
+            // Taken off the list before they are handled: a replacement adds to the list, and an
+            // error must not come back every tick.
+            List<WatchedPrize> vanished = null;
+            int now = Find.TickManager.TicksGame;
+            for (int i = 0; i < watched.Count; i++)
+            {
+                WatchedPrize prize = watched[i];
+                Pawn animal = prize.animal;
+                if (animal.Spawned)
+                {
+                    prize.cell = animal.Position;
+                    prize.map = animal.Map;
+                }
+
+                // Only gone without dying counts; carried or otherwise off the map doesn't.
+                bool gone = animal.Destroyed && !animal.Dead;
+                if (gone)
+                {
+                    (vanished ??= new List<WatchedPrize>()).Add(prize);
+                }
+
+                if (gone || animal.Dead || now >= prize.watchUntilTick)
+                {
+                    watched.RemoveAt(i--);
+                }
+            }
+
+            if (vanished == null)
+            {
+                return;
+            }
+
+            // All of them first, so no replacement is a kind that vanished in this same tick.
+            foreach (WatchedPrize prize in vanished)
+            {
+                prize.vanishedKinds.Add(prize.animal.def);
+            }
+
+            foreach (WatchedPrize prize in vanished)
+            {
+                try
+                {
+                    GachaDraw.Replace(prize);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"[Animal Gacha Machine] Could not make up for a vanished {prize.animal.def.defName}: {ex}");
+                }
+            }
         }
 
         public override void ExposeData()

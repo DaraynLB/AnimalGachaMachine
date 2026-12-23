@@ -17,6 +17,9 @@ namespace AnimalGachaMachine
         public bool usedToken;
         public List<Pawn> animals = new List<Pawn>();
 
+        /// <summary>How each animal arrived, in the same order.</summary>
+        public List<Arrival> arrivals = new List<Arrival>();
+
         /// <summary>The golden token that dropped, or null.</summary>
         public Thing token;
     }
@@ -75,9 +78,11 @@ namespace AnimalGachaMachine
         /// </summary>
         /// <param name="takePayment">
         /// Called once the first animal has appeared and before any lucky drop, so a token that
-        /// drops can never join the stack that is about to be used up.
+        /// drops can never join the stack that is about to be used up. Returns what it used up,
+        /// which is given back if the animal vanishes and nothing can replace it.
         /// </param>
-        public static bool TryDraw(Building_GachaMachine machine, GachaTier tier, bool usedToken, out DrawResult result, Action takePayment = null)
+        public static bool TryDraw(Building_GachaMachine machine, GachaTier tier, bool usedToken, out DrawResult result,
+            Func<List<ThingDefCountClass>> takePayment = null)
         {
             result = new DrawResult { tier = tier, usedToken = usedToken };
             if (!TryFindLandingCell(machine, out IntVec3 cell))
@@ -86,21 +91,23 @@ namespace AnimalGachaMachine
             }
 
             Map map = machine.Map;
-            if (!TrySpawnAnimal(tier, cell, map, out Pawn animal))
+            if (!TrySpawnAnimal(tier, cell, map, null, out Pawn animal))
             {
                 return false;
             }
 
             result.animals.Add(animal);
             result.success = true;
-            takePayment?.Invoke();
+            List<ThingDefCountClass> payment = takePayment?.Invoke();
+            var cells = new List<IntVec3> { cell };
 
             (bool second, bool token) = RollLucky(AnimalGachaMachineMod.Settings, tier);
             if (second
                 && TryFindLandingCell(machine, out IntVec3 secondCell)
-                && TrySpawnAnimal(tier, secondCell, map, out Pawn another))
+                && TrySpawnAnimal(tier, secondCell, map, null, out Pawn another))
             {
                 result.animals.Add(another);
+                cells.Add(secondCell);
             }
 
             if (token)
@@ -109,7 +116,24 @@ namespace AnimalGachaMachine
             }
 
             // One lever pull is one pull, however many animals came out.
-            GachaRecord.Current?.CountPull(result.token != null);
+            GachaRecord record = GachaRecord.Current;
+            record?.CountPull(result.token != null);
+
+            var vanishedKinds = new HashSet<ThingDef>();
+            for (int i = 0; i < result.animals.Count; i++)
+            {
+                result.arrivals.Add(Arrive(result.animals[i], tier));
+                record?.Watch(new WatchedPrize
+                {
+                    animal = result.animals[i],
+                    cell = cells[i],
+                    map = map,
+                    machine = machine,
+                    tier = tier,
+                    payment = i == 0 ? payment : null,
+                    vanishedKinds = vanishedKinds
+                });
+            }
 
             if (result.animals.Count > 1 || result.token != null)
             {
@@ -117,10 +141,101 @@ namespace AnimalGachaMachine
             }
             else
             {
-                ShowNormal(animal, tier);
+                ShowNormal(animal, tier, result.arrivals[0]);
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// A watched animal has removed itself: another of its tier takes its place at no cost, or,
+        /// when none can, what was paid for it goes back. No lucky rolls and no pull are added.
+        /// </summary>
+        internal static void Replace(WatchedPrize prize)
+        {
+            Map map = prize.map;
+            if (!Find.Maps.Contains(map))
+            {
+                return;
+            }
+
+            Building_GachaMachine machine = prize.machine;
+            bool machineThere = machine != null && machine.Spawned && machine.Map == map;
+            string gone = prize.animal.kindDef.label;
+
+            if (machineThere
+                && prize.replacements < GachaDefaults.MaxReplacements
+                && TryFindLandingCell(machine, out IntVec3 cell)
+                && TrySpawnAnimal(prize.tier, cell, map, prize.vanishedKinds, out Pawn animal))
+            {
+                Arrival arrival = Arrive(animal, prize.tier);
+                GachaRecord.Current?.Watch(new WatchedPrize
+                {
+                    animal = animal,
+                    cell = cell,
+                    map = map,
+                    machine = machine,
+                    tier = prize.tier,
+                    payment = prize.payment,
+                    vanishedKinds = prize.vanishedKinds,
+                    replacements = prize.replacements + 1
+                });
+
+                Sparkle(animal, NormalSparkles, 0.6f, 0.7f);
+                string text = "AGM_Message_Replaced".Translate(gone, animal.kindDef.label, prize.tier.Label()).CapitalizeFirst();
+                string extra = ArrivalLine(animal, arrival);
+                Messages.Message(
+                    extra == null ? text : text + " " + extra,
+                    animal,
+                    arrival == Arrival.Enraged ? MessageTypeDefOf.ThreatSmall : MessageTypeDefOf.NeutralEvent);
+                return;
+            }
+
+            // A free second animal, or a draw that cost nothing, has nothing to give back.
+            bool paid = prize.payment != null && prize.payment.Count > 0;
+            IntVec3 back = machineThere ? machine.Position : prize.cell;
+            if (paid)
+            {
+                ReturnPayment(prize.payment, back, map);
+            }
+
+            string key = paid ? "AGM_Message_VanishedReturned" : "AGM_Message_VanishedLost";
+            Messages.Message(key.Translate(gone).CapitalizeFirst(), new TargetInfo(back, map), MessageTypeDefOf.NegativeEvent);
+        }
+
+        private static void ReturnPayment(List<ThingDefCountClass> payment, IntVec3 near, Map map)
+        {
+            foreach (ThingDefCountClass part in payment)
+            {
+                for (int left = part.count; left > 0;)
+                {
+                    Thing stack = ThingMaker.MakeThing(part.thingDef);
+                    stack.stackCount = Math.Min(left, part.thingDef.stackLimit);
+                    left -= stack.stackCount;
+                    if (!GenPlace.TryPlaceThing(stack, near, map, ThingPlaceMode.Near))
+                    {
+                        Log.Error($"[Animal Gacha Machine] No room to return {stack.stackCount} {part.thingDef.defName} near {near}.");
+                    }
+                }
+            }
+        }
+
+        /// <summary>Rolls and applies the arrival option for one spawned animal.</summary>
+        private static Arrival Arrive(Pawn animal, GachaTier tier)
+        {
+            return ArrivalRoll.Apply(animal, ArrivalRoll.Roll(AnimalGachaMachineMod.Settings.ArrivalMode, tier));
+        }
+
+        /// <summary>The sentence about a stunned or enraged animal, or null for a neutral one.</summary>
+        private static string ArrivalLine(Pawn animal, Arrival arrival)
+        {
+            if (arrival == Arrival.Neutral)
+            {
+                return null;
+            }
+
+            string key = arrival == Arrival.Stunned ? "AGM_Arrival_Stunned" : "AGM_Arrival_Enraged";
+            return key.Translate(animal.kindDef.label).CapitalizeFirst();
         }
 
         /// <summary>Puts one golden token down by the machine's front. Null if there is no room.</summary>
@@ -150,13 +265,16 @@ namespace AnimalGachaMachine
             return true;
         }
 
-        private static bool TrySpawnAnimal(GachaTier tier, IntVec3 cell, Map map, out Pawn animal)
+        /// <param name="leaveOut">Kinds not to pick, or null.</param>
+        private static bool TrySpawnAnimal(GachaTier tier, IntVec3 cell, Map map, ICollection<ThingDef> leaveOut, out Pawn animal)
         {
             animal = null;
             var failed = new List<PoolEntry>();
             while (failed.Count < MaxPicks)
             {
-                if (!AnimalPool.Included(tier).Where(e => !failed.Contains(e)).TryRandomElement(out PoolEntry entry))
+                if (!AnimalPool.Included(tier)
+                        .Where(e => !failed.Contains(e) && (leaveOut == null || !leaveOut.Contains(e.race)))
+                        .TryRandomElement(out PoolEntry entry))
                 {
                     return false;
                 }
@@ -215,13 +333,16 @@ namespace AnimalGachaMachine
                 fixedBiologicalAge: Rand.Range(youngest, oldest)));
         }
 
-        private static void ShowNormal(Pawn animal, GachaTier tier)
+        private static void ShowNormal(Pawn animal, GachaTier tier, Arrival arrival)
         {
             Sparkle(animal, NormalSparkles, 0.6f, 0.7f);
+            string key = arrival == Arrival.Stunned ? "AGM_Message_DrawStunned"
+                : arrival == Arrival.Enraged ? "AGM_Message_DrawEnraged"
+                : "AGM_Message_Draw";
             Messages.Message(
-                "AGM_Message_Draw".Translate(animal.kindDef.label, tier.Label()),
+                key.Translate(animal.kindDef.label, tier.Label()),
                 animal,
-                MessageTypeDefOf.PositiveEvent);
+                arrival == Arrival.Enraged ? MessageTypeDefOf.ThreatSmall : MessageTypeDefOf.PositiveEvent);
         }
 
         /// <summary>A bigger burst and glow, a sound, and one letter covering every lucky drop.</summary>
@@ -254,6 +375,15 @@ namespace AnimalGachaMachine
             {
                 label = "AGM_Letter_TokenLabel".Translate();
                 text = "AGM_Letter_TokenText".Translate(first, tier);
+            }
+
+            List<string> lines = result.animals
+                .Select((animal, i) => ArrivalLine(animal, result.arrivals[i]))
+                .Where(line => line != null)
+                .ToList();
+            if (lines.Count > 0)
+            {
+                text += "\n\n" + string.Join("\n", lines);
             }
 
             Find.LetterStack.ReceiveLetter(label, text, LetterDefOf.PositiveEvent, new LookTargets(result.animals));

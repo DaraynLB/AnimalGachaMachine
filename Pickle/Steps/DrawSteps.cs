@@ -355,7 +355,7 @@ namespace AnimalGachaMachine.Steps
             return OnMain(() =>
             {
                 GachaTier t = Tier(ctx, tier);
-                foreach (Arrival arrival in Arrivals(ctx))
+                foreach (ArrivedAnimal arrival in Arrivals(ctx))
                 {
                     ctx.Assert(AnimalPool.Included(t).Any(e => e.race == arrival.pawn.def), $"{arrival.pawn.def.defName} is not in the {tier} tier");
                 }
@@ -367,7 +367,7 @@ namespace AnimalGachaMachine.Steps
         {
             return OnMain(() =>
             {
-                foreach (Arrival arrival in Arrivals(ctx))
+                foreach (ArrivedAnimal arrival in Arrivals(ctx))
                 {
                     CheckWild(ctx, arrival.pawn);
                 }
@@ -380,7 +380,7 @@ namespace AnimalGachaMachine.Steps
             return OnMain(() =>
             {
                 IntVec3 machine = Machine(ctx).Position;
-                foreach (Arrival arrival in Arrivals(ctx))
+                foreach (ArrivedAnimal arrival in Arrivals(ctx))
                 {
                     float distance = (arrival.cell - machine).LengthHorizontal;
                     ctx.Assert(arrival.freeStandable && distance >= cells && distance < cells + 1,
@@ -396,7 +396,7 @@ namespace AnimalGachaMachine.Steps
             {
                 GachaTier t = Tier(ctx, tier);
                 List<string> messages = Find.Archive.ArchivablesListForReading.OfType<Message>().Select(m => m.text).ToList();
-                foreach (Arrival arrival in Arrivals(ctx))
+                foreach (ArrivedAnimal arrival in Arrivals(ctx))
                 {
                     string expected = $"{arrival.pawn.kindDef.label} came out of the gacha machine ({t} tier).";
                     ctx.Assert(messages.Any(m => string.Equals(m, expected, StringComparison.OrdinalIgnoreCase)),
@@ -730,7 +730,7 @@ namespace AnimalGachaMachine.Steps
             ctx.Assert(used == expected, $"{used} silver was used up, expected {expected}");
         }
 
-        private static List<Arrival> Arrivals(PickleContext ctx)
+        private static List<ArrivedAnimal> Arrivals(PickleContext ctx)
         {
             TestState state = TestState.For(ctx);
             state.Observe(RequireMap(ctx));

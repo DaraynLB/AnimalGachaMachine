@@ -55,7 +55,7 @@ customer's. +1 per pull, up to +10.
 | Lucky draw (letter), one extra line per animal | stunned: "{ANIMAL} is stunned for a moment." Enraged: "Careful: {ANIMAL} is enraged!" |
 | Prize vanished and was replaced (message) | "{ANIMAL} vanished as soon as it came out. The gacha machine gave you {NEW ANIMAL} instead ({TIER} tier)." If the new one is stunned or enraged, the matching extra line follows |
 | Paid prize vanished, no replacement (message) | "{ANIMAL} vanished as soon as it came out, and the gacha machine had nothing to replace it. The payment was returned." |
-| Free second animal vanished, no replacement (message) | "{ANIMAL} vanished as soon as it came out, and the gacha machine had nothing to replace it." |
+| Free second animal, or the animal of a draw that cost nothing, vanished, no replacement (message) | "{ANIMAL} vanished as soon as it came out, and the gacha machine had nothing to replace it." |
 
 Letters are positive and jump to the animal. Animal names use the game's label for the kind.
 

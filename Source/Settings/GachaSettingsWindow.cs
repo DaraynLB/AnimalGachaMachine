@@ -167,6 +167,7 @@ namespace AnimalGachaMachine
             y += ColumnGap;
 
             settings.TokenChance = ChanceRow(rect, ref y, "AGM_Option_TokenChance".Translate(), settings.TokenChance);
+            ArrivalRow(rect, ref y, settings);
             y += ColumnGap;
 
             if (Widgets.ButtonText(new Rect(rect.x, y, ResetWidth, RowHeight), "AGM_Option_Reset".Translate()))
@@ -179,6 +180,33 @@ namespace AnimalGachaMachine
                 }, true));
             }
         }
+
+        /// <summary>The choice of how animals arrive, with the chances under it when it uses them.</summary>
+        private static void ArrivalRow(Rect rect, ref float y, GachaSettings settings)
+        {
+            Label(new Rect(rect.x, y, NameWidth, RowHeight), "AGM_Option_Arrival".Translate());
+            if (Widgets.ButtonText(new Rect(rect.x + NameWidth, y, SliderWidth, RowHeight), ArrivalName(settings.ArrivalMode)))
+            {
+                var options = new List<FloatMenuOption>();
+                foreach (ArrivalMode mode in (ArrivalMode[])Enum.GetValues(typeof(ArrivalMode)))
+                {
+                    options.Add(new FloatMenuOption(ArrivalName(mode), () => settings.ArrivalMode = mode));
+                }
+
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+
+            y += RowHeight + RowGap;
+            if (settings.ArrivalMode == ArrivalMode.Chance)
+            {
+                float[] chances = GachaDefaults.ArrivalChances;
+                Note(rect, ref y, "AGM_Option_ArrivalChances".Translate(
+                    chances[0].ToStringPercent(), chances[1].ToStringPercent(),
+                    chances[2].ToStringPercent(), chances[3].ToStringPercent()));
+            }
+        }
+
+        private static string ArrivalName(ArrivalMode mode) => ("AGM_ArrivalMode_" + mode).Translate();
 
         /// <summary>A small grey line or two across the tab.</summary>
         private static void Note(Rect rect, ref float y, string text)

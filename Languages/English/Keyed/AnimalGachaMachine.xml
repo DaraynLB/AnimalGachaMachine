@@ -26,6 +26,17 @@
   <AGM_Letter_JackpotText>The gacha machine gave you {0} and {1} ({2} tier), and a golden token. Use it at the machine for a free draw from any tier.</AGM_Letter_JackpotText>
   <AGM_Message_Jammed>The gacha machine jammed. The payment was returned.</AGM_Message_Jammed>
 
+  <!-- How an animal arrived. {0} is the animal, {1} the tier. -->
+  <AGM_Message_DrawStunned>{0} came out of the gacha machine ({1} tier), stunned for a moment.</AGM_Message_DrawStunned>
+  <AGM_Message_DrawEnraged>{0} came out of the gacha machine ({1} tier), and it's enraged!</AGM_Message_DrawEnraged>
+  <AGM_Arrival_Stunned>{0} is stunned for a moment.</AGM_Arrival_Stunned>
+  <AGM_Arrival_Enraged>Careful: {0} is enraged!</AGM_Arrival_Enraged>
+
+  <!-- A prize that vanished. {0} is the one that vanished, {1} the new one, {2} the tier. -->
+  <AGM_Message_Replaced>{0} vanished as soon as it came out. The gacha machine gave you {1} instead ({2} tier).</AGM_Message_Replaced>
+  <AGM_Message_VanishedReturned>{0} vanished as soon as it came out, and the gacha machine had nothing to replace it. The payment was returned.</AGM_Message_VanishedReturned>
+  <AGM_Message_VanishedLost>{0} vanished as soon as it came out, and the gacha machine had nothing to replace it.</AGM_Message_VanishedLost>
+
   <!-- Machine panel. {0} is a count of pulls in this colony. -->
   <AGM_Panel_Pulls>Pulls in this colony: {0}</AGM_Panel_Pulls>
   <AGM_Panel_SinceToken>Pulls since the last golden token: {0}</AGM_Panel_SinceToken>
@@ -44,6 +55,12 @@
   <AGM_Option_BogoChance>Second animal (%)</AGM_Option_BogoChance>
   <AGM_Option_UsualValueNote>Tiers go by the usual value of each kind of animal. The one you get can be worth more or less, depending on its age and health.</AGM_Option_UsualValueNote>
   <AGM_Option_TokenChance>Golden token chance</AGM_Option_TokenChance>
+  <AGM_Option_Arrival>Animals arrive</AGM_Option_Arrival>
+  <AGM_ArrivalMode_Neutral>Neutral</AGM_ArrivalMode_Neutral>
+  <AGM_ArrivalMode_Stunned>Stunned</AGM_ArrivalMode_Stunned>
+  <AGM_ArrivalMode_Chance>A chance of stunned or enraged</AGM_ArrivalMode_Chance>
+  <AGM_ArrivalMode_Enraged>Enraged</AGM_ArrivalMode_Enraged>
+  <AGM_Option_ArrivalChances>Enraged: Bronze {0}, Silver {1}, Gold {2}, Platinum {3}. Stunned: the same again.</AGM_Option_ArrivalChances>
   <AGM_Option_Reset>Reset to defaults</AGM_Option_Reset>
   <AGM_Option_ResetConfirm>Put every gacha machine option back to its default? This also forgets moved and excluded animals.</AGM_Option_ResetConfirm>
   <AGM_Option_Source>Source</AGM_Option_Source>

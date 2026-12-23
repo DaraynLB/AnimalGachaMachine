@@ -597,6 +597,9 @@ the market value swaps live in the step code.
 
 ### Ambiguities (second playtest build)
 
+**Lead Developer, 2026-12-23:** 1 to 3 are settled in the spec's Clarifications. 1: the pull counts
+and the mood stays. 2 and 3: as the tests read them.
+
 1. **A draw whose payment is returned:** does it still count as a pull, and does the colonist keep the
    mood? The spec only says a replacement isn't a new pull. The tests assert neither.
 2. **After the third replacement vanishes:** R17 and the data model say at most 3 replacements, and
