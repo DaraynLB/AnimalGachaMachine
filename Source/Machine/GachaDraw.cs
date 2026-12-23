@@ -63,9 +63,9 @@ namespace AnimalGachaMachine
         }
 
         /// <summary>The two lucky drops of one draw, rolled independently.</summary>
-        public static (bool second, bool token) RollLucky(GachaSettings settings)
+        public static (bool second, bool token) RollLucky(GachaSettings settings, GachaTier tier)
         {
-            return (Rand.Chance(settings.BogoChance), Rand.Chance(settings.TokenChance));
+            return (Rand.Chance(settings.BogoChanceOf(tier)), Rand.Chance(settings.TokenChance));
         }
 
         /// <summary>
@@ -95,7 +95,7 @@ namespace AnimalGachaMachine
             result.success = true;
             takePayment?.Invoke();
 
-            (bool second, bool token) = RollLucky(AnimalGachaMachineMod.Settings);
+            (bool second, bool token) = RollLucky(AnimalGachaMachineMod.Settings, tier);
             if (second
                 && TryFindLandingCell(machine, out IntVec3 secondCell)
                 && TrySpawnAnimal(tier, secondCell, map, out Pawn another))

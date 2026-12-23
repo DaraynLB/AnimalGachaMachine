@@ -30,9 +30,18 @@ namespace AnimalGachaMachine.Steps
         {
             return OnMain(() =>
             {
-                AnimalGachaMachineMod.Settings.BogoChance = percent / 100f;
+                SetAllSecondChances(percent / 100f);
                 AnimalGachaMachineMod.ApplySettings();
             });
+        }
+
+        /// <summary>Every tier's second animal chance. Main thread only.</summary>
+        internal static void SetAllSecondChances(float chance)
+        {
+            foreach (GachaTier tier in Tiers)
+            {
+                AnimalGachaMachineMod.Settings.SetBogoChance(tier, chance);
+            }
         }
 
         [Given("the golden token chance is set to {int}%")]
@@ -236,15 +245,16 @@ namespace AnimalGachaMachine.Steps
             }
         }
 
-        [Then("over {int} lucky rolls a second animal comes up {int} to {int} times and a golden token {int} to {int} times")]
-        public Task LuckyRolls(PickleContext ctx, int rolls, int secondMin, int secondMax, int tokenMin, int tokenMax)
+        [Then("over {int} lucky rolls in the {string} tier a second animal comes up {int} to {int} times and a golden token {int} to {int} times")]
+        public Task LuckyRolls(PickleContext ctx, int rolls, string tier, int secondMin, int secondMax, int tokenMin, int tokenMax)
         {
             return OnMain(() =>
             {
+                GachaTier t = Tier(ctx, tier);
                 int seconds = 0, tokens = 0;
                 for (int i = 0; i < rolls; i++)
                 {
-                    (bool second, bool token) = GachaDraw.RollLucky(AnimalGachaMachineMod.Settings);
+                    (bool second, bool token) = GachaDraw.RollLucky(AnimalGachaMachineMod.Settings, t);
                     if (second)
                     {
                         seconds++;
@@ -257,7 +267,7 @@ namespace AnimalGachaMachine.Steps
                 }
 
                 string counts = $"{seconds} second animals and {tokens} golden tokens in {rolls} rolls";
-                ctx.Attach("lucky-rolls", counts);
+                ctx.Attach("lucky-rolls-" + t, counts);
                 ctx.Assert(seconds >= secondMin && seconds <= secondMax && tokens >= tokenMin && tokens <= tokenMax, counts);
             });
         }

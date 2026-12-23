@@ -50,10 +50,20 @@ namespace AnimalGachaMachine.Steps
             return OnMain(() => DrawSteps.CheckUsedUp(ctx, count));
         }
 
-        [Then("the second animal chance is {int}%")]
-        public Task SecondChanceIs(PickleContext ctx, int percent)
+        [When("the {string} second animal chance is set to {int}%")]
+        public Task SetSecondChance(PickleContext ctx, string tier, int percent)
         {
-            return OnMain(() => ctx.Assert(Near(Settings.BogoChance, percent / 100f), $"the second animal chance is {Settings.BogoChance}"));
+            return Change(() => Settings.SetBogoChance(Tier(ctx, tier), percent / 100f));
+        }
+
+        [Then("the {string} second animal chance is {int}%")]
+        public Task SecondChanceIs(PickleContext ctx, string tier, int percent)
+        {
+            return OnMain(() =>
+            {
+                float actual = Settings.BogoChanceOf(Tier(ctx, tier));
+                ctx.Assert(Near(actual, percent / 100f), $"the {tier} second animal chance is {actual}");
+            });
         }
 
         [Then("the golden token chance is {int}%")]
@@ -225,8 +235,13 @@ namespace AnimalGachaMachine.Steps
                     && Settings.GoldStart == GachaDefaults.GoldStart
                     && Settings.PlatinumStart == GachaDefaults.PlatinumStart,
                     $"the tiers start at {Settings.SilverStart}, {Settings.GoldStart} and {Settings.PlatinumStart}");
-                ctx.Assert(Near(Settings.BogoChance, GachaDefaults.BogoChance) && Near(Settings.TokenChance, GachaDefaults.TokenChance),
-                    $"the chances are {Settings.BogoChance} and {Settings.TokenChance}");
+                foreach (GachaTier tier in Tiers)
+                {
+                    ctx.Assert(Near(Settings.BogoChanceOf(tier), GachaDefaults.BogoChances[(int)tier]),
+                        $"the {tier} second animal chance is {Settings.BogoChanceOf(tier)}");
+                }
+
+                ctx.Assert(Near(Settings.TokenChance, GachaDefaults.TokenChance), $"the golden token chance is {Settings.TokenChance}");
                 ctx.Assert(Settings.TierMoves.Count == 0, "still moved: " + string.Join(", ", Settings.TierMoves.Keys));
                 ctx.Assert(Settings.IncludeOverrides.Count == 0, "still chosen: " + string.Join(", ", Settings.IncludeOverrides.Keys));
             });

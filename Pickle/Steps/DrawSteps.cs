@@ -32,7 +32,7 @@ namespace AnimalGachaMachine.Steps
         {
             return OnMain(() =>
             {
-                AnimalGachaMachineMod.Settings.BogoChance = percent / 100f;
+                LuckySteps.SetAllSecondChances(percent / 100f);
                 AnimalGachaMachineMod.Settings.TokenChance = percent / 100f;
                 AnimalGachaMachineMod.ApplySettings();
             });

@@ -20,7 +20,7 @@
     <generateAllowChance>0</generateAllowChance>
     <statBases>
       <MaxHitPoints>100</MaxHitPoints>
-      <MarketValue>750</MarketValue>
+      <MarketValue>2250</MarketValue>
       <Mass>0.1</Mass>
       <DeteriorationRate>0</DeteriorationRate>
       <Flammability>0</Flammability>

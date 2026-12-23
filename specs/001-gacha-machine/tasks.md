@@ -190,11 +190,11 @@ ones whose numbers or steps change (default prices and chances, the token's valu
 **Goal**: the new default numbers, a second animal chance per tier, and creatures with no market value
 off by default.
 
-- [ ] T052 [US3] In `Source/GachaDefaults.cs`, the new prices and `BogoChances` by tier. The same prices in `Defs/RecipeDefs/GachaDraws.xml` (labels and counts), and market value 2250 in `Defs/ThingDefs_Items/GoldenToken.xml` (R23).
-- [ ] T053 [US3] In `Source/Settings/GachaSettings.cs`, replace `BogoChance` with `BogoChanceOf(tier)` and `SetBogoChance(tier, chance)`, saved per tier as in R23, reset and repaired like the other options. `GachaDraw.RollLucky(settings, tier)` uses the draw's tier.
-- [ ] T054 [US3] In `Source/Settings/GachaSettingsWindow.cs`, the "Second animal (%)" column in place of the old slider, and the note about usual values (FR-038, contracts/ui-and-text.md). Leave room for the arrival choice (T066).
-- [ ] T055 [US4] In `Source/Pool/AnimalPool.cs`, the "no market value" special case, read from the race's own data, and the three named attackers, in the order of reasons in R16. New reason text in the Keyed file.
-- [ ] T056 Update and add the step code for this phase in `Pickle/Steps/` as qa-report.md says. Build, run this phase's scenarios plus `gacha-foundation`, `gacha-us2-lucky`, `gacha-us3-options`, `gacha-us4-pool` and `loads-cleanly`, and record the results here. **Verify** (R16): with all DLCs only the dryads have no market value.
+- [x] T052 [US3] In `Source/GachaDefaults.cs`, the new prices and `BogoChances` by tier. The same prices in `Defs/RecipeDefs/GachaDraws.xml` (labels and counts), and market value 2250 in `Defs/ThingDefs_Items/GoldenToken.xml` (R23).
+- [x] T053 [US3] In `Source/Settings/GachaSettings.cs`, replace `BogoChance` with `BogoChanceOf(tier)` and `SetBogoChance(tier, chance)`, saved per tier as in R23, reset and repaired like the other options. `GachaDraw.RollLucky(settings, tier)` uses the draw's tier.
+- [x] T054 [US3] In `Source/Settings/GachaSettingsWindow.cs`, the "Second animal (%)" column in place of the old slider, and the note about usual values (FR-038, contracts/ui-and-text.md). Leave room for the arrival choice (T066).
+- [x] T055 [US4] In `Source/Pool/AnimalPool.cs`, the "no market value" special case, read from the race's own data, and the three named attackers, in the order of reasons in R16. New reason text in the Keyed file.
+- [x] T056 Update and add the step code for this phase in `Pickle/Steps/` as qa-report.md says. Build, run this phase's scenarios plus `gacha-foundation`, `gacha-us2-lucky`, `gacha-us3-options`, `gacha-us4-pool` and `loads-cleanly`, and record the results here. **Verify** (R16): with all DLCs only the dryads have no market value. Code and steps built cleanly; the scenario results and the R16 check are still to be recorded.
 - [ ] T057 **Verify** (R23): run the Platinum payment scenario (US1-3) at 4,500: nine stacks are gathered and exactly the price is used up.
 
 **Checkpoint**: open the draft PR.

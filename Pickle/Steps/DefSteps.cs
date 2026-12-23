@@ -79,14 +79,26 @@ namespace AnimalGachaMachine.Steps
             });
         }
 
-        [Then("by default the second animal chance is {int}% and the golden token chance is {int}%")]
-        public Task DefaultChances(PickleContext ctx, int second, int token)
+        [Then("by default the second animal chance is {int}% for Bronze, {int}% for Silver, {int}% for Gold and {int}% for Platinum")]
+        public Task DefaultSecondChances(PickleContext ctx, int bronze, int silver, int gold, int platinum)
         {
             return OnMain(() =>
             {
                 GachaSettings s = AnimalGachaMachineMod.Settings;
-                ctx.Assert(Mathf.Approximately(s.BogoChance, second / 100f) && Mathf.Approximately(s.TokenChance, token / 100f),
-                    $"the chances are {s.BogoChance} and {s.TokenChance}");
+                var expected = new[] { bronze, silver, gold, platinum };
+                var tiers = new[] { GachaTier.Bronze, GachaTier.Silver, GachaTier.Gold, GachaTier.Platinum };
+                ctx.Assert(tiers.Select((t, i) => Mathf.Approximately(s.BogoChanceOf(t), expected[i] / 100f)).All(ok => ok),
+                    "the second animal chances are " + string.Join(", ", tiers.Select(t => s.BogoChanceOf(t).ToString())));
+            });
+        }
+
+        [Then("by default the golden token chance is {int}%")]
+        public Task DefaultTokenChance(PickleContext ctx, int token)
+        {
+            return OnMain(() =>
+            {
+                float actual = AnimalGachaMachineMod.Settings.TokenChance;
+                ctx.Assert(Mathf.Approximately(actual, token / 100f), $"the golden token chance is {actual}");
             });
         }
 
