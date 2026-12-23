@@ -119,4 +119,5 @@ _Draft for review. Both the prices and the value ranges are defaults that the pl
   - A pull counter for the colony.
   - The buy-one-get-one chance is set per tier: Bronze 10%, Silver 7%, Gold 5%, Platinum 3%. This replaces the single 10% in section 5.5.
   - New default prices: Bronze 100, Silver 1,000, Gold 2,500, Platinum 4,500.
+- 2026-12-23: Two more changes agreed for this version: sorting the animal list by tier in the mod options, or showing one tier at a time; and changing the stunned and enraged chances for each tier, shown only while that arrival choice is picked.
 - 2026-12-23: **Discount days** (planned for an update after release): now and then, every pull is 10%, 20% or, rarely, 30% off for one day, with a notification and a glowing paw on the machine.
