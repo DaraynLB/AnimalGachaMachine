@@ -224,9 +224,9 @@ off by default.
 
 **Goal**: a mod that replaces the game's Bills tab works on the machine, and its orders follow our rules.
 
-- [ ] T069 [US5] Create `Source/Machine/DrawBillPatch.cs` and apply it from `Source/Startup.cs` (R22): the postfix on `BillUtility.MakeNewBill`, null-checked, one warning if it can't be applied.
-- [ ] T070 [US5] In `Source/Machine/ITab_GachaDraws.cs`, hand `FillTab` and `TabUpdate` to the base when `ITab_Bills.FillTab` is patched, asked in `OnOpen` (R22).
-- [ ] T071 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool` (empty tier), the orders `@looks` states and `loads-cleanly`, and record the results here.
+- [x] T069 [US5] Create `Source/Machine/DrawBillPatch.cs` and apply it from `Source/Startup.cs` (R22): the postfix on `BillUtility.MakeNewBill`, null-checked, one warning if it can't be applied.
+- [x] T070 [US5] In `Source/Machine/ITab_GachaDraws.cs`, hand `FillTab` and `TabUpdate` to the base when `ITab_Bills.FillTab` is patched, asked in `OnOpen` (R22).
+- [x] T071 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool` (empty tier), the orders `@looks` states and `loads-cleanly`, and record the results here. **Done** 2026-12-23: p11-billtab 8/8, us4-pool 15/15, looks orders states (`looks.feature:54`, `:63`, `:74`) 3/3 with screenshots as expected, loads-cleanly 5/5.
 - [ ] T072 [US5] Lead Developer: run the real-mod check in the `agm-bill-menu` setup (outside this repo), with that mod's switch on and off: the compact window and the switch show, an order placed there is a `Bill_GachaDraw`, and an empty tier's order waits with its reason. Look at the screenshots. Record the results here.
 
 ## Phase 12: Finish

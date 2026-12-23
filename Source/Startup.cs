@@ -9,8 +9,7 @@ namespace AnimalGachaMachine
     {
         static Startup()
         {
-            // No patches yet; later features have one place for them.
-            new Harmony("daraynlb.animalgachamachine").PatchAll(typeof(Startup).Assembly);
+            DrawBillPatch.Apply(new Harmony("daraynlb.animalgachamachine"));
 
             StoneVariants.SetLabels();
             StoneVariants.RemoveMetalTint();
