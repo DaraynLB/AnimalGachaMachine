@@ -23,7 +23,7 @@ The only place for default numbers (constitution III).
 | Most replacements for one animal | 3 |
 | Price limits | 0 to 100,000 |
 | Landing search radius | 30 cells |
-| Retry delay after a blocked or failed draw | 600 ticks |
+| Retry delay after a blocked or failed draw, or a returned payment | 600 ticks |
 
 The customer confirmed the ranges on 2026-12-21 (question 15) and set the prices and the second
 animal chances on 2026-12-23 (C10, C11).

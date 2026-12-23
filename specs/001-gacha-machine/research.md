@@ -244,7 +244,8 @@ too, and a creature that is also a boss keeps the boss reason.
 # After the first playtest (2026-12-23)
 
 Vanilla behaviour below was read from the game's code; "measured" was seen in the running game with
-the mods involved. Nothing of the new design has been run yet.
+the mods involved. The design has since been built and its scenarios run (tasks.md, phases 8 to 12).
+A returned payment also delays the order by 600 ticks.
 
 ## R16. No market value, and three more attackers (C3)
 

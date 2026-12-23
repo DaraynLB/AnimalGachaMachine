@@ -233,7 +233,7 @@ off by default.
 
 - [x] T073 Step code for the new look states in `Pickle/Steps/LookSteps.cs` (quickstart.md). **Done** 2026-12-23: `@looks` 20/20 pass (report `2026-12-23_112436`).
 - [x] T074 [P] Update `README.md` for the arrival option and the new special case.
-- [ ] T075 Code and security review, fixes, then every scenario and `loads-cleanly` with the base game only and with all DLCs. Record the results here and merge.
+- [ ] T075 Code and security review, fixes, then every scenario and `loads-cleanly` with the base game only and with all DLCs. Record the results here and merge. **Review done** 2026-12-23: code review approve, security review no issues; minor fixes in 9d855b4 (p10-arrivals 22/22, us2-lucky 9/9, loads-cleanly 5/5). Full runs and merge still to do.
 - [ ] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build.
 
 ---
