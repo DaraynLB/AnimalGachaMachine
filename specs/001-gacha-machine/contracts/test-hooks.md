@@ -17,7 +17,7 @@ test-only behaviour in the shipped DLL. Steps call them inside `OnMain(...)`.
 | `GachaRecord.Current` → the running game's record: `TotalPulls`, `PullsSinceToken`, `WarningShown` (settable) | counts and the pop-up. A step that isn't about the pop-up sets `WarningShown` to true before a machine is placed, because the window pauses the game |
 | `BillUtility.MakeNewBill(recipe)` (the game's) | gives a `Bill_GachaDraw` for our recipes and an ordinary bill for others |
 | `GachaDraw.TryFindLandingCell(machine, out cell)` | blocked-cells scenarios |
-| `GachaDraw.TryDraw(machine, tier, usedToken, out DrawResult)` | a draw without the colonist; takes no payment (an optional `takePayment` action, used by the recipe worker, runs after the first animal and before the lucky drops) |
+| `GachaDraw.TryDraw(machine, tier, usedToken, out DrawResult)` | a draw without the colonist; takes no payment (an optional `takePayment` function, used by the recipe worker, runs after the first animal and before the lucky drops, and returns what it used up) |
 | `StoneVariants.All` | every machine def with its stone |
 | `GachaOrders.For(machine)` | the orders the tab lists, in order: `recipe`, `label`, `disabledReason` (null when it can be ordered) |
 | `GachaOrders.Add(machine, recipe)` | place an order: makes the `Bill_GachaDraw` and adds it to the machine |
