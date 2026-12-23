@@ -295,7 +295,7 @@ The player is warned once about the machine's surprises, gets a small mood boost
 - **SC-001**: The mod loads with zero errors or warnings in the dev console with the base game only, and with DLCs and at least one animal mod active.
 - **SC-002**: A new colony can build the machine with no research for exactly the listed cost.
 - **SC-003**: 100% of finished draws charge exactly the tier price (or one token), produce an animal from the chosen tier that is wild, not tame and not hostile, and show the sparkles and message; 0% of interrupted draws charge anything.
-- **SC-004**: Over 1,000 draws per tier at default settings, buy-one-get-one happens on 7–13% of Bronze, 4.5–9.5% of Silver, 3–7.5% of Gold and 1.3–5% of Platinum draws, and a golden token drops on 0.2–2% of draws.
+- **SC-004**: Over 1,000 draws per tier at default settings, buy-one-get-one happens on 7–13% of Bronze, 4.5–9.5% of Silver, 3–7.5% of Gold and 1.3–5% of Platinum draws, and a golden token drops on 0.2–2% of draws. The test checks this over 10,000 rolls per tier with tighter bounds, so a correct build doesn't fail by bad luck.
 - **SC-005**: Over many draws from one tier, both babies and adults of both genders come out.
 - **SC-006**: 0 excluded animals come out over 500 draws from a tier that contains excluded animals, and an animal ticked back on after Exclude All does come out.
 - **SC-007**: Every option change (prices, ranges, chances, tier moves, pool) is visible in the next draw without restarting the game, and is still there after a restart.

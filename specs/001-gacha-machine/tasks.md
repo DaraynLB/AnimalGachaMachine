@@ -91,7 +91,7 @@ description: "Task list for Animal Gacha Machine v1 (spec 001)"
 - [x] T023 [US1] Build, run the US1 scenarios plus `loads-cleanly`, and record the results here. **Verify**: a Platinum draw gathers three stacks of silver on the floor and charges exactly the price (R6); babies and both genders come out (R9, which also says what to do if no babies come out).
   - **Results (2026-12-21)**: `gacha-us1-draw` and `loads-cleanly` pass 20 of 20 (report `2026-12-21_172831`). The first run had 19 of 20: the destroyed-machine step counted the 125 silver the game leaves behind from the building itself (test step fixed in f601616; the mod was not at fault).
   - **Verify R6 (checked in part)**: a Platinum draw uses up exactly the price from several stacks. Not checked: how the stacks look gathered on the floor.
-  - **Verify R9 (checked)**: the game's own age roll can't give some babies (squirrel), so the mod picks an even age from 0 to life expectancy. Babies and both genders came out in 300 draws. Only about 1.4% of squirrels are babies, so the 300-draw scenario can fail by chance about 1.6% of the time.
+  - **Verify R9 (checked)**: the game's own age roll can't give some babies (squirrel), so the mod picks an even age from 0 to life expectancy. Babies and both genders came out in 300 draws. Only about 1.4% of squirrels are babies, so the 300-draw scenario can fail by chance about 1.6% of the time. Fixed 2026-12-23 by drawing until all have been seen, at most 1,000 draws.
 
 **Checkpoint**: the mod is playable: build, pay, pull, animal.
 

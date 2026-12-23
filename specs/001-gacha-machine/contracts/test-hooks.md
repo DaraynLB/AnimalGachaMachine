@@ -10,9 +10,9 @@ test-only behaviour in the shipped DLL. Steps call them inside `OnMain(...)`.
 | `GachaSettings.ResetToDefaults()` | start each scenario from defaults |
 | `AnimalPool.All`, `AnimalPool.Included(tier)`, `AnimalPool.EntryFor(race)` | check sorting, moves, exclusions, reasons |
 | `AnimalPool.TryPick(tier, out entry)` | many picks without spawning (SC-006) |
-| `GachaDraw.RollLucky(settings, tier)` → `(bool second, bool token)` | 1,000 rolls without spawning (SC-004) |
+| `GachaDraw.RollLucky(settings, tier)` → `(bool second, bool token)` | 10,000 rolls without spawning (SC-004) |
 | `GachaSettings.BogoChanceOf(tier)`, `SetBogoChance(tier, chance)`, `ArrivalMode` | the second animal chances and the arrival option |
-| `ArrivalRoll.Roll(mode, tier)` → `Arrival` | 1,000 rolls without spawning (story 5, scenario 9) |
+| `ArrivalRoll.Roll(mode, tier)` → `Arrival` | 10,000 rolls without spawning (story 5, scenario 9) |
 | `DrawResult.arrivals` | what each animal of a draw got |
 | `GachaRecord.Current` → the running game's record: `TotalPulls`, `PullsSinceToken`, `WarningShown` (settable) | counts and the pop-up. A step that isn't about the pop-up sets `WarningShown` to true before a machine is placed, because the window pauses the game |
 | `BillUtility.MakeNewBill(recipe)` (the game's) | gives a `Bill_GachaDraw` for our recipes and an ordinary bill for others |
@@ -34,4 +34,4 @@ Rules:
   `TryDraw` counts as a pull and its animals are watched, but it has no payment to return.
 - Steps must not write the player's settings file. Restart scenarios (3.3, 4.7) check a save and
   reload of `GachaSettings` through Scribe on a temporary file.
-- Chances are tested at 0% and 100%, or over 1,000 rolls with the ranges in SC-004.
+- Chances are tested at 0% and 100%, or over 10,000 rolls with bounds of 5 standard deviations (inside SC-004's ranges).

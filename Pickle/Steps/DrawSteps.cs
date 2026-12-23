@@ -22,6 +22,7 @@ namespace AnimalGachaMachine.Steps
         private const int NearZ = 95;
         private const int TicksPerChunk = 60;
         private const int DrawsPerFrame = 20;
+        private const int AgeDrawsPerCheck = 50;
 
         // ====================================================================================
         // Options
@@ -424,36 +425,40 @@ namespace AnimalGachaMachine.Steps
             return FreeDraws(ctx, count, tier, animal => CheckWild(ctx, animal));
         }
 
-        [Then("{int} free draws from the {string} tier give both genders, babies and adults", TimeoutSeconds = 600)]
-        public async Task FreeDrawsAgesAndGenders(PickleContext ctx, int count, string tier)
+        [Then("at most {int} free draws from the {string} tier give both genders, babies and adults", TimeoutSeconds = 600)]
+        public async Task FreeDrawsAgesAndGenders(PickleContext ctx, int max, string tier)
         {
-            int males = 0, females = 0, youngest = 0, grown = 0;
-            await FreeDraws(ctx, count, tier, animal =>
+            int draws = 0, males = 0, females = 0, youngest = 0, grown = 0;
+            while (draws < max && (males == 0 || females == 0 || youngest == 0 || grown == 0))
             {
-                CheckWild(ctx, animal);
-                if (animal.gender == Gender.Male)
+                await FreeDraws(ctx, Math.Min(AgeDrawsPerCheck, max - draws), tier, animal =>
                 {
-                    males++;
-                }
-                else if (animal.gender == Gender.Female)
-                {
-                    females++;
-                }
+                    CheckWild(ctx, animal);
+                    draws++;
+                    if (animal.gender == Gender.Male)
+                    {
+                        males++;
+                    }
+                    else if (animal.gender == Gender.Female)
+                    {
+                        females++;
+                    }
 
-                if (animal.ageTracker.CurLifeStageIndex == 0)
-                {
-                    youngest++;
-                }
+                    if (animal.ageTracker.CurLifeStageIndex == 0)
+                    {
+                        youngest++;
+                    }
 
-                if (animal.ageTracker.CurLifeStageIndex == animal.RaceProps.lifeStageAges.Count - 1)
-                {
-                    grown++;
-                }
-            });
+                    if (animal.ageTracker.CurLifeStageIndex == animal.RaceProps.lifeStageAges.Count - 1)
+                    {
+                        grown++;
+                    }
+                });
+            }
 
             await OnMain(() =>
             {
-                string counts = $"{males} male, {females} female, {youngest} in the first life stage, {grown} in the last, of {count}";
+                string counts = $"{males} male, {females} female, {youngest} in the first life stage, {grown} in the last, of {draws} draws";
                 ctx.Attach("ages-and-genders", counts);
                 ctx.Assert(males > 0 && females > 0 && youngest > 0 && grown > 0, counts);
             });

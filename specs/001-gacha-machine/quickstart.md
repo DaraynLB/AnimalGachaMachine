@@ -28,14 +28,14 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 | 1.8 blocked cells | Pickle |
 | 1.9 DLC and modded animals | Pickle: pool sources. Manual M3 with an animal mod |
 | 2.1 to 2.3 lucky drops at 100% and 0% | Pickle |
-| 2.4 default chances | Pickle: 1,000 rolls |
+| 2.4 default chances | Pickle: 10,000 rolls |
 | 2.5 to 2.9 golden token | Pickle, including save and load |
 | 3.1 options window | Manual M4 |
 | 3.2 to 3.6 option changes | Pickle through the settings |
 | 4.1 to 4.7 pool choices | Pickle through the settings. Manual M4: the window |
 | 5.1, 5.2 warning pop-up | Pickle: first machine, second machine, after a load. `@looks`: the window |
 | 5.3 to 5.5 mood and counter | Pickle: real colonist and bill; save and load. `@looks`: the panel |
-| 5.6 to 5.9 arrival option | Pickle: each choice, then 1,000 rolls. `@looks`: stunned, enraged |
+| 5.6 to 5.9 arrival option | Pickle: each choice, then 10,000 rolls. `@looks`: stunned, enraged |
 | 5.10 to 5.12 vanished prize | Pickle: the step removes the animal itself |
 | 5.13, 5.14 Bills tab mods | Pickle: a stand-in patch on the game's tab. With the real mod: the `agm-bill-menu` setup, outside this repo |
 | No market value (C3) | Pickle: listed, not listed, 0. With real creature mods: the `agm-playtest-bugs` setup, outside this repo |

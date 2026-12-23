@@ -67,7 +67,8 @@ Feature: Animal Gacha Machine - drawing an animal
   @us1 @master-save
   Scenario: US1-4 - age and gender are random, so babies and adults of both genders come out
     Given only "Squirrel" is included in its tier
-    Then 300 free draws from the "Bronze" tier give both genders, babies and adults
+    # Only about 1.4% of squirrels are babies: with at most 1000 draws a correct build fails less than once in a million.
+    Then at most 1000 free draws from the "Bronze" tier give both genders, babies and adults
 
   @us1 @master-save
   Scenario: US1-9 - an insect comes out of the machine like any other animal

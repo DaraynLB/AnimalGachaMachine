@@ -44,14 +44,15 @@ Feature: Animal Gacha Machine - lucky drops and the golden token
   Scenario: US2-3 - at 0% there is never a second animal or a token, only the sparkle and message
     Then 40 free draws from the "Bronze" tier give one animal each, no token, no letter and only the normal message
 
-  # SC-004, over 1,000 rolls per tier: the second animal ranges by tier, the token 0.2 to 2%.
+  # SC-004, checked over 10,000 rolls per tier with bounds of 5 standard deviations (inside SC-004's
+  # ranges; the token 0.5 to 1.5%), so a correct build fails by chance less than once in 100,000 runs.
   @us2 @master-save @p8
-  Scenario: US2-4 - at the default chances, 1,000 rolls per tier give its second animal chance and 1% tokens
+  Scenario: US2-4 - at the default chances, 10,000 rolls per tier give its second animal chance and 1% tokens
     Given the gacha options are at their defaults
-    Then over 1000 lucky rolls in the "Bronze" tier a second animal comes up 70 to 130 times and a golden token 2 to 20 times
-    And over 1000 lucky rolls in the "Silver" tier a second animal comes up 45 to 95 times and a golden token 2 to 20 times
-    And over 1000 lucky rolls in the "Gold" tier a second animal comes up 30 to 75 times and a golden token 2 to 20 times
-    And over 1000 lucky rolls in the "Platinum" tier a second animal comes up 13 to 50 times and a golden token 2 to 20 times
+    Then over 10000 lucky rolls in the "Bronze" tier a second animal comes up 850 to 1150 times and a golden token 50 to 150 times
+    And over 10000 lucky rolls in the "Silver" tier a second animal comes up 572 to 828 times and a golden token 50 to 150 times
+    And over 10000 lucky rolls in the "Gold" tier a second animal comes up 391 to 609 times and a golden token 50 to 150 times
+    And over 10000 lucky rolls in the "Platinum" tier a second animal comes up 214 to 386 times and a golden token 50 to 150 times
 
   @us2 @master-save
   Scenario: US2-5 - there is a golden token draw for each tier, after the four silver draws
