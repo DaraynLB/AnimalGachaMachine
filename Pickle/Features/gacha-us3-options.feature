@@ -81,7 +81,11 @@ Feature: Animal Gacha Machine - changing tiers, prices and chances
   # C10: each tier has its own second animal chance, and a draw uses its own tier's.
   @us3 @master-save @p8
   Scenario: US3-5 - changing one tier's second animal chance leaves the other tiers' as they were
-    When the "Silver" second animal chance is set to 100%
+    # The Background sets every second animal chance to 0%. Start from the defaults, which differ
+    # by tier, so a change that spilled into another tier would show. Tokens stay off.
+    When I reset the gacha options to defaults
+    And the golden token chance is set to 0%
+    And the "Silver" second animal chance is set to 100%
     Then the "Bronze" second animal chance is 10%
     And the "Silver" second animal chance is 100%
     And the "Gold" second animal chance is 5%
