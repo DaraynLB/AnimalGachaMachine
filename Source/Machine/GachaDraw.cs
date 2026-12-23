@@ -81,8 +81,9 @@ namespace AnimalGachaMachine
         /// drops can never join the stack that is about to be used up. Returns what it used up,
         /// which is given back if the animal vanishes and nothing can replace it.
         /// </param>
+        /// <param name="bill">The order being filled, or null. It waits if the payment comes back.</param>
         public static bool TryDraw(Building_GachaMachine machine, GachaTier tier, bool usedToken, out DrawResult result,
-            Func<List<ThingDefCountClass>> takePayment = null)
+            Func<List<ThingDefCountClass>> takePayment = null, Bill bill = null)
         {
             result = new DrawResult { tier = tier, usedToken = usedToken };
             if (!TryFindLandingCell(machine, out IntVec3 cell))
@@ -131,6 +132,7 @@ namespace AnimalGachaMachine
                     machine = machine,
                     tier = tier,
                     payment = i == 0 ? payment : null,
+                    bill = i == 0 ? bill : null,
                     vanishedKinds = vanishedKinds
                 });
             }
@@ -177,6 +179,7 @@ namespace AnimalGachaMachine
                     machine = machine,
                     tier = prize.tier,
                     payment = prize.payment,
+                    bill = prize.bill,
                     vanishedKinds = prize.vanishedKinds,
                     replacements = prize.replacements + 1
                 });
@@ -197,6 +200,13 @@ namespace AnimalGachaMachine
             if (paid)
             {
                 ReturnPayment(prize.payment, back, map);
+
+                // As after a jam: otherwise a repeating order on a tier where everything removes
+                // itself pays with the same silver again at once, for free mood and token rolls.
+                if (prize.bill != null)
+                {
+                    Bill_GachaDraw.Delay(prize.bill);
+                }
             }
 
             string key = paid ? "AGM_Message_VanishedReturned" : "AGM_Message_VanishedLost";

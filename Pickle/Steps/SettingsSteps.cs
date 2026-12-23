@@ -82,10 +82,7 @@ namespace AnimalGachaMachine.Steps
                     Building_GachaMachine machine = DrawSteps.Machine(ctx);
                     ctx.Require(GachaDraw.TryDraw(machine, Tier(ctx, tier), false, out DrawResult result), $"a free {tier} draw failed");
                     int got = result.animals.Count;
-                    foreach (Pawn animal in result.animals)
-                    {
-                        animal.Destroy(DestroyMode.Vanish);
-                    }
+                    CommonSteps.RemoveDrawn(ctx, result.animals);
 
                     ctx.Assert(got == animals, $"draw {done + 1} gave {got} animals");
                 });

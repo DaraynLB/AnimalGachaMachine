@@ -256,9 +256,9 @@ the mods involved. Nothing of the new design has been run yet.
 - **Order of reasons**: dryad, boss, own quest, attacks on sight, then no market value, so the more
   useful reason wins. The base game and DLCs have no other animal without a value than the dryads.
   **Verify** with all DLCs.
-- **Named attackers**: `AvP_Parasite_Spawn`, `AvP_Parasite_Lord`, `AvP_Parasite_Prime` start a frenzy
-  on their first tick (measured for two; the third shares their base) and nothing in their data says
-  so. They join the documented names in the code, with the attack-on-sight reason.
+- **Named attackers**: three more third-party creatures start a frenzy on their first tick, and
+  nothing in their data says so. They join the documented names in the code, with the attack-on-sight
+  reason.
 - **Not done**: treating a kind whose default faction is a permanent enemy as an attacker. Today it
   would only add creatures this rule already catches, and the game's insects belong to such a faction
   while the customer wants them in the pool.

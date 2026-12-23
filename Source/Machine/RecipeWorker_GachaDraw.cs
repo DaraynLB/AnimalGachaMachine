@@ -65,7 +65,7 @@ namespace AnimalGachaMachine
                 return paid;
             }
 
-            if (draw != null && machine != null && GachaDraw.TryDraw(machine, draw.tier, draw.usesToken, out _, TakePayment))
+            if (draw != null && machine != null && GachaDraw.TryDraw(machine, draw.tier, draw.usesToken, out _, TakePayment, bill))
             {
                 // Only the one who pulled the lever; a worker from another mod may have no mood.
                 billDoer?.needs?.mood?.thoughts?.memories?.TryGainMemory(GachaDefOf.AGM_NotGambling);

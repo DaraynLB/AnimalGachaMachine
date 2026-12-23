@@ -2,8 +2,10 @@
 
 Written from the spec before any code. Run results are in tasks.md.
 
-The tests for the second playtest build (phases 8 to 12) were added on 2026-12-23, before that code;
-none of them has been run. See [Second playtest build](#second-playtest-build-phases-8-to-12).
+The tests for the second playtest build (phases 8 to 12) were added on 2026-12-23, before that code.
+Each phase's scenarios have since been run as it was built; the full run with and without the DLCs
+(T075) and the look check on `main` (T076) are still open. See
+[Second playtest build](#second-playtest-build-phases-8-to-12).
 Where it differs from the first-build sections below, it replaces them.
 
 ## Feature files and phases
@@ -464,7 +466,7 @@ Changed (the step project won't compile against the new settings until these are
 | `the second animal chance is {int}%` | No longer used; delete. |
 | `over {int} lucky rolls a second animal comes up ...` | Replaced by the per-tier step below (`RollLucky(settings, tier)`). |
 | `every gacha option is at its default` | Compare `BogoChanceOf(tier)` for all four. |
-| `every animal that is not a special case is included`, `every special case animal loaded is left out, with its reason shown` | Add to the steps' own rule, without reading `specialReasonKey`: no `MarketValue` in `race.statBases`, or a listed value of 0 or less; and the names `AvP_Parasite_Spawn`, `AvP_Parasite_Lord`, `AvP_Parasite_Prime` (attack reason). Reasons in the order dryad, boss, alpha thrumbo, attacks on sight, no market value. |
+| `every animal that is not a special case is included`, `every special case animal loaded is left out, with its reason shown` | Add to the steps' own rule, without reading `specialReasonKey`: no `MarketValue` in `race.statBases`, or a listed value of 0 or less; and the attacker names documented in the mod's code (attack reason). Reasons in the order dryad, boss, alpha thrumbo, attacks on sight, no market value. |
 
 New:
 
@@ -547,7 +549,8 @@ second of a lucky pair and the latest replacement. Record new arrivals before ac
 | `no message says a gacha animal vanished` | No message containing "vanished as soon as it came out". |
 
 The existing "free draws" steps destroy the animals they make. From this phase the mod watches those,
-and would replace them if ticks ran afterwards in the same scenario. No scenario does that today.
+so the steps drop their watches first (`CommonSteps.RemoveDrawn`), or ticks run later in the same
+scenario would replace them.
 
 ### Custom steps, phase 11 (T071)
 

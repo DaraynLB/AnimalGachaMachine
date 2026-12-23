@@ -9,8 +9,9 @@ using Verse.Sound;
 namespace AnimalGachaMachine
 {
     /// <summary>
-    /// The orders tab. The vanilla one can't create our bill and hides what can't be ordered, so the
-    /// list is filled here; the bills themselves are drawn by the game.
+    /// The orders tab. The vanilla add list can't show an order greyed out with the reason it can't
+    /// be placed (a tier with no animals), so the list is filled here; the bills themselves are drawn
+    /// by the game.
     /// </summary>
     public class ITab_GachaDraws : ITab_Bills
     {

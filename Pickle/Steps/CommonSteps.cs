@@ -1,6 +1,10 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
+using HarmonyLib;
 using RimWorks.Pickle;
 using RimWorks.Pickle.Runtime;
 using Verse;
@@ -56,6 +60,31 @@ namespace AnimalGachaMachine.Steps
             var cell = new IntVec3(x, 0, z);
             ctx.Require(cell.InBounds(map), $"cell ({x}, {z}) is outside the map, which is {map.Size.x} by {map.Size.z}");
             return cell;
+        }
+
+        /// <summary>
+        /// Takes drawn animals off the map once a step has checked them. The mod watches each for a
+        /// moment and replaces one that vanishes, so their watches are dropped first. Killing them
+        /// instead would fill the cells around the machine with corpses. Main thread only.
+        /// </summary>
+        internal static void RemoveDrawn(PickleContext ctx, IEnumerable<Pawn> animals)
+        {
+            var list = animals.ToList();
+            var watched = AccessTools.Field(typeof(GachaRecord), "watched")?.GetValue(GachaRecord.Current) as IList;
+            ctx.Require(watched != null, "the mod's watch list was not found");
+            for (int i = watched.Count - 1; i >= 0; i--)
+            {
+                object prize = watched[i];
+                if (list.Contains((Pawn)AccessTools.Field(prize.GetType(), "animal").GetValue(prize)))
+                {
+                    watched.RemoveAt(i);
+                }
+            }
+
+            foreach (Pawn animal in list)
+            {
+                animal.Destroy(DestroyMode.Vanish);
+            }
         }
 
         /// <summary>A missing def is a setup error, never a pass. Main thread only.</summary>

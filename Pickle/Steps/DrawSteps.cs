@@ -593,10 +593,7 @@ namespace AnimalGachaMachine.Steps
                         }
                         finally
                         {
-                            foreach (Pawn animal in result.animals)
-                            {
-                                animal.Destroy(DestroyMode.Vanish);
-                            }
+                            RemoveDrawn(ctx, result.animals);
                         }
                     }
                 });
