@@ -218,7 +218,7 @@ off by default.
 - [x] T065 [US5] In `Source/Machine/GachaDraw.cs`, the stunned and enraged texts and the vanished-prize messages (contracts/ui-and-text.md "Results").
 - [x] T066 [US5] `ArrivalMode` in `Source/Settings/GachaSettings.cs` (saved, reset, repaired) and the choice with its line of chances in `Source/Settings/GachaSettingsWindow.cs`.
 - [x] T067 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us1-draw`, `gacha-us2-lucky`, `gacha-edge` and `loads-cleanly`, and record the results here. **Done** 2026-12-23: p10-arrivals 22/22, us1-draw 15/15, us2-lucky 9/9, edge 3/3, loads-cleanly 5/5.
-- [ ] T068 [US5] Lead Developer: run the real creature check in the `agm-playtest-bugs` setup (outside this repo): a creature that removes itself, ticked on, is replaced; the reported attackers are off by default. Record the results here without naming the mods.
+- [x] T068 [US5] Lead Developer: run the real creature check in the `agm-playtest-bugs` setup (outside this repo): a creature that removes itself, ticked on, is replaced; the reported attackers are off by default. Record the results here without naming the mods. **Done** 2026-12-23: 4/4 passed. No animal without a market value is included by default; the reported vanishing summon and attackers are all left out, each with a reason; two different self-removing creatures, ticked on and drawn, were each replaced, with the message; a paid draw with nothing else to give returned the silver.
 
 ## Phase 11: Bills tab mods (C8)
 
