@@ -276,7 +276,7 @@ from the leftover temporary probe scenario in the deployed mod folder; it isn't 
 scenario 17). Tests: `gacha-p15-offmods.feature` and one `@looks` state (qa-report.md).
 
 - [x] T081 [US5] `Source/Pool/AnimalPool.cs`: the list of four package ids (matched ignoring case and a trailing "_steam"), and the reason after boss, quest only and attacks on sight, before no market value. New reason text in the Keyed file. Saved choices are untouched.
-- [ ] T082 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool`, `gacha-p08-pool`, the new `@looks` state and `loads-cleanly`, and record the results here.
+- [x] T082 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool`, `gacha-p08-pool`, the new `@looks` state and `loads-cleanly`, and record the results here. **Run** 2026-12-23: p15-offmods 5/5 (report `2026-12-23_192729`), us4-pool all passed (`2026-12-23_192813`), p08-pool 6/6 (`2026-12-23_192944`), loads-cleanly 5/5 (`2026-12-23_193027`). The new `@looks` state is run with the look check (T083).
 - [ ] T083 [US5] Review, full runs (base game only and all DLCs), look check, then the third playtest build. Record M21's result here if the real mods are run.
 
 ---
