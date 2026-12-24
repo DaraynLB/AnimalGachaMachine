@@ -87,6 +87,7 @@
   <AGM_Special_Boss>left out: a boss creature</AGM_Special_Boss>
   <AGM_Special_QuestOnly>left out: appears only in its own quest</AGM_Special_QuestOnly>
   <AGM_Special_Attacks>left out: attacks colonists on sight</AGM_Special_Attacks>
+  <AGM_Special_ModOffByDefault>left out: its mod is off by default</AGM_Special_ModOffByDefault>
   <AGM_Special_NoValue>left out: no market value</AGM_Special_NoValue>
 
 </LanguageData>

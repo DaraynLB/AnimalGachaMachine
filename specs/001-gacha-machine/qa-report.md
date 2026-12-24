@@ -701,6 +701,58 @@ The existing step `over {int} arrival rolls ...` must roll with the saved chance
 2. FR-040 says the number "being set" is cut down. For a hand-edited settings file, where neither is
    being set, it doesn't say which of the two gives way. Not tested.
 
+## Mods that start switched off (phase 15: C15)
+
+Written before the code, from change request C15; nothing here has been run.
+
+### Coverage
+
+| Spec | Scenario |
+|---|---|
+| US5-17, FR-041: exactly four mods, any letter case, "_steam" ending | p15 "the list holds exactly the four mods" |
+| US5-17: starts unticked, says why, never drawn, other mods unaffected | p15 "starts unticked and says why" |
+| US5-17: the player's tick is kept; reset switches it off | p15 "the player's tick is kept" |
+| US5-17: Include All | p15 "Include All for a listed mod" |
+| US5-17: reason order (boss, attacks on sight, listed mod, no market value) | p15 "the listed mod's reason beats no market value" |
+| Row in the options | looks "options-animals-mod-off-by-default" |
+| The four real mods | manual M21 |
+
+`loads-cleanly` is unchanged: no new defs or textures. Run for this phase: `gacha-p15-offmods`,
+`gacha-us4-pool`, `gacha-p08-pool`, `loads-cleanly`, and the new `@looks` state.
+
+### Hook needed
+
+The list and its matching must be reachable and changeable from the steps, for example a
+`public static readonly HashSet<string> OffByDefaultMods` (ignoring case) and a
+`public static bool IsOffByDefault(string packageId)` in `AnimalPool`, which strips a trailing
+"_steam" (ignoring case) and is what `MakeEntry`'s reason goes through. The pool must take the mod
+from `race.modContentPack` at each rebuild, as it does now.
+
+### Custom steps
+
+| Step | Must do or assert |
+|---|---|
+| `the mods off by default are exactly {string}, {string}, {string} and {string}` | The list has 4 entries, and they are these, ignoring case. |
+| `the package id {string} counts as off by default` / `... does not count as off by default` | `IsOffByDefault`. |
+| `{string} counts as from a mod that is off by default for this scenario` | Require first: the animal is included with no reason. Note `race.modContentPack`, set it to this mod's own content pack, add that pack's `PackageId` to the list, apply. `AfterScenario`, pass or fail: put the pack back, remove the added id, `ResetToDefaults()`, apply. |
+| `{string} is left out because its mod is off by default` | Not included, not in `Included(tier)`, reason reads "left out: its mod is off by default". |
+| `I include all animals from the source of {string}` | `SetSourceIncluded(entry.sourceId, true)`, apply. |
+| `the race of {string} has a fake comp that attacks on sight for this scenario` | Add a `FakeAttackProperties` with `alwaysHostile` true, apply. Remove it (and a list that was null) in an `AfterScenario`, then apply. |
+| `the race of {string} has a fake boss setting for this scenario` | The same with a `FakeBossExtension` (`boss` true) on the race's `modExtensions`. |
+
+`the race of {string} has no market value listed for this scenario` and the two "left out" checks for
+bosses and attackers already exist. The steps' own `IsSpecialCase` (used by US4-1) should also count
+a mod on the list, from the step's own copy of the four ids.
+
+### Manual check
+
+21. **M21** With the four mods on (ISEKAI needs its base mod) and default options, open the Animals
+    tab and pick each of the four as the source: every creature is unticked and has a reason, and
+    creatures with no other special case say "left out: its mod is off by default". Include All
+    ticks them on. Saved choices are kept: a creature that was already a special case and was ticked on
+    stays ticked. One that was ticked only by default now starts unticked, because only choices that
+    differ from the default are saved.
+
 ## Ambiguities and contradictions
 
 **Lead Developer, 2026-12-21, all settled:** 1, 5 and 6 are in the spec's Clarifications (the tests

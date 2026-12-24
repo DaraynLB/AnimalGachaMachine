@@ -270,6 +270,16 @@ from the leftover temporary probe scenario in the deployed mod folder; it isn't 
 
 - [x] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build. **Look check** (2026-12-23): 24 states, all match the approved art and the spec; `@looks` 24/24 (report `2026-12-23_172840`). The second playtest build was then uploaded to the unlisted playtest item.
 
+## Phase 15: Mods that start switched off (C15)
+
+**Goal**: every creature from a listed mod starts unticked and says why (FR-041, User Story 5
+scenario 17). Tests: `gacha-p15-offmods.feature` and one `@looks` state (qa-report.md).
+
+- [x] T081 [US5] `Source/Pool/AnimalPool.cs`: the list of four package ids (matched ignoring case and a trailing "_steam"), and the reason after boss, quest only and attacks on sight, before no market value. New reason text in the Keyed file. Saved choices are untouched.
+- [x] T082 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool`, `gacha-p08-pool`, the new `@looks` state and `loads-cleanly`, and record the results here. **Run** 2026-12-23: p15-offmods 5/5 (report `2026-12-23_192729`), us4-pool all passed (`2026-12-23_192813`), p08-pool 6/6 (`2026-12-23_192944`), loads-cleanly 5/5 (`2026-12-23_193027`). The new `@looks` state is run with the look check (T083).
+- [ ] T083 [US5] Review, full runs (base game only and all DLCs), look check, then the third playtest build. Record M21's result here if the real mods are run. The playtest notes say that listed mods' creatures switch off even if they were on before. **Review** 2026-12-23: code review approve (minor fixes made), security review no issues. **Full runs** 2026-12-23: 157/157 with the base game only (report `2026-12-23_193425`) and with all DLCs (report `2026-12-23_194229`).
+- [ ] T084 [US5] At release: the Steam page text (`docs/steam-workshop-description.txt`, and `About/About.xml` where it lists special cases) names the listed mods as off by default and asks players to report others.
+
 ---
 
 ## Dependencies & Execution Order

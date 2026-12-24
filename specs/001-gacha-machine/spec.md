@@ -63,6 +63,7 @@ The customer asked for these while playing the first test version, and the owner
 - C6: a mod option for how animals arrive: neutral (default), stunned, a chance of stunned or enraged, or enraged. Stunned lasts 7.77 seconds at normal speed. "Enraged" is the game's manhunter state (FR-033). The chances (Bronze 5%, Silver 10%, Gold 15%, Platinum 20% for enraged, and the same again for stunned) were our suggestion; she confirmed them (question 18).
 - C13 (added 2026-12-23): the Animals tab can be sorted by tier and can show one tier at a time (FR-039).
 - C14 (added 2026-12-23): the player can change the stunned and enraged chances of each tier. They show only while the arrival option is "a chance of stunned or enraged". Enraged and stunned have their own numbers, and a tier's two together can't exceed 100% (FR-040).
+- C15 (added 2026-12-23): every creature from a listed mod starts switched off, with a reason saying so, and the player can tick it on (FR-041). The list: Isekai Creatures (`Poupun.IsekaiCreaturesAddon`), ISEKAI Monster Addon (`hito.isekaimonsteraddon`; confirmed by the customer on 2026-12-23: both ISEKAI creature add-ons belong on the list), [RH2] Faction: V.O.I.D. (`rh2.faction.void`) and Alien: Xenomorphs (`Sinet.AlienXenomorphs`). This answers question 19: the V.O.I.D. creatures stay off. The Steam page names these mods and asks players to report others.
 - C7: +1 mood for the colonist who pulls the lever, up to +10, each fading after one day (FR-034).
 - C8: a mod that replaces the game's Bills tab also works on the machine (FR-035).
 - C9: a pull counter for the whole colony, shown when the machine is selected (FR-036). It starts at 0 in this version, so earlier pulls aren't counted.
@@ -196,6 +197,7 @@ The player is warned once about the machine's surprises, gets a small mood boost
 14. **Given** no such mod, **When** the player opens the Bills tab, **Then** it looks and works as before.
 15. **Given** the Animals tab, **When** the player switches Sort to "by tier", **Then** the list runs Bronze to Platinum, keeping the usual order (by mod, then name) inside each tier. Picking one tier in the Tier filter shows only that tier's animals, together with the source and search filters. Include All and Exclude All still act on the whole picked source.
 16. **Given** the arrival option is "a chance of stunned or enraged", **When** the player changes a tier's enraged or stunned chance, **Then** draws from that tier use the new number, other tiers are unchanged, the two never add up to more than 100%, the numbers are kept after a restart, and "Reset to defaults" brings back 5, 10, 15 and 20% for both. With any other arrival option the number boxes are not shown.
+17. **Given** a mod on the off-by-default list, **When** the player looks at its animals with no choices of their own, **Then** all are unticked, including ones with a market value and no special behaviour, and each says why; a boss or a creature that attacks on sight keeps that reason. Ticking one, or Include All for the mod, puts it in the pool, and that choice is kept. Animals of other mods are unaffected.
 
 ---
 
@@ -204,7 +206,7 @@ The player is warned once about the machine's surprises, gets a small mood boost
 - **Animal mod removed later:** manual tier moves and exclusions for animals that are no longer loaded are ignored quietly (no errors), and come back into effect if the mod is added again.
 - **New animal mod added later:** its animals join the pool, included, and are sorted by market value automatically.
 - **No DLC:** the mod loads and works with only the base game; DLC animals simply aren't in the list.
-- **Special-case animals** (see Assumptions): creatures that are animals in the game's data but only make sense in a special story or event, or are tied to something else, boss creatures (including ones other mods mark as bosses), creatures their mod makes attack colonists on sight, and creatures with no market value, are left out of the pool by default with a reason shown in the options. The player can still tick them on.
+- **Special-case animals** (see Assumptions): creatures that are animals in the game's data but only make sense in a special story or event, or are tied to something else, boss creatures (including ones other mods mark as bosses), creatures their mod makes attack colonists on sight, every creature of a mod on the off-by-default list (FR-041), and creatures with no market value, are left out of the pool by default with a reason shown in the options. The player can still tick them on.
 - **An animal exactly on a range boundary** goes into the higher tier.
 - **Animals whose market value is above the Platinum minimum** (very expensive modded creatures) are Platinum; there is no upper cap.
 - **No free cell anywhere near the machine** (it is walled in completely): the draw doesn't start, nothing is spent, and the colonist reports they can't reach or use the machine, like a blocked workbench.
@@ -272,6 +274,7 @@ The player is warned once about the machine's surprises, gets a small mood boost
 - **FR-038**: The options MUST show a small note that tiers go by a kind's usual value, and the animal you get can be worth more or less.
 - **FR-039**: The Animals tab MUST offer sorting by tier or by source and name, and a filter showing one tier or all of them. Neither choice is saved or reset with the options.
 - **FR-040**: While the arrival option is "a chance of stunned or enraged", the options MUST show eight whole-percent number boxes (enraged and stunned for each tier). Each is 0 to 100, a tier's two MUST NOT add up to more than 100 (the one being set is cut down to fit), and they are saved and reset with the other options. A saved pair over 100% keeps enraged and cuts stunned.
+- **FR-041**: Every animal of a mod on the off-by-default list MUST be left out by default, with a reason saying the mod is off by default. The dryad, boss, story-event and attack-on-sight reasons come first; this one comes before "no market value". The player's own choices override it, as for any special case. Adding a mod to the list MUST need only one new entry.
 
 **Robustness**
 

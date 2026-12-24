@@ -39,6 +39,14 @@ namespace AnimalGachaMachine.Steps
 
         private static readonly string[] BossSettings = { "boss", "isBoss", "worldBoss" };
 
+        // The steps' own copy of FR-041's list, for the same reason.
+        private static readonly string[] OffByDefaultMods =
+        {
+            "poupun.isekaicreaturesaddon", "hito.isekaimonsteraddon", "rh2.faction.void", "sinet.alienxenomorphs"
+        };
+
+        private const string ModOffReason = "left out: its mod is off by default";
+
         private static readonly GachaTier[] Tiers = (GachaTier[])Enum.GetValues(typeof(GachaTier));
 
         private static GachaSettings Settings => AnimalGachaMachineMod.Settings;
@@ -183,7 +191,9 @@ namespace AnimalGachaMachine.Steps
                 List<PoolEntry> rest = special.Where(e => !e.race.race.Dryad && !IsBoss(e) && e.race.defName != QuestOnlyAnimal).ToList();
                 CheckNames(ctx, rest.Where(e => AttacksOnSight(e) && !HasAttackReason(e)),
                     "an attacker without the attack-on-sight reason");
-                CheckNames(ctx, rest.Where(e => !AttacksOnSight(e) && Reason(e) != NoValueReason),
+                CheckNames(ctx, rest.Where(e => !AttacksOnSight(e) && FromOffByDefaultMod(e) && Reason(e) != ModOffReason),
+                    "a creature of a listed mod without that reason");
+                CheckNames(ctx, rest.Where(e => !AttacksOnSight(e) && !FromOffByDefaultMod(e) && Reason(e) != NoValueReason),
                     "a creature with no market value without that reason");
             });
         }
@@ -489,10 +499,21 @@ namespace AnimalGachaMachine.Steps
             });
         }
 
-        /// <summary>The rules of research R8 and R16, worked out here rather than read from the reason.</summary>
+        /// <summary>The rules of research R8 and R16 and FR-041, worked out here rather than read from the reason.</summary>
         private static bool IsSpecialCase(PoolEntry entry) =>
             entry.race.race.Dryad || IsBoss(entry) || entry.race.defName == QuestOnlyAnimal || AttacksOnSight(entry)
-            || HasNoListedValue(entry);
+            || FromOffByDefaultMod(entry) || HasNoListedValue(entry);
+
+        private static bool FromOffByDefaultMod(PoolEntry entry)
+        {
+            string id = entry.race.modContentPack?.PackageId.ToLowerInvariant();
+            if (id != null && id.EndsWith("_steam"))
+            {
+                id = id.Substring(0, id.Length - "_steam".Length);
+            }
+
+            return OffByDefaultMods.Contains(id);
+        }
 
         private static bool HasNoListedValue(PoolEntry entry)
         {
