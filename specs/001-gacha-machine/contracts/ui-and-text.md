@@ -92,6 +92,7 @@ The reasons, one per special case:
 | Boss creature | "left out: a boss creature" |
 | Alpha thrumbo | "left out: appears only in its own quest" |
 | Creature its mod makes attack on sight | "left out: attacks colonists on sight" |
+| Its mod is on the off-by-default list | "left out: its mod is off by default" |
 | No market value listed, or 0 | "left out: no market value" |
 
 A creature that fits several shows the first one in this order.

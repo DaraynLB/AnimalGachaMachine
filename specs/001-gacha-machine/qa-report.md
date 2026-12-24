@@ -749,7 +749,9 @@ a mod on the list, from the step's own copy of the four ids.
 21. **M21** With the four mods on (ISEKAI needs its base mod) and default options, open the Animals
     tab and pick each of the four as the source: every creature is unticked and has a reason, and
     creatures with no other special case say "left out: its mod is off by default". Include All
-    ticks them on. A creature ticked on before this version is still ticked.
+    ticks them on. Saved choices are kept: a creature that was already a special case and was ticked on
+    stays ticked. One that was ticked only by default now starts unticked, because only choices that
+    differ from the default are saved.
 
 ## Ambiguities and contradictions
 

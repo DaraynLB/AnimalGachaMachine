@@ -254,7 +254,7 @@ A returned payment also delays the order by 600 ticks.
 - **Decision**: the rule reads the race's own data. A race is a special case when
   `StatBaseDefined(StatDefOf.MarketValue)` is false, or the listed number is 0 or less. Inherited
   values count as listed, because XML inheritance is resolved before the defs are read.
-- **Order of reasons**: dryad, boss, own quest, attacks on sight, then no market value, so the more
+- **Order of reasons**: dryad, boss, own quest, attacks on sight, listed mod (FR-041, added later), then no market value, so the more
   useful reason wins. The base game and DLCs have no other animal without a value than the dryads.
   **Verify** with all DLCs.
 - **Named attackers**: three more third-party creatures start a frenzy on their first tick, and

@@ -63,4 +63,5 @@ The machine idle, a normal draw's sparkle, a lucky draw's effect, the golden tok
 the orders tab with an empty tier, and the build menu entry. Added for the second playtest build: the
 warning pop-up, the machine's panel with the pull counts, a stunned and an enraged animal with their
 messages, the Tiers and chances tab with the third arrival choice picked, the Animals tab with a
-creature left out for having no market value, and the mood in the colonist's Needs tab.
+creature left out for having no market value, and the mood in the colonist's Needs tab. Added for C15: the Animals tab with a creature
+left out because its mod is off by default (`options-animals-mod-off-by-default`).
