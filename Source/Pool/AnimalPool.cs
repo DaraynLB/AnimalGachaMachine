@@ -63,6 +63,34 @@ namespace AnimalGachaMachine
             "AvP_Parasite_Prime"
         };
 
+        // Mods whose creatures all start switched off, by package id (FR-041). One entry per mod.
+        public static readonly HashSet<string> OffByDefaultMods = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Poupun.IsekaiCreaturesAddon",
+            "hito.isekaimonsteraddon",
+            "rh2.faction.void",
+            "Sinet.AlienXenomorphs"
+        };
+
+        // The ending the game may give a Workshop copy's package id.
+        private const string SteamSuffix = "_steam";
+
+        /// <summary>Whether the mod with this package id is on the off-by-default list.</summary>
+        public static bool IsOffByDefault(string packageId)
+        {
+            if (packageId == null)
+            {
+                return false;
+            }
+
+            if (packageId.EndsWith(SteamSuffix, StringComparison.OrdinalIgnoreCase))
+            {
+                packageId = packageId.Substring(0, packageId.Length - SteamSuffix.Length);
+            }
+
+            return OffByDefaultMods.Contains(packageId);
+        }
+
         // Names a mod extension may give its "this is a boss" setting.
         private static readonly string[] BossSettings = { "boss", "isBoss", "worldBoss" };
 
@@ -214,6 +242,11 @@ namespace AnimalGachaMachine
             if (UnmarkedAttackers.Contains(race.defName) || AttacksOnSight(race))
             {
                 return "AGM_Special_Attacks";
+            }
+
+            if (IsOffByDefault(race.modContentPack?.PackageId))
+            {
+                return "AGM_Special_ModOffByDefault";
             }
 
             return HasNoMarketValue(race) ? "AGM_Special_NoValue" : null;

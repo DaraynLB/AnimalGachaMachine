@@ -164,6 +164,16 @@ Feature: Animal Gacha Machine - look states
     Then "Squirrel" is not included
     And I take a screenshot "options-animals-no-market-value"
 
+  # C15. No listed mod is in the test mod list, so Cougar stands in (see gacha-p15-offmods); its
+  # row is therefore listed under this mod's name.
+  @looks @master-save @p15
+  Scenario: Look - the mod options, a creature left out because its mod is off by default
+    Given "Cougar" counts as from a mod that is off by default for this scenario
+    When I open the gacha mod options on the "Animals" tab
+    And I scroll the options' animal list to "Cougar"
+    Then "Cougar" is left out because its mod is off by default
+    And I take a screenshot "options-animals-mod-off-by-default"
+
   @looks @master-save @p9
   Scenario: Look - the warning pop-up on the first machine
     Given this colony has not been warned about the gacha machine

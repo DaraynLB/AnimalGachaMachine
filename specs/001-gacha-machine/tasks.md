@@ -270,6 +270,15 @@ from the leftover temporary probe scenario in the deployed mod folder; it isn't 
 
 - [x] T076 Look check on `main`: every state in quickstart.md. Record the results here. Then the second playtest build. **Look check** (2026-12-23): 24 states, all match the approved art and the spec; `@looks` 24/24 (report `2026-12-23_172840`). The second playtest build was then uploaded to the unlisted playtest item.
 
+## Phase 15: Mods that start switched off (C15)
+
+**Goal**: every creature from a listed mod starts unticked and says why (FR-041, User Story 5
+scenario 17). Tests: `gacha-p15-offmods.feature` and one `@looks` state (qa-report.md).
+
+- [x] T081 [US5] `Source/Pool/AnimalPool.cs`: the list of four package ids (matched ignoring case and a trailing "_steam"), and the reason after boss, quest only and attacks on sight, before no market value. New reason text in the Keyed file. Saved choices are untouched.
+- [ ] T082 [US5] Step code as qa-report.md says. Build, run this phase's scenarios plus `gacha-us4-pool`, `gacha-p08-pool`, the new `@looks` state and `loads-cleanly`, and record the results here.
+- [ ] T083 [US5] Review, full runs (base game only and all DLCs), look check, then the third playtest build. Record M21's result here if the real mods are run.
+
 ---
 
 ## Dependencies & Execution Order
